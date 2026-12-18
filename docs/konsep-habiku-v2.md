@@ -108,6 +108,12 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 2. **Harga basi:** jika harga terakhir lebih tua dari 48 jam (API acuan gagal), transaksi emas dibekukan sementara.
 3. **Batas frekuensi:** maksimal satu transaksi emas per hari, agar energi tidak habis untuk *spread* karena jual-beli berulang.
 
+### K8 — Tidak ada pengaturan fitur menurut usia
+
+- Aplikasi **tidak** menyesuaikan fitur berdasarkan usia anak: tidak ada preset dan tidak ada penguncian. Tanggal lahir hanya untuk profil.
+- Sakelar fitur (tabungan, bunga, emas, dll.) tetap **per keluarga** di `family_settings`, seperti sekarang.
+- **Konsekuensi yang diterima:** dalam keluarga dengan anak berbeda usia, semua anak mendapat fitur yang sama. Jika ini jadi masalah nyata, opsi paling ringan adalah sakelar per anak tanpa preset usia.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -144,7 +150,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 
 - **Kewajiban ortu tumbuh tanpa disadari** lewat bunga dan kenaikan harga emas. Mitigasi: K1 (kewajiban terlihat) + plafon bunga (sudah ada, ≤ 2000 bps).
 - **Setiap kebiasaan punya harga** bila semua misi dibayar. Keputusan K4 menyerahkannya ke keluarga; aplikasi cukup memungkinkan misi 0 ⚡, tanpa memaksa.
-- **Konsep keuangan terlalu abstrak untuk anak kecil.** Lihat §6.
+- **Konsep keuangan terlalu abstrak untuk anak kecil.** Tidak ditangani lewat usia (K8); bergantung pada ortu yang menyalakan fitur.
 
 ---
 
@@ -153,7 +159,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5.
 2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
 3. ~~**Emas.**~~ Diputuskan di K7; tersisa konfirmasi tiga usulan awal.
-4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
+4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
 5. **Cair ke uang nyata.** Bagaimana anak menarik energi dari dompet menjadi uang tunai, dan apakah butuh persetujuan ortu?
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
 7. **Posisi fitur gamifikasi** yang disebut di §4.
