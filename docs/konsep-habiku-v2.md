@@ -1,0 +1,106 @@
+# Konsep Habiku v2 — Energi sebagai Uang Anak
+
+> **Status:** draf keputusan konsep, 18 Desember 2026.
+> **Sifat:** dokumen ini mencatat keputusan produk hasil diskusi ulang konsep. Dokumen ini **belum** menggantikan [`prd-habiku-nextjs.md`](./prd-habiku-nextjs.md); PRD akan diperbarui setelah topik terbuka (§6) diputuskan.
+
+---
+
+## 1. Kenapa konsep ditinjau ulang
+
+PRD lama ditulis sebagai spesifikasi *porting* dari versi React Native ("setara dengan mobile"), bukan dari pertanyaan produk. Akibatnya:
+
+- **Satuan nilai tidak pernah didefinisikan.** Nilai yang sama tampil sebagai "poin" (notifikasi), "⚡ energi" (tabungan), dan "HP" (target).
+- **Metafora bertabrakan.** Game (HP), keuangan (dompet, bunga, deposito, emas), dan alam (kebun) ditumpuk di satu satuan.
+- **Dua buku untuk satu nilai.** Energi dicatat di dompet (`point_ledger`) *dan* di HP target (`goals.current_hp`) secara terpisah. Ini sudah menimbulkan selisih data di produksi dan belasan migrasi tambalan (lihat [`savings-diagnosis.md`](./savings-diagnosis.md)).
+- **Kurs ke rupiah tersirat.** 1 ⚡ = Rp1.000 hanya muncul di perhitungan harga emas (`lib/gold/market-price.ts`), tidak pernah diputuskan atau ditampilkan.
+- **Anak tidak benar-benar memilih.** Energi dari misi otomatis dialokasikan ke target (`allocate_energy_to_goals`), padahal maksud awalnya anak yang bebas memutuskan.
+
+---
+
+## 2. Keputusan
+
+### K1 — Energi ⚡ adalah uang anak
+
+- Energi setara uang sungguhan. Tujuannya literasi keuangan: anak belajar membagi uangnya ke beberapa tujuan.
+- **Kurs ditetapkan orang tua secara eksplisit** di pengaturan keluarga (mis. 1 ⚡ = Rp1.000), bukan dikodekan diam-diam.
+- **Dashboard ortu menampilkan total kewajiban**: "Total energi anak saat ini setara Rp X". Bunga dan kenaikan harga emas menambah kewajiban ini, dan ortu harus bisa melihatnya.
+- Satu nama di seluruh aplikasi: **energi ⚡**. Istilah "poin" dan "HP" dihapus dari UI.
+
+### K2 — Satu buku besar, empat tempat
+
+Setiap ⚡ milik anak selalu berada di **tepat satu tempat**:
+
+| Tempat | Fungsi |
+|---|---|
+| **Dompet** | Semua energi yang didapat masuk ke sini dulu. Belum dialokasikan. |
+| **Kantong target** | Menabung untuk sesuatu yang diinginkan. Saat penuh → anak klaim → ortu memenuhi hadiah → energi keluar dari sistem. |
+| **Kantong tabungan** | Fleksibel atau dikunci (deposito); bisa berbunga. |
+| **Emas** | Aset yang nilainya mengikuti harga pasar. |
+
+**Invarian:** `total energi anak = dompet + Σ kantong target + Σ kantong tabungan + nilai emas (dalam unit)`.
+Tidak ada angka saldo yang hidup sendiri di luar buku besar.
+
+Semua mutasi adalah salah satu dari tiga jenis:
+
+| Jenis | Contoh | Efek pada total |
+|---|---|---|
+| **Masuk** (dari luar sistem) | misi disetujui, hadiah insidental, bunga | bertambah |
+| **Pindah** (antar tempat) | dompet → kantong target, dompet → emas, tabungan → dompet | tetap |
+| **Keluar** (ke dunia nyata) | klaim hadiah target, cairkan ke uang tunai | berkurang |
+
+> Catatan desain: secara konsep, *kantong target* dan *kantong tabungan* bisa jadi satu entitas "kantong" dengan opsi **punya hadiah** dan **berbunga**. Di UI anak keduanya boleh tetap terpisah bila lebih mudah dipahami.
+
+### K3 — Anak yang mengalokasikan
+
+- Energi baru **selalu** masuk ke dompet. Tidak ada alokasi otomatis oleh sistem.
+- Anak boleh membuat **aturan otomatis miliknya sendiri** (mis. "50% ke target Sepeda"), yang bisa diubah kapan saja. Bedanya dengan sekarang: anak yang memilih, bukan sistem.
+- Energi yang dibiarkan menumpuk di dompet itu sah, karena itu juga bagian dari pelajaran.
+
+### K4 — Tugas dan nilainya disepakati keluarga
+
+- Aplikasi **tidak menentukan** tugas mana yang dibayar. Ortu dan anak yang menyepakatinya.
+- Aplikasi wajib mendukung **misi berbayar** dan **misi 0 ⚡** (tetap dilacak: centang, streak, persetujuan, tapi tidak menghasilkan energi).
+- Anak bisa **mengusulkan misi beserta nilainya**; ortu menyetujui, menolak, atau menawar. Tidak perlu fitur "kontrak" yang rumit: negosiasi sungguhan terjadi di luar aplikasi.
+
+---
+
+## 3. Kesenjangan dengan kode saat ini
+
+| # | Keadaan sekarang | Yang harus berubah |
+|---|---|---|
+| G1 | `tasks.reward_points check (> 0)` dan `task_requests_reward_positive (>= 1)` | Izinkan 0 (K4) |
+| G2 | `approve_task_history` memanggil `allocate_energy_to_goals` → energi otomatis ke target | Energi masuk dompet saja; alokasi lewat aksi anak / aturan anak (K3) |
+| G3 | `goals.current_hp` adalah saldo terpisah dari `point_ledger` | Saldo target diturunkan dari buku besar, bukan kolom yang diubah langsung (K2) |
+| G4 | Banyak jenis transaksi khusus (`goal_saved_to_pocket`, `gold_sell_hp_restore`, `goal_redeem_spend`, …) untuk menambal dua buku | Disederhanakan menjadi masuk / pindah / keluar dengan kolom asal & tujuan (K2) |
+| G5 | Kurs tersirat di `lib/gold/market-price.ts` (rupiah/gram ÷ 1000) | Kurs dari pengaturan keluarga; harga emas dihitung dari kurs itu (K1) |
+| G6 | Label "poin", "HP", "⚡" bercampur | Satu istilah: energi ⚡ (K1) |
+| G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol |
+| G8 | Belum ada tampilan total kewajiban ortu dalam rupiah | Tambahkan ke dashboard ortu (K1) |
+
+Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
+
+---
+
+## 4. Yang sengaja **tidak** diputuskan di dokumen ini
+
+Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, check-in harian, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), verifikasi foto berbasis AI, sinkronisasi BigQuery.
+
+---
+
+## 5. Risiko yang sudah disadari
+
+- **Kewajiban ortu tumbuh tanpa disadari** lewat bunga dan kenaikan harga emas. Mitigasi: K1 (kewajiban terlihat) + plafon bunga (sudah ada, ≤ 2000 bps).
+- **Setiap kebiasaan punya harga** bila semua misi dibayar. Keputusan K4 menyerahkannya ke keluarga; aplikasi cukup memungkinkan misi 0 ⚡, tanpa memaksa.
+- **Konsep keuangan terlalu abstrak untuk anak kecil.** Lihat §6.
+
+---
+
+## 6. Pertanyaan terbuka
+
+1. **Alur persetujuan ortu.** Setiap persetujuan sekarang berarti ortu berutang. Seberapa ketat (bukti foto, verifikasi AI) vs seberapa ringan agar ortu tidak lelah? *(topik berikutnya)*
+2. **Bonus check-in harian.** Kalau energi = uang, apakah anak dibayar hanya karena membuka aplikasi? Dipertahankan, diubah jadi non-uang, atau dihapus?
+3. **Emas.** Siapa yang menanggung kenaikan harga: ortu sepenuhnya, dengan batas, atau mode "emas simulasi" tanpa kewajiban rupiah?
+4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
+5. **Cair ke uang nyata.** Bagaimana anak menarik energi dari dompet menjadi uang tunai, dan apakah butuh persetujuan ortu?
+6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
+7. **Posisi fitur gamifikasi** yang disebut di §4.
