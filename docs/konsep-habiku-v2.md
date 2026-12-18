@@ -140,6 +140,28 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 - Harga target ditetapkan dalam ⚡ dan tidak dikaitkan dengan harga barang sesungguhnya.
 - Selisih dengan harga nyata (atau perubahan kurs) diselesaikan keluarga di luar aplikasi. Aplikasi tidak menghitung atau melacaknya.
 
+### K11 — Posisi fitur gamifikasi dan pendukung
+
+Patokan: apakah fitur mendukung inti Habiku (misi → energi sebagai uang anak), dan apakah ada bukti fitur itu pernah dipakai.
+
+| Keputusan | Fitur | Alasan singkat |
+|---|---|---|
+| **Pertahankan** | Streak per kategori | Mengukur konsistensi tanpa uang; satu-satunya "hadiah" untuk misi 0 ⚡ (K4) |
+| **Pertahankan** | Kebun (galeri target tercapai) | Kenangan pencapaian, tanpa aturan baru |
+| **Pertahankan** | Catatan tempel & pesan ortu | Komunikasi ortu → anak |
+| **Pertahankan** | Tips harian | Ringan, bisa dimatikan |
+| **Pertahankan** | Animasi mikro | Sudah ada sakelarnya |
+| **Hapus** | Badge | Tidak pernah berjalan di produksi (trigger `award_eligible_badges` gagal: `badge_key is ambiguous`) |
+| **Hapus** | Pengali misi sorotan (1,5–3×) | Bayaran ganda mengubah nilai misi yang disepakati (K4) |
+| **Hapus** | Perjanjian konsekuensi (target "layu") | Uang anak yang "layu" adalah metafora yang salah; bertentangan dengan "tanpa framing hukuman". Hanya visual, tidak menyentuh energi |
+| **Hapus** | Sorotan saudara | Membandingkan saudara berisiko memicu persaingan; nonaktif secara bawaan |
+| **Hapus** | Pengingat check-in | Ikut hilang bersama check-in (K6) |
+| **Hapus** | Sinkronisasi BigQuery | Tidak pernah dijadwalkan; mengirim data anak ke Google tanpa pemakai |
+| **Hapus** | Refleksi sore (jurnal mood) | Fitur kesejahteraan yang terpisah dari misi dan uang; menambah tab tanpa mendukung inti |
+| **Bekukan** | Target bersama keluarga | Menghitung energi semua anak; artinya perlu dipikir ulang setelah buku besar baru (Fase 2). Disembunyikan dulu |
+
+Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti benar untuk badge dan BigQuery; sisanya penilaian, dan bisa dipindah ke "pertahankan" bila ternyata dipakai.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -164,6 +186,12 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 | G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi dan kedaluwarsa 7 hari (K9) | ⬜ |
 | G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
 | G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | ⬜ |
+| G19 | Badge: tabel `child_badges`, trigger `trg_task_history_award_badges` (rusak), rak badge anak | Hapus trigger dan UI; tabel dibiarkan untuk riwayat (K11) | ⬜ |
+| G20 | `family_settings.featured_multiplier` dikalikan ke energi misi sorotan | Hapus pengali; misi sorotan (jika tetap ada) dibayar sesuai nilai misi (K11) | ⬜ |
+| G21 | Target "layu" & kartu perjanjian FSD | Hapus tampilan layu dan kartu FSD; penandaan misi terlewat (`missed`) tetap untuk streak (K11) | ⬜ |
+| G22 | Sorotan saudara, pengingat check-in, refleksi sore | Hapus UI, rute, dan sakelarnya (K11) | ⬜ |
+| G23 | `app/api/cron/sync-bigquery` | Hapus rute (K11) | ⬜ |
+| G24 | Target bersama keluarga tampil di beranda ortu & anak | Sembunyikan sampai diputuskan ulang setelah Fase 2 (K11) | ⬜ |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 
@@ -171,7 +199,7 @@ Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan;
 
 ## 4. Yang sengaja **tidak** diputuskan di dokumen ini
 
-Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), sinkronisasi BigQuery.
+Semua fitur gamifikasi dan pendukung sudah diputuskan di K11.
 
 ---
 
@@ -191,5 +219,5 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
 5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
-7. **Posisi fitur gamifikasi** yang disebut di §4.
+7. ~~**Posisi fitur gamifikasi.**~~ Diputuskan di K11.
 8. ~~**Harga target dalam rupiah atau ⚡?**~~ Diputuskan di K10: tetap ⚡.
