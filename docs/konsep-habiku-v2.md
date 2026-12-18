@@ -185,6 +185,6 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 3. ~~**Emas.**~~ Diputuskan di K7; tersisa konfirmasi tiga usulan awal.
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
 5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
-8. **Harga target dalam rupiah atau ⚡?** Jika target 400 ⚡ tapi harga barang ternyata Rp500.000 (atau kurs berubah), siapa menanggung selisih? Usulan: target disimpan dalam rupiah, energi yang dibutuhkan dihitung dari kurs.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
 7. **Posisi fitur gamifikasi** yang disebut di §4.
+8. **Harga target dalam rupiah atau ⚡?** Jika target 400 ⚡ tapi harga barang ternyata Rp500.000 (atau kurs berubah), siapa menanggung selisih? Usulan: target disimpan dalam rupiah, energi yang dibutuhkan dihitung dari kurs.
