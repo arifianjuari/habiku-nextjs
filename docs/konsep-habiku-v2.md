@@ -102,11 +102,11 @@ Emas dipertahankan karena relevan dengan budaya menabung di Indonesia dan mengaj
 - Tetap **nonaktif secara bawaan**; ortu yang menyalakan.
 - Saran (tidak dipaksakan aplikasi): ortu boleh membeli emas sungguhan seukuran kepemilikan anak untuk menutup risiko kenaikan harga.
 
-Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+Detail (dikonfirmasi):
 
-1. **Bentuk batas:** persentase dari total energi anak, bawaan 30%.
-2. **Harga basi:** jika harga terakhir lebih tua dari 48 jam (API acuan gagal), transaksi emas dibekukan sementara.
-3. **Batas frekuensi:** maksimal satu transaksi emas per hari, agar energi tidak habis untuk *spread* karena jual-beli berulang.
+1. **Bentuk batas:** persentase dari total energi anak, bawaan 30%. Batas hanya menolak **pembelian baru** yang melewatinya. Jika kepemilikan melewati batas karena harga naik, tidak ada yang dibekukan; anak tidak dipaksa menjual, dan menjual selalu boleh.
+2. **Harga basi: tidak ada pembekuan.** Transaksi tetap memakai harga terakhir yang tersimpan, meski API acuan gagal atau pasar tutup (akhir pekan, libur). Tanggal harga ditampilkan agar anak dan ortu tahu harga itu dari kapan.
+3. **Batas frekuensi: tidak ada**, seperti aplikasi sekarang. *Spread* 2% sudah menjadi biaya alami jual-beli berulang.
 
 ### K8 — Tidak ada pengaturan fitur menurut usia
 
@@ -181,7 +181,7 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) | 🟡 Fase 1: verifikasi AI dihapus dari PRD; opsi wajib bukti per misi belum |
 | G12 | `award_daily_checkin_bonus`, `daily_check_ins`, `family_settings.daily_check_in_bonus`, UI check-in di beranda anak, badge check-in | Dihapus; diganti pengaturan uang saku tetap per anak yang dibayar saat gajian (K6) | ⬜ |
 | G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) | ✅ Fase 1 |
-| G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, dibatasi batas ortu, cek harga basi, dan batas frekuensi (K7) | ⬜ |
+| G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, hanya dibatasi batas beli ortu (bawaan 30%); tanpa pembekuan harga basi dan tanpa batas frekuensi (K7) | ⬜ |
 | G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) | ✅ Fase 1 |
 | G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi dan kedaluwarsa 7 hari (K9) | ⬜ |
 | G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
@@ -215,7 +215,7 @@ Semua fitur gamifikasi dan pendukung sudah diputuskan di K11.
 
 1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5.
 2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
-3. ~~**Emas.**~~ Diputuskan di K7; tersisa konfirmasi tiga usulan awal.
+3. ~~**Emas.**~~ Diputuskan di K7, termasuk detail batas, harga basi, dan frekuensi.
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
 5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
