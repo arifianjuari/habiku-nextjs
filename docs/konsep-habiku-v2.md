@@ -72,7 +72,7 @@ Tombol "approve per misi" dulu menanggung tiga hal sekaligus: memastikan misi di
 - **Bukti foto tidak jadi bawaan.** Bisa diminta per misi bila disepakati. **Verifikasi AI tidak dibangun** (risiko privasi foto anak, salah tolak, dan biaya).
 - **Hadiah insidental** dari ortu tetap langsung masuk dompet, karena ortu sendiri yang memberi.
 
-Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+Detail tambahan (diusulkan, **dikonfirmasi 18 Des 2026**):
 
 1. **Auto-bayar berlaku untuk semua laporan**, tidak dibedakan per misi. Kalau nanti dibutuhkan misi "wajib dicek ortu", itu jadi tambahan, bukan bawaan.
 2. **Pembayaran bersifat final.** Laporan yang ternyata tidak benar setelah dibayar tidak ditarik otomatis dari dompet. Ortu membicarakannya dengan anak, atau mencatat koreksi manual (`adjustment`) yang terlihat oleh anak.
@@ -119,7 +119,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 
 ## 6. Pertanyaan terbuka
 
-1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5; tersisa konfirmasi empat usulan awal di K5.
+1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5.
 2. **Bonus check-in harian.** Kalau energi = uang, apakah anak dibayar hanya karena membuka aplikasi? Dipertahankan, diubah jadi non-uang, atau dihapus?
 3. **Emas.** Siapa yang menanggung kenaikan harga: ortu sepenuhnya, dengan batas, atau mode "emas simulasi" tanpa kewajiban rupiah?
 4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
