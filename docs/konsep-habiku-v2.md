@@ -81,6 +81,15 @@ Detail tambahan (diusulkan, **dikonfirmasi 18 Des 2026**):
 
 Risiko yang diterima: anak kecil menunggu pembayaran lebih lama (diimbangi perayaan kecil saat melapor), dan laporan tidak jujur bisa ikut terbayar lewat auto-bayar.
 
+### K6 — Bonus check-in diganti uang saku tetap
+
+Bonus check-in lama memberi 1–10 ⚡ per hari (bawaan 2 ⚡ ≈ Rp60.000/bulan per anak dengan kurs Rp1.000) hanya karena anak membuka aplikasi. Ini bertentangan dengan K1 (energi = uang), K5 (semua pemasukan lewat gajian), dan masalah yang ingin diselesaikan (anak terlalu tertarik ke layar).
+
+- **Bonus check-in dihapus**, termasuk rantai check-in dan badge 7 hari check-in. Konsistensi diukur lewat streak misi, bukan kehadiran di aplikasi.
+- **Uang saku tetap (opsional):** ortu menetapkan jumlah per periode (boleh 0). Dibayar otomatis bersama gajian (K5), lewat jenis mutasi *masuk*.
+- Anak belajar dua sumber uang: **penghasilan tetap** (uang saku) dan **penghasilan dari kerja** (misi).
+- Riwayat `bonus_checkin` lama tetap tercatat sebagai pemasukan historis.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -98,6 +107,7 @@ Risiko yang diterima: anak kecil menunggu pembayaran lebih lama (diimbangi peray
 | G9 | `approve_task_history` dipanggil per laporan; antrean `app/parent/queue` tanpa aksi massal | Sesi gajian per anak: satu ringkasan, coret dengan alasan, bayar sekaligus (K5) |
 | G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) |
 | G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) |
+| G12 | `award_daily_checkin_bonus`, `daily_check_ins`, `family_settings.daily_check_in_bonus`, UI check-in di beranda anak, badge check-in | Dihapus; diganti pengaturan uang saku tetap per anak yang dibayar saat gajian (K6) |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 
@@ -105,7 +115,7 @@ Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan;
 
 ## 4. Yang sengaja **tidak** diputuskan di dokumen ini
 
-Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, check-in harian, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), sinkronisasi BigQuery.
+Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), sinkronisasi BigQuery.
 
 ---
 
@@ -120,7 +130,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 ## 6. Pertanyaan terbuka
 
 1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5.
-2. **Bonus check-in harian.** Kalau energi = uang, apakah anak dibayar hanya karena membuka aplikasi? Dipertahankan, diubah jadi non-uang, atau dihapus?
+2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
 3. **Emas.** Siapa yang menanggung kenaikan harga: ortu sepenuhnya, dengan batas, atau mode "emas simulasi" tanpa kewajiban rupiah?
 4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
 5. **Cair ke uang nyata.** Bagaimana anak menarik energi dari dompet menjadi uang tunai, dan apakah butuh persetujuan ortu?
