@@ -7,7 +7,7 @@ import { RPC } from "@/lib/database/rpc";
 
 function mapRpcError(message: string): string {
   if (message.includes("insufficient_goal_energy")) {
-    return "Energi di target aktif tidak cukup.";
+    return "Energi di dompet tidak cukup.";
   }
   if (message.includes("insufficient_wallet")) {
     return "Energi di dompet tidak cukup.";

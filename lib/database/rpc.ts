@@ -46,6 +46,8 @@ export const RPC = {
   approveSavingsWithdraw: "approve_savings_withdraw",
   rejectSavingsWithdraw: "reject_savings_withdraw",
   computeWalletBalance: "compute_wallet_balance",
+  computeWalletAvailable: "compute_wallet_available",
+  moveEnergy: "move_energy",
   computeSavableGoalEnergy: "compute_savable_goal_energy",
   computeSavingsPocketBalance: "compute_savings_pocket_balance",
   computeGoldBalance: "compute_gold_balance",

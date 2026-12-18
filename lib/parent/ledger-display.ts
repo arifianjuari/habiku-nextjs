@@ -79,6 +79,42 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
       pointsColor: "text-emerald-700",
     };
   }
+  if (entry.type === "goal_redeem_spend") {
+    return {
+      title: "Klaim Hadiah Target",
+      desc: "Energi keluar: hadiah diberikan ortu",
+      amountSign: "-",
+      color: "text-rose-600 bg-rose-50 border-rose-100",
+      pointsColor: "text-rose-700",
+    };
+  }
+  if (entry.type === "gold_buy") {
+    return {
+      title: "Beli Emas",
+      desc: "Energi dipindah dari dompet ke emas",
+      amountSign: "-",
+      color: "text-amber-600 bg-amber-50 border-amber-100",
+      pointsColor: "text-amber-700",
+    };
+  }
+  if (entry.type === "gold_sell") {
+    return {
+      title: "Jual Emas",
+      desc: "Energi kembali ke dompet",
+      amountSign: "+",
+      color: "text-amber-600 bg-amber-50 border-amber-100",
+      pointsColor: "text-amber-700",
+    };
+  }
+  if (entry.type === "transfer") {
+    return {
+      title: entry.amount >= 0 ? "Pindah Masuk" : "Pindah Keluar",
+      desc: "Pindah energi antara dompet dan target",
+      amountSign: entry.amount >= 0 ? "+" : "-",
+      color: "text-slate-600 bg-slate-50 border-slate-200",
+      pointsColor: "text-slate-700",
+    };
+  }
   return {
     title: "Penyesuaian Manual Ortu",
     desc: "Penyesuaian saldo energi",

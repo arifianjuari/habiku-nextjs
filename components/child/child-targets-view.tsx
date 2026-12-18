@@ -23,6 +23,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Goal } from "@/types/database";
 import { ChildGoalClaimPanel } from "@/components/child/child-goal-claim-panel";
+import { ChildGoalMoveEnergy } from "@/components/child/child-goal-move-energy";
 
 export function ChildTargetsView() {
   const { profileId } = useChildModeStore();
@@ -57,12 +58,15 @@ export function ChildTargetsView() {
             Target & Hadiahku 🎁
           </h2>
           <p className="text-xs text-muted-foreground">
-            Kumpulkan energi dari misimu untuk menebus hadiah impian!
+            Pindahkan energi dari dompet ke target impianmu.
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-2xl bg-amber-50 border border-amber-200/50 px-3 py-1.5 shadow-sm">
-          <Zap className="h-4 w-4 text-amber-500 fill-amber-500 animate-pulse shrink-0" />
-          <span className="text-xs font-extrabold text-amber-950">{totalPoints} ⚡</span>
+        <div className="flex flex-col items-end rounded-2xl bg-amber-50 border border-amber-200/50 px-3 py-1.5 shadow-sm">
+          <span className="text-[9px] font-bold uppercase tracking-wide text-amber-700">Dompet</span>
+          <span className="flex items-center gap-1 text-xs font-extrabold text-amber-950">
+            <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" aria-hidden />
+            {totalPoints} ⚡
+          </span>
         </div>
       </div>
 
@@ -101,7 +105,7 @@ export function ChildTargetsView() {
             <div className="space-y-1">
               <h4 className="text-xs font-bold text-slate-700">Belum Ada Target Aktif</h4>
               <p className="text-[10px] text-slate-400 max-w-[220px]">
-                Bicarakan dengan Papa atau Mama untuk memilih satu target hadiah aktif agar energimu mulai terkumpul!
+                Bicarakan dengan Papa atau Mama untuk membuat target hadiah, lalu isi dengan energi dari dompetmu.
               </p>
             </div>
           </div>
@@ -184,6 +188,8 @@ export function ChildTargetsView() {
                             : `${goal.target_hp - goal.current_hp} ⚡ lagi untuk menebus target ini.`}
                         </span>
                       </div>
+
+                      <ChildGoalMoveEnergy goal={goal} walletBalance={totalPoints} />
                     </CardContent>
                   </Card>
                 </m.div>
@@ -263,7 +269,9 @@ export function ChildTargetsView() {
                         {goal.title}
                       </span>
                       <span className="text-[9px] text-slate-400 block font-semibold leading-none">
-                        Dibutuhkan: {goal.target_hp} ⚡
+                        {goal.current_hp > 0
+                          ? `Terisi ${goal.current_hp}/${goal.target_hp} ⚡`
+                          : `Dibutuhkan: ${goal.target_hp} ⚡`}
                       </span>
                     </div>
                   </div>
@@ -271,6 +279,11 @@ export function ChildTargetsView() {
                     Antrean
                   </Badge>
                 </CardContent>
+                {goal.current_hp > 0 ? (
+                  <div className="px-3 pb-3">
+                    <ChildGoalMoveEnergy goal={goal} walletBalance={totalPoints} allowFill={false} />
+                  </div>
+                ) : null}
               </Card>
             ))}
           </div>

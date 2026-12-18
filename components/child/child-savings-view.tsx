@@ -93,14 +93,9 @@ export function ChildSavingsView() {
       toast.error(message);
       return;
     }
-    const savableBalance = data?.savableBalance ?? 0;
     const walletBalance = data?.walletBalance ?? 0;
-    const maxDeposit = Math.min(savableBalance, walletBalance);
-    if (amount > maxDeposit) {
-      const message =
-        walletBalance < savableBalance
-          ? `Maksimal ${walletBalance} energi (saldo dompet).`
-          : `Maksimal ${savableBalance} energi dari target aktif.`;
+    if (amount > walletBalance) {
+      const message = `Maksimal ${walletBalance} ⚡ (saldo dompet).`;
       setDepositFeedback(message);
       toast.error(message);
       return;
@@ -143,9 +138,10 @@ export function ChildSavingsView() {
       );
       if (res.error) toast.error(res.error);
       else {
-        toast.success("Permintaan penarikan dikirim ke ortu.");
+        toast.success("Energi kembali ke dompet.");
         setWithdrawNote("");
         invalidateSavings();
+        invalidateTargets();
       }
     });
   };
@@ -239,9 +235,9 @@ export function ChildSavingsView() {
   const availableInPocket = activePocket ? activePocket.balance - activePocket.reserved : 0;
   const termPocketFull =
     activePocket?.pocket_type === "term" && (activePocket?.balance ?? 0) > 0;
-  const savable = data.savableBalance;
   const wallet = data.walletBalance;
-  const maxDepositable = Math.min(savable, wallet);
+  const maxDepositable = wallet;
+  const totalSaved = data.pockets.reduce((sum, p) => sum + p.balance, 0);
   const canDeposit = activePocket && !termPocketFull && maxDepositable > 0;
   const canWithdraw = activePocket && !activePocket.is_locked && availableInPocket > 0;
   const targetProgress =
@@ -266,7 +262,7 @@ export function ChildSavingsView() {
             Tabunganku {profileName ? `· ${profileName}` : ""} 🐷
           </h2>
           <p className="mt-1 text-xs text-muted-foreground text-pretty">
-            Pindahkan energi dari target aktif ke kantong tabunganmu.
+            Pindahkan energi dari dompet ke kantong tabunganmu.
           </p>
         </div>
       </div>
@@ -275,13 +271,13 @@ export function ChildSavingsView() {
         <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50 to-white p-3.5 shadow-sm">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
             <TrendingUp className="size-3.5" aria-hidden />
-            Bisa ditabung
+            Di tabungan
           </div>
           <p className="mt-1 font-heading text-2xl font-black text-emerald-800 tabular-nums">
-            {savable}
+            {totalSaved}
             <span className="ml-0.5 text-base">⚡</span>
           </p>
-          <p className="mt-0.5 text-[10px] text-emerald-700/80">Dari target aktif</p>
+          <p className="mt-0.5 text-[10px] text-emerald-700/80">Semua kantong</p>
         </div>
         <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50 to-white p-3.5 shadow-sm">
           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-800">
@@ -293,7 +289,7 @@ export function ChildSavingsView() {
             <span className="ml-0.5 text-base">⚡</span>
           </p>
           <p className="mt-0.5 text-[10px] text-amber-800/80">
-            {wallet < savable ? "Batas setoran sekarang" : "Siap ditabung"}
+            Siap ditabung
           </p>
         </div>
       </div>
@@ -552,17 +548,11 @@ export function ChildSavingsView() {
                     kalau mau menabung lagi.
                   </p>
                 </div>
-              ) : savable > 0 && wallet < 1 ? (
+              ) : wallet < 1 ? (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center">
                   <p className="text-xs font-bold text-amber-900">Dompet masih kosong</p>
                   <p className="mt-1 text-[10px] text-amber-800 text-pretty">
-                    Ada {savable} ⚡ di target, tapi belum masuk dompet. Selesaikan misi dulu ya!
-                  </p>
-                </div>
-              ) : savable < 1 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 px-4 py-3 text-center">
-                  <p className="text-xs font-medium text-slate-600">
-                    Belum ada energi di target aktif untuk ditabung.
+                    Selesaikan misi, atau ambil energi dari target ke dompet dulu.
                   </p>
                 </div>
               ) : null}
@@ -576,7 +566,7 @@ export function ChildSavingsView() {
                     <div>
                       <p className="text-sm font-bold text-violet-950">Tarik energi</p>
                       <p className="text-[10px] text-muted-foreground">
-                        Butuh persetujuan ortu · tersedia {availableInPocket} ⚡
+                        Langsung ke dompet · tersedia {availableInPocket} ⚡
                       </p>
                     </div>
                   </div>
@@ -618,7 +608,7 @@ export function ChildSavingsView() {
                         Masih terkunci
                       </span>
                     ) : (
-                      "Ajukan penarikan"
+                      "Tarik ke dompet"
                     )}
                   </Button>
                 </CardContent>

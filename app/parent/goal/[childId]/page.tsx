@@ -65,6 +65,8 @@ export default async function ChildDetailPage({ params }: PageProps) {
       )
     `)
       .eq("profile_id", childId)
+      // Pindah dompet ↔ target berjumlah nol; tidak mengubah total energi anak.
+      .neq("type", "transfer")
       .order("created_at", { ascending: false }),
     supabase.from("streaks").select("*").eq("profile_id", childId),
     supabase

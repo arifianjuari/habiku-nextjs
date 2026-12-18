@@ -169,12 +169,12 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | # | Keadaan sekarang | Yang harus berubah | Status |
 |---|---|---|---|
 | G1 | `tasks.reward_points check (> 0)` dan `task_requests_reward_positive (>= 1)` | Izinkan 0 (K4) | ✅ Fase 1 |
-| G2 | `approve_task_history` memanggil `allocate_energy_to_goals` → energi otomatis ke target | Energi masuk dompet saja; alokasi lewat aksi anak / aturan anak (K3) | ⬜ |
-| G3 | `goals.current_hp` adalah saldo terpisah dari `point_ledger` | Saldo target diturunkan dari buku besar, bukan kolom yang diubah langsung (K2) | ⬜ |
-| G4 | Banyak jenis transaksi khusus (`goal_saved_to_pocket`, `gold_sell_hp_restore`, `goal_redeem_spend`, …) untuk menambal dua buku | Disederhanakan menjadi masuk / pindah / keluar dengan kolom asal & tujuan (K2) | ⬜ |
+| G2 | `approve_task_history` memanggil `allocate_energy_to_goals` → energi otomatis ke target | Energi masuk dompet saja; alokasi lewat aksi anak / aturan anak (K3) | ✅ Fase 2 — semua energi masuk dompet; anak memindahkan sendiri lewat `move_energy`. Aturan otomatis milik anak (K3) belum dibuat |
+| G3 | `goals.current_hp` adalah saldo terpisah dari `point_ledger` | Saldo target diturunkan dari buku besar, bukan kolom yang diubah langsung (K2) | ✅ Fase 2 — saldo target = `sum(point_ledger)` per `goal_id`; `current_hp` hanya cermin yang diisi trigger dan menolak perubahan langsung |
+| G4 | Banyak jenis transaksi khusus (`goal_saved_to_pocket`, `gold_sell_hp_restore`, `goal_redeem_spend`, …) untuk menambal dua buku | Disederhanakan menjadi masuk / pindah / keluar dengan kolom asal & tujuan (K2) | 🟡 Fase 2 — jenis `transfer` + kolom `goal_id`/`transfer_id`; jenis lama tetap dipakai untuk tabungan & emas |
 | G5 | Kurs tersirat di `lib/gold/market-price.ts` (rupiah/gram ÷ 1000) | Kurs dari pengaturan keluarga; harga emas dihitung dari kurs itu (K1) | ✅ Fase 1 |
 | G6 | Label "poin", "HP", "⚡" bercampur | Satu istilah: energi ⚡ (K1) | ✅ Fase 1 (UI & notifikasi; nama kolom DB tetap) |
-| G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol | ⬜ |
+| G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol | ✅ Fase 2 — `energy_drift` kini cek invarian (cermin target, pasangan pindah, dompet negatif); view memakai `security_invoker` |
 | G8 | Belum ada tampilan total kewajiban ortu dalam rupiah | Tambahkan ke dashboard ortu (K1) | ⬜ |
 | G9 | `approve_task_history` dipanggil per laporan; antrean `app/parent/queue` tanpa aksi massal | Sesi gajian per anak: satu ringkasan, coret dengan alasan, bayar sekaligus (K5) | ⬜ |
 | G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) | ⬜ |
@@ -184,8 +184,8 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, hanya dibatasi batas beli ortu (bawaan 30%); tanpa pembekuan harga basi dan tanpa batas frekuensi (K7) | ⬜ |
 | G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) | ✅ Fase 1 |
 | G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi, alasan penolakan wajib, dan kedaluwarsa 48 jam setelah gajian berikutnya (K9) | ⬜ |
-| G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
-| G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | ⬜ |
+| G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ✅ Fase 2 — tarik dari kantong tidak terkunci langsung ke dompet |
+| G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | 🟡 Fase 2 — kolom `idr_rate`/`idr_amount`; diisi saat klaim hadiah. Tarik tunai menyusul (G16) |
 | G19 | Badge: tabel `child_badges`, trigger `trg_task_history_award_badges` (rusak), rak badge anak | Hapus trigger dan UI; tabel dibiarkan untuk riwayat (K11) | ✅ K11 — trigger di-drop (migrasi 20261218150000), rak badge & rute `/child/badges` dihapus |
 | G20 | `family_settings.featured_multiplier` dikalikan ke energi misi sorotan | Hapus pengali; misi sorotan (jika tetap ada) dibayar sesuai nilai misi (K11) | ✅ K11 — pengali dihapus dari `approve_task_history` dan pengaturan |
 | G21 | Target "layu" & kartu perjanjian FSD | Hapus tampilan layu dan kartu FSD; penandaan misi terlewat (`missed`) tetap untuk streak (K11) | ✅ K11 — lencana/kartu layu & kartu FSD dihapus; kolom `visual_state` dibiarkan |
@@ -193,7 +193,7 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | G23 | `app/api/cron/sync-bigquery` | Hapus rute (K11) | ✅ K11 |
 | G24 | Target bersama keluarga tampil di beranda ortu & anak | Sembunyikan sampai diputuskan ulang setelah Fase 2 (K11) | 🧊 K11 — disembunyikan di beranda ortu & anak; data dan RPC tetap |
 
-Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
+Catatan Fase 2: kantong tabungan (`savings_transactions`) dan emas (`gold_holdings`) masih buku pembantu. Mutasi ke/dari dompet dicatat atomik di RPC yang sama, sehingga invarian K2 tetap berlaku, tetapi belum satu tabel.
 
 ---
 
@@ -218,6 +218,6 @@ Semua fitur gamifikasi dan pendukung sudah diputuskan di K11.
 3. ~~**Emas.**~~ Diputuskan di K7, termasuk detail batas, harga basi, dan frekuensi.
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
 5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9, termasuk alasan penolakan dan kedaluwarsa.
-6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
+6. ~~**Migrasi data.**~~ Diputuskan di Fase 2 (migrasi `20261219110000`): saldo target yang belum selesai dipindahkan dari dompet ke kantong target apa adanya, sehingga angka di kartu target anak tidak berubah. Sisa HP di target yang sudah selesai kembali ke dompet. Bila target memegang lebih dari buku besar (dompet jadi negatif), selisihnya ditambahkan sebagai penyesuaian. Keduanya dicatat di `accounting_repairs`.
 7. ~~**Posisi fitur gamifikasi.**~~ Diputuskan di K11.
 8. ~~**Harga target dalam rupiah atau ⚡?**~~ Diputuskan di K10: tetap ⚡.

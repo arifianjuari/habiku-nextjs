@@ -536,7 +536,7 @@ export function ParentSavingsView({
         toast.error(res.error);
         setWithdrawals(previousWithdrawals);
       } else {
-        toast.success("Penarikan disetujui. Energi kembali ke target aktif anak.");
+        toast.success("Penarikan disetujui. Energi kembali ke dompet anak.");
       }
     });
   };
@@ -915,7 +915,7 @@ export function ParentSavingsView({
         >
           <SummaryStat
             icon={<Wallet className="size-3.5 text-emerald-600" aria-hidden />}
-            label="Bisa ditabung"
+            label="Dompet"
             value={savable}
             suffix="⚡"
             tone="emerald"

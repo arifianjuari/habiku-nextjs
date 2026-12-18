@@ -38,6 +38,8 @@ async function fetchFamilyLedgerEntriesClient(
     `,
     )
     .in("profile_id", profileIds)
+    // Pindah dompet ↔ target berjumlah nol; tidak mengubah total energi anak.
+    .neq("type", "transfer")
     .order("created_at", { ascending: false })
     .limit(LEDGER_PAGE_SIZE);
 

@@ -390,14 +390,11 @@ export function TargetsClientView({
   };
 
   const handleDelete = (goal: Goal) => {
-    if (goal.current_hp > 0 && goal.status !== "completed") {
-      toast.error(
-        `Target masih berisi ${goal.current_hp} ⚡. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
-      );
-      return;
-    }
-
-    if (!confirm("Apakah Anda yakin ingin menghapus target hadiah ini secara permanen?")) {
+    const confirmText =
+      goal.current_hp > 0
+        ? `Hapus target ini? ${goal.current_hp} ⚡ di dalamnya akan kembali ke dompet anak.`
+        : "Apakah Anda yakin ingin menghapus target hadiah ini secara permanen?";
+    if (!confirm(confirmText)) {
       return;
     }
 
@@ -410,7 +407,11 @@ export function TargetsClientView({
         setGoals(previousGoals);
         toast.error(res.error);
       } else {
-        toast.success("Target hadiah berhasil dihapus.");
+        toast.success(
+          goal.current_hp > 0
+            ? `Target dihapus. ${goal.current_hp} ⚡ kembali ke dompet anak.`
+            : "Target hadiah berhasil dihapus.",
+        );
       }
     });
   };

@@ -7,7 +7,7 @@ import {
   X,
   FileText,
   Zap,
-  Target,
+  Wallet,
   AlertTriangle,
   Clock,
   Sparkles,
@@ -123,9 +123,7 @@ function formatQueueTime(timeString: string): string {
 
 type QueueMissionCardProps = {
   item: QueueItem;
-  selectedGoalId: string;
   isPending: boolean;
-  onGoalChange: (goalId: string) => void;
   onReject: () => void;
   onApprove: () => void;
   onPreviewEvidence: (url: string) => void;
@@ -133,17 +131,13 @@ type QueueMissionCardProps = {
 
 function QueueMissionCard({
   item,
-  selectedGoalId,
   isPending,
-  onGoalChange,
   onReject,
   onApprove,
   onPreviewEvidence,
 }: QueueMissionCardProps) {
   const style = CATEGORY_STYLES[item.task.category as keyof typeof CATEGORY_STYLES] ?? CATEGORY_STYLES.lainnya;
   const Icon = style.icon;
-  const activeChildGoals = item.childGoals.filter((g) => g.status === "active");
-  const hasActiveGoals = activeChildGoals.length > 0;
   const isUnpaid = isUnpaidReward(item.task.reward_points);
   const accentColor = resolveHomeCardAccent(item.child.home_card_accent, {
     gender: item.child.gender,
@@ -239,36 +233,11 @@ function QueueMissionCard({
           </div>
         )}
 
-        {isUnpaid ? null : hasActiveGoals ? (
-          <div className="space-y-1.5">
-            <Label
-              htmlFor={`goal-${item.id}`}
-              className="flex items-center gap-1.5 text-xs font-bold text-foreground"
-            >
-              <Target className="size-3.5 text-violet-600" aria-hidden />
-              Target hadiah
-            </Label>
-            <select
-              id={`goal-${item.id}`}
-              value={selectedGoalId}
-              onChange={(e) => onGoalChange(e.target.value)}
-              className="flex h-11 w-full min-w-0 rounded-xl border border-border bg-background px-3 text-sm font-medium focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
-            >
-              {activeChildGoals.map((goal) => (
-                <option key={goal.id} value={goal.id}>
-                  {goal.title} ({goal.current_hp}/{goal.target_hp} ⚡)
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : (
-          <div className="flex items-start gap-2 rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 px-3 py-2.5 text-xs leading-snug text-amber-900">
-            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-            <p>
-              <span className="font-bold">Belum ada target aktif.</span> Energi masuk ke dompet
-              anak.
-            </p>
-          </div>
+        {isUnpaid ? null : (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Wallet className="size-3.5 text-amber-600" aria-hidden />
+            Energi masuk ke dompet anak; anak sendiri yang membaginya ke target.
+          </p>
         )}
       </div>
 
@@ -307,7 +276,6 @@ export function QueueClientView({
     initialQueueItems,
   );
   const [isPending, startTransition] = useTransition();
-  const [selectedGoalIds, setSelectedGoalIds] = useState<Record<string, string>>({});
   const [rejectingItemId, setRejectingItemId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [rejectionError, setRejectionError] = useState<string | null>(null);
@@ -323,58 +291,23 @@ export function QueueClientView({
     setItems(initialQueueItems);
   }, [initialQueueItems, setItems]);
 
-  useEffect(() => {
-    let cancelled = false;
-    const initialSelections: Record<string, string> = {};
-    initialQueueItems.forEach((item) => {
-      const activeGoalsForChild = item.childGoals.filter((g) => g.status === "active");
-      if (activeGoalsForChild.length > 0) {
-        initialSelections[item.id] = activeGoalsForChild[0].id;
-      }
-    });
-
-    queueMicrotask(() => {
-      if (cancelled) return;
-      setSelectedGoalIds((prev) => {
-        const next = { ...prev };
-        for (const [id, goalId] of Object.entries(initialSelections)) {
-          if (!next[id]) next[id] = goalId;
-        }
-        return next;
-      });
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [initialQueueItems]);
-
   useFamilyRealtime({
     familyId,
     childProfileIds,
     accountId: null,
   });
 
-  const handleApprove = (itemId: string, childGoals: Goal[]) => {
+  const handleApprove = (itemId: string) => {
     const item = items.find((i) => i.id === itemId);
     if (!item) return;
 
-    // Misi 0 ⚡ tidak mengalirkan energi, jadi tidak perlu target.
+    // Konsep v2 · K3: energi selalu masuk dompet; tidak ada pilihan target.
     const isUnpaid = isUnpaidReward(item.task.reward_points);
-    const activeGoals = isUnpaid ? [] : childGoals.filter((g) => g.status === "active");
-    const chosenGoalId = isUnpaid
-      ? null
-      : selectedGoalIds[itemId] || (activeGoals.length > 0 ? activeGoals[0].id : null);
-
-    if (activeGoals.length > 0 && !chosenGoalId) {
-      toast.error("Silakan pilih target hadiah terlebih dahulu.");
-      return;
-    }
 
     setItems((prev) => prev.filter((i) => i.id !== itemId));
 
     startTransition(async () => {
-      const res = await approveTaskHistoryAction(itemId, chosenGoalId);
+      const res = await approveTaskHistoryAction(itemId, null);
       if (res?.error) {
         toast.error(res.error);
         setItems((prev) => [...prev, item]);
@@ -382,7 +315,7 @@ export function QueueClientView({
         toast.success(
           isUnpaid
             ? "Misi disetujui!"
-            : `Misi disetujui! ${formatEnergyReward(item.task.reward_points)} disalurkan.`,
+            : `Misi disetujui! ${formatEnergyReward(item.task.reward_points)} masuk dompet anak.`,
         );
       }
     });
@@ -441,17 +374,13 @@ export function QueueClientView({
             <li key={item.id} className="min-w-0">
               <QueueMissionCard
                 item={item}
-                selectedGoalId={selectedGoalIds[item.id] || ""}
                 isPending={isPending}
-                onGoalChange={(goalId) =>
-                  setSelectedGoalIds((prev) => ({ ...prev, [item.id]: goalId }))
-                }
                 onReject={() => {
                   setRejectingItemId(item.id);
                   setRejectionReason("");
                   setRejectionError(null);
                 }}
-                onApprove={() => handleApprove(item.id, item.childGoals)}
+                onApprove={() => handleApprove(item.id)}
                 onPreviewEvidence={setPreviewImageUrl}
               />
             </li>

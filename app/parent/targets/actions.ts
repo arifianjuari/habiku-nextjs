@@ -125,11 +125,8 @@ export async function deleteGoal(goalId: string) {
     return { error: "Target tidak ditemukan." };
   }
 
-  if (goal.current_hp > 0 && goal.status !== "completed") {
-    return {
-      error: `Target masih berisi ${goal.current_hp} ⚡. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
-    };
-  }
+  // Konsep v2 · K2: saldo target ada di buku besar; menghapus target
+  // mengembalikan saldonya ke dompet anak (FK point_ledger.goal_id on delete set null).
 
   const { error } = await supabase.from("goals").delete().eq("id", goalId);
 
@@ -146,7 +143,9 @@ export async function deleteGoal(goalId: string) {
   }
 
   revalidatePath("/parent/targets");
-  return { success: true };
+  revalidatePath("/child/targets");
+  revalidatePath("/child/home");
+  return { success: true, returnedToWallet: goal.current_hp };
 }
 
 const TRANSFER_HP_ERROR_MESSAGES: Record<string, string> = {
@@ -159,6 +158,8 @@ const TRANSFER_HP_ERROR_MESSAGES: Record<string, string> = {
   invalid_from_goal: "Target asal tidak valid atau tidak aktif.",
   invalid_to_goal: "Target tujuan tidak valid atau tidak aktif.",
   insufficient_hp: "Energi pada target asal tidak mencukupi.",
+  insufficient_goal_balance: "Energi pada target asal tidak mencukupi.",
+  claim_pending: "Hadiah target asal sedang menunggu persetujuan; energinya belum bisa dipindah.",
   destination_full: "Target tujuan sudah penuh.",
 };
 

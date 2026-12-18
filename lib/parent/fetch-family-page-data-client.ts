@@ -15,15 +15,15 @@ import type {
 } from "@/lib/savings/types";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 
+/** Konsep v2 · K9: yang bisa ditabung = saldo dompet (baris ledger tanpa goal_id). */
 function buildSavableByProfile(
   profileIds: string[],
-  goalRows: { profile_id: string; current_hp: number }[] | null,
+  walletRows: { profile_id: string; amount: number }[] | null,
 ): Record<string, number> {
   const savableByProfile = Object.fromEntries(profileIds.map((id) => [id, 0]));
 
-  for (const row of goalRows ?? []) {
-    savableByProfile[row.profile_id] =
-      (savableByProfile[row.profile_id] ?? 0) + row.current_hp;
+  for (const row of walletRows ?? []) {
+    savableByProfile[row.profile_id] = (savableByProfile[row.profile_id] ?? 0) + row.amount;
   }
 
   return savableByProfile;
@@ -197,7 +197,7 @@ export async function fetchParentSavingsDataClient(
 
   if (profileIds.length === 0) return empty;
 
-  const [enriched, pendingResult, claimsResult, goalsResult, gold] = await Promise.all([
+  const [enriched, pendingResult, claimsResult, walletRowsResult, gold] = await Promise.all([
     Promise.resolve(
       supabase
         .from("savings_pockets")
@@ -226,10 +226,10 @@ export async function fetchParentSavingsDataClient(
       .eq("status", "pending")
       .order("created_at", { ascending: false }),
     supabase
-      .from("goals")
-      .select("profile_id, current_hp")
+      .from("point_ledger")
+      .select("profile_id, amount")
       .in("profile_id", profileIds)
-      .eq("status", "active"),
+      .is("goal_id", null),
     goldEnabled
       ? fetchParentGoldSavingsData(supabase, familyId, profileIds, settingsRow)
       : Promise.resolve(emptyGold),
@@ -245,7 +245,7 @@ export async function fetchParentSavingsDataClient(
 
   const savableByProfile = buildSavableByProfile(
     profileIds,
-    (goalsResult.data ?? []) as { profile_id: string; current_hp: number }[],
+    (walletRowsResult.data ?? []) as { profile_id: string; amount: number }[],
   );
 
   const pendingWithdrawals: SavingsWithdrawPending[] = (

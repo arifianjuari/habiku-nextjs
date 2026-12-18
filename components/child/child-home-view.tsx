@@ -199,7 +199,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-white/75">
-                Energi kamu
+                Dompet
               </p>
               <p className="text-lg font-black leading-none">{totalPoints} ⚡</p>
             </div>

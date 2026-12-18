@@ -184,14 +184,23 @@ export type Database = {
           amount: number;
           type: LedgerType;
           task_history_id: string | null;
+          /** Konsep v2 · K2: null = dompet, terisi = kantong target. */
+          goal_id: string | null;
+          transfer_id: string | null;
+          idr_rate: number | null;
+          idr_amount: number | null;
           created_at: string;
         };
         Insert: Omit<
           Database["public"]["Tables"]["point_ledger"]["Row"],
-          "id" | "created_at"
+          "id" | "created_at" | "goal_id" | "transfer_id" | "idr_rate" | "idr_amount"
         > & {
           id?: string;
           created_at?: string;
+          goal_id?: string | null;
+          transfer_id?: string | null;
+          idr_rate?: number | null;
+          idr_amount?: number | null;
         };
         Update: Partial<Database["public"]["Tables"]["point_ledger"]["Insert"]>;
         Relationships: [];

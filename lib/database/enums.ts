@@ -35,6 +35,7 @@ export const LEDGER_TYPES = [
   "goal_redeem_spend",
   "gold_buy",
   "gold_sell",
+  "transfer",
 ] as const;
 
 export const SAVINGS_POCKET_TYPES = ["flexible", "term"] as const;

@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { RPC } from "@/lib/database/rpc";
 import type { TaskCategory } from "@/lib/database/enums";
-import type { Goal } from "@/types/database";
 
 const INCIDENTAL_REWARD_ERRORS: Record<string, string> = {
   not_authenticated: "Sesi login berakhir. Silakan masuk kembali.",
@@ -68,44 +67,30 @@ export async function giveIncidentalRewardAction(
   title: string,
   note: string,
   category: TaskCategory,
-  hpToTarget: number,
-  energyOnly: number,
-  goalId: string | null,
+  amount: number,
 ) {
   if (!profileId || !title.trim()) {
     return { error: "Profil anak dan judul wajib diisi." };
   }
-  if (hpToTarget <= 0 && energyOnly <= 0) {
-    return { error: "Isi energi ke target atau energi bebas (minimal salah satu)." };
-  }
-  if (hpToTarget > 0 && !goalId) {
-    return { error: "Pilih target aktif jika memberi energi ke target." };
+  if (!Number.isInteger(amount) || amount <= 0) {
+    return { error: "Isi jumlah energi minimal 1." };
   }
 
   const supabase = await createClient();
+  // Konsep v2 · K3: energi insidental selalu masuk dompet anak.
   const { error } = await (supabase as any).rpc(RPC.giveIncidentalReward, {
     p_profile_id: profileId,
     p_title: title.trim(),
     p_note: note.trim() || null,
     p_category: category,
-    p_hp_to_target: hpToTarget,
-    p_energy_only: energyOnly,
-    p_goal_id: goalId,
+    p_hp_to_target: 0,
+    p_energy_only: amount,
+    p_goal_id: null,
   });
 
   if (error) {
     console.error("give_incidental_reward:", error);
     return { error: mapIncidentalRewardError(error.message ?? "") };
-  }
-
-  let goal: Goal | undefined;
-  if (goalId && hpToTarget > 0) {
-    const { data: updatedGoal } = await supabase
-      .from("goals")
-      .select("*")
-      .eq("id", goalId)
-      .maybeSingle();
-    goal = updatedGoal ?? undefined;
   }
 
   revalidatePath("/parent");
@@ -114,5 +99,5 @@ export async function giveIncidentalRewardAction(
   revalidatePath("/parent/ledger");
   revalidatePath(`/parent/goal/${profileId}`);
   revalidatePath("/child/home");
-  return { success: true, goal };
+  return { success: true };
 }
