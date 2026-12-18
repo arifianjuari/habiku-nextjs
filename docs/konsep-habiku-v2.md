@@ -114,6 +114,27 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 - Sakelar fitur (tabungan, bunga, emas, dll.) tetap **per keluarga** di `family_settings`, seperti sekarang.
 - **Konsekuensi yang diterima:** dalam keluarga dengan anak berbeda usia, semua anak mendapat fitur yang sama. Jika ini jadi masalah nyata, opsi paling ringan adalah sakelar per anak tanpa preset usia.
 
+### K9 — Pencairan: klaim hadiah & tarik tunai, ortu boleh menolak
+
+Sebelumnya satu-satunya jalan energi keluar adalah klaim hadiah target; tidak ada cara menarik energi menjadi uang tunai.
+
+- **Dua jalur keluar** (jenis mutasi *keluar*, K2):
+  1. **Klaim hadiah target**: ortu membelikan barangnya (jalur ini sudah ada).
+  2. **Tarik tunai**: anak meminta sejumlah energi dari dompet; ortu menyerahkan uangnya (tunai atau transfer ke dompet digital anak).
+- **Hanya dari dompet.** Tabungan atau target dipindah ke dompet dulu; pemindahan internal itu bebas (K3), kecuali deposito yang masih terkunci.
+- **Ditahan saat diminta, keluar saat diserahkan.** Energi yang diminta ditahan agar tidak terpakai dua kali, dan baru dicatat keluar ketika ortu menekan **"Sudah diserahkan"**.
+- **Ortu boleh menolak** permintaan tarik tunai maupun klaim hadiah.
+- **Nilai rupiah dicatat saat penyerahan** (jumlah ⚡ × kurs saat itu), agar riwayat tetap benar meski kurs berubah.
+- **Diproses di sesi gajian** (K5) bersama laporan misi, tapi boleh juga diproses kapan saja.
+- **Aplikasi tidak memindahkan uang sungguhan.** Tidak ada integrasi bank atau dompet digital; aplikasi hanya mencatat.
+
+**Konsekuensi yang diterima:** energi adalah *uang anak yang dikelola bersama ortu*, bukan uang yang sepenuhnya milik anak. Ini melunakkan K1 dan K3 untuk jalur keluar; alokasi di dalam aplikasi (dompet ↔ kantong ↔ emas) tetap keputusan anak.
+
+Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+
+1. **Penolakan wajib disertai alasan** yang bisa dibaca anak, dan energinya kembali utuh ke dompet.
+2. **Permintaan yang tidak diproses 7 hari kedaluwarsa** dan energinya kembali ke dompet, agar energi anak tidak tertahan tanpa batas.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -135,6 +156,9 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 | G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) | ✅ Fase 1 |
 | G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, dibatasi batas ortu, cek harga basi, dan batas frekuensi (K7) | ⬜ |
 | G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) | ✅ Fase 1 |
+| G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi dan kedaluwarsa 7 hari (K9) | ⬜ |
+| G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
+| G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | ⬜ |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 
@@ -160,6 +184,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
 3. ~~**Emas.**~~ Diputuskan di K7; tersisa konfirmasi tiga usulan awal.
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
-5. **Cair ke uang nyata.** Bagaimana anak menarik energi dari dompet menjadi uang tunai, dan apakah butuh persetujuan ortu?
+5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
+8. **Harga target dalam rupiah atau ⚡?** Jika target 400 ⚡ tapi harga barang ternyata Rp500.000 (atau kurs berubah), siapa menanggung selisih? Usulan: target disimpan dalam rupiah, energi yang dibutuhkan dihitung dari kurs.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
 7. **Posisi fitur gamifikasi** yang disebut di §4.
