@@ -92,35 +92,6 @@ export async function submitTaskEvidenceAction(
   return { success: true, historyItem: data };
 }
 
-export async function submitChildReflectionAction(
-  profileId: string,
-  mood: "sangat_senang" | "senang" | "biasa" | "kurang_senang",
-  note: string
-) {
-  if (!profileId) {
-    return { error: "ID profil anak wajib disertakan." };
-  }
-  if (!mood) {
-    return { error: "Mood wajib dipilih." };
-  }
-
-  const supabase = await createClient();
-
-  const { data, error } = await (supabase as any).rpc("submit_child_reflection", {
-    p_profile_id: profileId,
-    p_mood: mood,
-    p_note: note ? note.trim() : null,
-  });
-
-  if (error) {
-    console.error("Error executing submit_child_reflection RPC:", error);
-    return { error: error.message || "Gagal mengirim refleksi sore." };
-  }
-
-  revalidatePath("/child/home");
-  return { success: true, reflection: data };
-}
-
 export async function getChildStickyMessagesAction(
   profileId: string,
 ): Promise<StickyMessages> {

@@ -25,16 +25,6 @@ export const DynamicChildTargetsView = dynamic(
   { loading: ChildViewLoading },
 );
 
-export const DynamicChildBadgeShelf = dynamic(
-  () => import("./child-badge-shelf").then((m) => m.ChildBadgeShelf),
-  { loading: ChildViewLoading },
-);
-
-export const DynamicChildReflectionView = dynamic(
-  () => import("./child-reflection-view").then((m) => m.ChildReflectionView),
-  { loading: ChildViewLoading },
-);
-
 export const DynamicChildMissionCompleteView = dynamic(
   () => import("./child-mission-complete-view").then((m) => m.ChildMissionCompleteView),
   { loading: ChildViewLoading },

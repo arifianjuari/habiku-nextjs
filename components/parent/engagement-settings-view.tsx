@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Sparkles, PiggyBank, Coins, Zap } from "lucide-react";
+import { PiggyBank, Coins, Zap } from "lucide-react";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,7 @@ interface EngagementSettingsViewProps {
   initialSettings: {
     family_id: string;
     micro_anim_enabled: boolean;
-    featured_multiplier: "1.5x" | "2x" | "3x";
     daily_tip_enabled: boolean;
-    show_sibling_highlight: boolean;
-    check_in_reminder_enabled: boolean;
     family_garden_enabled: boolean;
     savings_enabled: boolean;
     goal_save_enabled?: boolean;
@@ -70,16 +67,7 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
   const [isPending, startTransition] = useTransition();
 
   const [microAnim, setMicroAnim] = useState(initialSettings.micro_anim_enabled);
-  const [multiplier, setMultiplier] = useState<"1.5x" | "2x" | "3x">(
-    initialSettings.featured_multiplier,
-  );
   const [dailyTip, setDailyTip] = useState(initialSettings.daily_tip_enabled);
-  const [siblingHighlight, setSiblingHighlight] = useState(
-    initialSettings.show_sibling_highlight,
-  );
-  const [checkInReminder, setCheckInReminder] = useState(
-    initialSettings.check_in_reminder_enabled,
-  );
   const [familyGarden, setFamilyGarden] = useState(initialSettings.family_garden_enabled);
   const [savingsEnabled, setSavingsEnabled] = useState(
     initialSettings.savings_enabled ?? true,
@@ -107,19 +95,16 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
       return;
     }
     startTransition(async () => {
-      const res = await updateFamilySettingsAction(
-        microAnim,
-        multiplier,
-        dailyTip,
-        siblingHighlight,
-        checkInReminder,
-        familyGarden,
+      const res = await updateFamilySettingsAction({
+        microAnimEnabled: microAnim,
+        dailyTipEnabled: dailyTip,
+        familyGardenEnabled: familyGarden,
         savingsEnabled,
         goalSaveEnabled,
         savingsInterestEnabled,
         goldSavingsEnabled,
-        parsedRate,
-      );
+        energyRateIdr: parsedRate,
+      });
 
       if (res?.error) {
         toast.error(res.error);
@@ -136,7 +121,7 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
     <div className="space-y-4">
       <ParentPageHeaderSync
         title="Fitur Engagement"
-        description="Sesuaikan intensitas gamifikasi, tabungan, dan notifikasi keluarga."
+        description="Atur kurs energi, tabungan, emas, dan tampilan keluarga."
         backHref="/parent/settings"
         backLabel="Kembali ke pengaturan"
       />
@@ -187,39 +172,6 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
             ) : null}
           </div>
 
-          <div className="space-y-3 pb-4 border-b border-slate-100">
-            <div className="space-y-1">
-              <Label className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-amber-500 fill-amber-50" />
-                Multiplier Energi Misi Sorotan
-              </Label>
-              <p className="text-[10px] text-slate-500 leading-relaxed">
-                Misi Sorotan harian memberikan energi bonus kepada anak. Pilih multiplier bonus
-                energi yang didapatkan.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2">
-              {(["1.5x", "2x", "3x"] as const).map((opt) => {
-                const isActive = opt === multiplier;
-                return (
-                  <button
-                    key={opt}
-                    type="button"
-                    onClick={() => setMultiplier(opt)}
-                    className={`flex items-center justify-center h-10 rounded-xl border font-black text-sm transition-all cursor-pointer ${
-                      isActive
-                        ? "bg-emerald-700 border-emerald-700 text-white shadow-md shadow-emerald-700/10"
-                        : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           <div className="flex items-start justify-between gap-4 py-2 border-b border-slate-100">
             <div className="space-y-0.5 max-w-[80%]">
               <span className="text-xs font-bold text-slate-900 block">
@@ -242,36 +194,6 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
               </span>
             </div>
             <SettingsSwitch checked={dailyTip} onToggle={() => setDailyTip(!dailyTip)} />
-          </div>
-
-          <div className="flex items-start justify-between gap-4 py-2 border-b border-slate-100">
-            <div className="space-y-0.5 max-w-[80%]">
-              <span className="text-xs font-bold text-slate-900 block">
-                Highlight Saudara
-              </span>
-              <span className="text-[9px] text-slate-500 block leading-relaxed">
-                Perbandingan kemajuan saudara di beranda anak.
-              </span>
-            </div>
-            <SettingsSwitch
-              checked={siblingHighlight}
-              onToggle={() => setSiblingHighlight(!siblingHighlight)}
-            />
-          </div>
-
-          <div className="flex items-start justify-between gap-4 py-2 border-b border-slate-100">
-            <div className="space-y-0.5 max-w-[80%]">
-              <span className="text-xs font-bold text-slate-900 block">
-                Pengingat Check-in
-              </span>
-              <span className="text-[9px] text-slate-500 block leading-relaxed">
-                Pengingat PWA jika anak belum check-in di sore hari.
-              </span>
-            </div>
-            <SettingsSwitch
-              checked={checkInReminder}
-              onToggle={() => setCheckInReminder(!checkInReminder)}
-            />
           </div>
 
           <div className="flex items-start justify-between gap-4 py-2 border-b border-slate-100">

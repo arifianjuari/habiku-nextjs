@@ -211,10 +211,8 @@ export function ChildMissionsView() {
           {tasks.map((task) => {
             const config = CATEGORY_CONFIG[task.category] || CATEGORY_CONFIG.lainnya;
             const Icon = config.icon;
-            const rewardPoints =
-              task.isFeatured && task.featuredMultiplierValue
-                ? Math.round(task.reward_points * task.featuredMultiplierValue)
-                : task.reward_points;
+            // Konsep v2 · K11: sorotan hanya penanda, tanpa pengali energi.
+            const rewardPoints = task.reward_points;
             const isLimitReached = task.submissionsToday >= task.max_submissions_per_period;
             const frequencyLabel = task.frequency_type
               ? `${getFrequencyDisplayLabel(task.frequency_type)} · ${formatMaxSubmissionsLabel(task.max_submissions_per_period, task.frequency_type)}`

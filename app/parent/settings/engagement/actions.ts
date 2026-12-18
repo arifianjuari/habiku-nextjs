@@ -6,19 +6,27 @@ import { parseEnergyRateIdr } from "@/lib/energy";
 import { applyGoldMarketPrice } from "@/lib/gold/apply-market-price";
 import { fetchMarketGoldQuote } from "@/lib/gold/fetch-market-quote";
 
-export async function updateFamilySettingsAction(
-  microAnimEnabled: boolean,
-  featuredMultiplier: "1.5x" | "2x" | "3x",
-  dailyTipEnabled: boolean,
-  showSiblingHighlight: boolean,
-  checkInReminderEnabled: boolean,
-  familyGardenEnabled: boolean,
-  savingsEnabled: boolean,
-  goalSaveEnabled: boolean,
-  savingsInterestEnabled: boolean,
-  goldSavingsEnabled: boolean,
-  energyRateIdr: number,
-) {
+export type FamilySettingsInput = {
+  microAnimEnabled: boolean;
+  dailyTipEnabled: boolean;
+  familyGardenEnabled: boolean;
+  savingsEnabled: boolean;
+  goalSaveEnabled: boolean;
+  savingsInterestEnabled: boolean;
+  goldSavingsEnabled: boolean;
+  energyRateIdr: number;
+};
+
+export async function updateFamilySettingsAction({
+  microAnimEnabled,
+  dailyTipEnabled,
+  familyGardenEnabled,
+  savingsEnabled,
+  goalSaveEnabled,
+  savingsInterestEnabled,
+  goldSavingsEnabled,
+  energyRateIdr,
+}: FamilySettingsInput) {
   const rate = parseEnergyRateIdr(energyRateIdr);
   if (rate === null) {
     return { error: "Kurs energi harus angka bulat Rp1 sampai Rp1.000.000." };
@@ -53,10 +61,7 @@ export async function updateFamilySettingsAction(
     .from("family_settings")
     .update({
       micro_anim_enabled: microAnimEnabled,
-      featured_multiplier: featuredMultiplier,
       daily_tip_enabled: dailyTipEnabled,
-      show_sibling_highlight: showSiblingHighlight,
-      check_in_reminder_enabled: checkInReminderEnabled,
       family_garden_enabled: familyGardenEnabled,
       savings_enabled: savingsEnabled,
       goal_save_enabled: goalSaveEnabled,

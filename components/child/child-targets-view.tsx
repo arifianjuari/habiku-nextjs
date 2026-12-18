@@ -22,9 +22,6 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Goal } from "@/types/database";
-import { GoalVisualStateBadge } from "@/components/shared/goal-visual-state-badge";
-import { getGoalVisualStateMeta } from "@/lib/goals/visual-state";
-import { cn } from "@/lib/utils";
 import { ChildGoalClaimPanel } from "@/components/child/child-goal-claim-panel";
 
 export function ChildTargetsView() {
@@ -113,7 +110,6 @@ export function ChildTargetsView() {
             {activeGoals.map((goal) => {
               const progress = Math.min(100, (goal.current_hp / goal.target_hp) * 100);
               const isReady = goal.current_hp >= goal.target_hp;
-              const visualMeta = getGoalVisualStateMeta(goal.visual_state);
 
               return (
                 <m.div
@@ -122,10 +118,7 @@ export function ChildTargetsView() {
                   animate={{ opacity: 1, y: 0 }}
                 >
                   <Card
-                    className={cn(
-                      "overflow-hidden border bg-gradient-to-br from-white to-rose-50/10 shadow-md rounded-3xl relative",
-                      visualMeta.cardClass,
-                    )}
+                    className="overflow-hidden border bg-gradient-to-br from-white to-rose-50/10 shadow-md rounded-3xl relative"
                   >
                     {isReady && (
                       <div className="absolute top-2 right-2">
@@ -151,10 +144,6 @@ export function ChildTargetsView() {
                           <h4 className="text-sm font-black text-slate-900 leading-snug truncate">
                             {goal.title}
                           </h4>
-                          <GoalVisualStateBadge
-                            state={goal.visual_state}
-                            showHint={goal.visual_state !== "fresh"}
-                          />
                           <div className="flex items-center gap-1.5">
                             <span className="text-[10px] text-muted-foreground font-semibold">
                               Target Hadiah

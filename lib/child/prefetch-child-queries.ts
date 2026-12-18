@@ -7,7 +7,6 @@ import {
 } from "@/lib/child/fetch-child-data";
 import { fetchChildGardenGoals } from "@/lib/child/fetch-child-garden";
 import { fetchChildSavingsDataClient } from "@/lib/child/fetch-child-savings-client";
-import { fetchChildBadgeKeys } from "@/lib/child/fetch-child-badges";
 import { CHILD_STALE_MS } from "@/lib/query/constants";
 import { createClient } from "@/lib/supabase/client";
 import type { Task } from "@/types/database";
@@ -56,11 +55,6 @@ export function prefetchChildGarden(queryClient: QueryClient, profileId: string)
   return prefetchIfStale(queryClient, queryKey, () => fetchChildGardenGoals(profileId));
 }
 
-export function prefetchChildBadges(queryClient: QueryClient, profileId: string) {
-  const queryKey = childQueryKeys.badges(profileId);
-  return prefetchIfStale(queryClient, queryKey, () => fetchChildBadgeKeys(profileId));
-}
-
 export async function fetchChildTaskClient(taskId: string): Promise<Task | null> {
   const supabase = createClient();
   const { data, error } = await supabase
@@ -88,7 +82,6 @@ export function prefetchAllChildTabs(queryClient: QueryClient, profileId: string
     prefetchChildSavings(queryClient, profileId),
     prefetchChildTargets(queryClient, profileId),
     prefetchChildGarden(queryClient, profileId),
-    prefetchChildBadges(queryClient, profileId),
   ]);
 }
 
@@ -102,6 +95,5 @@ export function prefetchChildTabData(
   if (href.startsWith("/child/savings")) return prefetchChildSavings(queryClient, profileId);
   if (href.startsWith("/child/targets")) return prefetchChildTargets(queryClient, profileId);
   if (href.startsWith("/child/garden")) return prefetchChildGarden(queryClient, profileId);
-  if (href.startsWith("/child/badges")) return prefetchChildBadges(queryClient, profileId);
   return Promise.resolve();
 }

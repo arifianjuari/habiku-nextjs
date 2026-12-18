@@ -4,11 +4,6 @@ export type DailyTip = {
   body: string;
 };
 
-export type SiblingHighlight = {
-  siblingName: string;
-  approvedRecent: number;
-};
-
 export type GoalCountdownRow = {
   goalId: string;
   title: string;
@@ -21,7 +16,6 @@ export type GoalCountdownRow = {
 export type ChildEngagementSettings = {
   microAnimEnabled: boolean;
   dailyTipEnabled: boolean;
-  showSiblingHighlight: boolean;
   familyGardenEnabled: boolean;
 };
 
@@ -33,7 +27,6 @@ export type ChildEngagementData = {
   /** Pesan efektif (pribadi > keluarga) untuk aksi terima kasih. */
   stickyMessage: string | null;
   dailyTip: DailyTip | null;
-  siblingHighlight: SiblingHighlight | null;
   goalCountdowns: GoalCountdownRow[];
   settings: ChildEngagementSettings;
 };
@@ -41,6 +34,5 @@ export type ChildEngagementData = {
 export const DEFAULT_CHILD_ENGAGEMENT_SETTINGS: ChildEngagementSettings = {
   microAnimEnabled: true,
   dailyTipEnabled: true,
-  showSiblingHighlight: false,
   familyGardenEnabled: true,
 };

@@ -6,13 +6,11 @@ import {
   type ChildEngagementSettings,
   type DailyTip,
   type GoalCountdownRow,
-  type SiblingHighlight,
 } from "@/lib/child/engagement-types";
 
 type FamilyEngagementSettingsRow = {
   micro_anim_enabled?: boolean;
   daily_tip_enabled?: boolean;
-  show_sibling_highlight?: boolean;
   family_garden_enabled?: boolean;
 };
 
@@ -38,7 +36,6 @@ export async function fetchChildEngagement(
       familyBroadcastMessage: null,
       stickyMessage: null,
       dailyTip: null,
-      siblingHighlight: null,
       goalCountdowns: [],
       settings: { ...DEFAULT_CHILD_ENGAGEMENT_SETTINGS },
     };
@@ -46,25 +43,23 @@ export async function fetchChildEngagement(
 
   const client = supabase ?? createClient();
 
-  const [settingsResult, tipResult, siblingResult, countdownResult] = await Promise.all([
+  const [settingsResult, tipResult, countdownResult] = await Promise.all([
     options?.settingsRow !== undefined
       ? Promise.resolve({ data: options.settingsRow, error: null })
       : client
           .from("family_settings")
           .select(
-            "micro_anim_enabled, daily_tip_enabled, show_sibling_highlight, family_garden_enabled",
+            "micro_anim_enabled, daily_tip_enabled, family_garden_enabled",
           )
           .eq("family_id", familyId)
           .maybeSingle(),
     callProfileRpc(client, "pick_daily_tip", profileId),
-    callProfileRpc(client, "pick_sibling_highlight", profileId),
     callProfileRpc(client, "compute_goal_countdown", profileId),
   ]);
 
   const settingsRow = settingsResult.data as {
     micro_anim_enabled?: boolean;
     daily_tip_enabled?: boolean;
-    show_sibling_highlight?: boolean;
     family_garden_enabled?: boolean;
   } | null;
 
@@ -73,9 +68,6 @@ export async function fetchChildEngagement(
       settingsRow?.micro_anim_enabled ?? DEFAULT_CHILD_ENGAGEMENT_SETTINGS.microAnimEnabled,
     dailyTipEnabled:
       settingsRow?.daily_tip_enabled ?? DEFAULT_CHILD_ENGAGEMENT_SETTINGS.dailyTipEnabled,
-    showSiblingHighlight:
-      settingsRow?.show_sibling_highlight ??
-      DEFAULT_CHILD_ENGAGEMENT_SETTINGS.showSiblingHighlight,
     familyGardenEnabled:
       settingsRow?.family_garden_enabled ??
       DEFAULT_CHILD_ENGAGEMENT_SETTINGS.familyGardenEnabled,
@@ -86,19 +78,6 @@ export async function fetchChildEngagement(
     const rows = tipResult.data as { emoji: string; title: string; body: string }[] | null;
     if (rows?.[0]) {
       dailyTip = { emoji: rows[0].emoji, title: rows[0].title, body: rows[0].body };
-    }
-  }
-
-  let siblingHighlight: SiblingHighlight | null = null;
-  if (settings.showSiblingHighlight && !siblingResult.error) {
-    const rows = siblingResult.data as
-      | { sibling_name: string; approved_recent: number }[]
-      | null;
-    if (rows?.[0]) {
-      siblingHighlight = {
-        siblingName: rows[0].sibling_name,
-        approvedRecent: rows[0].approved_recent,
-      };
     }
   }
 
@@ -128,7 +107,6 @@ export async function fetchChildEngagement(
     familyBroadcastMessage: null,
     stickyMessage: null,
     dailyTip,
-    siblingHighlight,
     goalCountdowns,
     settings,
   };

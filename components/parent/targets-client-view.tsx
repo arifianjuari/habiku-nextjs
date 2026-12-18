@@ -37,8 +37,6 @@ import {
   transferGoalHpAction,
 } from "@/app/parent/targets/actions";
 import type { ChildProfile, Goal } from "@/types/database";
-import { GoalVisualStateBadge } from "@/components/shared/goal-visual-state-badge";
-import { getGoalVisualStateMeta } from "@/lib/goals/visual-state";
 import { IncidentalRewardDialog } from "@/components/parent/incidental-reward-dialog";
 import { cn } from "@/lib/utils";
 import { useParentListCache } from "@/lib/hooks/use-parent-list-cache";
@@ -458,16 +456,12 @@ export function TargetsClientView({
             <div className="grid gap-2">
               {activeGoals.map((goal) => {
                 const progress = Math.min(100, (goal.current_hp / goal.target_hp) * 100);
-                const visualMeta = getGoalVisualStateMeta(goal.visual_state);
 
                 return (
                   <motion.div
                     key={goal.id}
                     layout
-                    className={cn(
-                      "overflow-hidden rounded-xl border bg-white shadow-sm transition-all",
-                      visualMeta.cardClass || "border-violet-100",
-                    )}
+                    className="overflow-hidden rounded-xl border border-violet-100 bg-white shadow-sm transition-all"
                   >
                     <div className="flex items-start gap-2 p-2.5">
                       <button
@@ -489,7 +483,6 @@ export function TargetsClientView({
                               <span className="rounded-full border border-violet-100 bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold text-violet-700">
                                 Aktif
                               </span>
-                              <GoalVisualStateBadge state={goal.visual_state} />
                               <span className="inline-flex items-center gap-0.5 rounded-md border border-amber-200/50 bg-amber-50 px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums text-amber-950">
                                 <Zap className="h-2.5 w-2.5 fill-amber-400 text-amber-500" aria-hidden />
                                 {goal.current_hp}/{goal.target_hp}

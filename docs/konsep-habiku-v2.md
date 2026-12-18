@@ -186,12 +186,12 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi dan kedaluwarsa 7 hari (K9) | ⬜ |
 | G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
 | G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | ⬜ |
-| G19 | Badge: tabel `child_badges`, trigger `trg_task_history_award_badges` (rusak), rak badge anak | Hapus trigger dan UI; tabel dibiarkan untuk riwayat (K11) | ⬜ |
-| G20 | `family_settings.featured_multiplier` dikalikan ke energi misi sorotan | Hapus pengali; misi sorotan (jika tetap ada) dibayar sesuai nilai misi (K11) | ⬜ |
-| G21 | Target "layu" & kartu perjanjian FSD | Hapus tampilan layu dan kartu FSD; penandaan misi terlewat (`missed`) tetap untuk streak (K11) | ⬜ |
-| G22 | Sorotan saudara, pengingat check-in, refleksi sore | Hapus UI, rute, dan sakelarnya (K11) | ⬜ |
-| G23 | `app/api/cron/sync-bigquery` | Hapus rute (K11) | ⬜ |
-| G24 | Target bersama keluarga tampil di beranda ortu & anak | Sembunyikan sampai diputuskan ulang setelah Fase 2 (K11) | ⬜ |
+| G19 | Badge: tabel `child_badges`, trigger `trg_task_history_award_badges` (rusak), rak badge anak | Hapus trigger dan UI; tabel dibiarkan untuk riwayat (K11) | ✅ K11 — trigger di-drop (migrasi 20261218150000), rak badge & rute `/child/badges` dihapus |
+| G20 | `family_settings.featured_multiplier` dikalikan ke energi misi sorotan | Hapus pengali; misi sorotan (jika tetap ada) dibayar sesuai nilai misi (K11) | ✅ K11 — pengali dihapus dari `approve_task_history` dan pengaturan |
+| G21 | Target "layu" & kartu perjanjian FSD | Hapus tampilan layu dan kartu FSD; penandaan misi terlewat (`missed`) tetap untuk streak (K11) | ✅ K11 — lencana/kartu layu & kartu FSD dihapus; kolom `visual_state` dibiarkan |
+| G22 | Sorotan saudara, pengingat check-in, refleksi sore | Hapus UI, rute, dan sakelarnya (K11) | ✅ K11 — sorotan saudara, sakelar pengingat check-in, rute `/child/reflection` dihapus |
+| G23 | `app/api/cron/sync-bigquery` | Hapus rute (K11) | ✅ K11 |
+| G24 | Target bersama keluarga tampil di beranda ortu & anak | Sembunyikan sampai diputuskan ulang setelah Fase 2 (K11) | 🧊 K11 — disembunyikan di beranda ortu & anak; data dan RPC tetap |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 

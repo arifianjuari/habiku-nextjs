@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
 import {
-  prefetchChildBadges,
   prefetchChildGarden,
   prefetchChildHome,
   prefetchChildMissions,
@@ -40,7 +39,6 @@ export function ChildTabPrefetch() {
         window.setTimeout(() => void prefetchChildSavings(queryClient, profileId), 650),
         window.setTimeout(() => void prefetchChildTargets(queryClient, profileId), 900),
         window.setTimeout(() => void prefetchChildGarden(queryClient, profileId), 1200),
-        window.setTimeout(() => void prefetchChildBadges(queryClient, profileId), 1500),
       );
     });
 

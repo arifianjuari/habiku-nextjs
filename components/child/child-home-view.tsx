@@ -21,8 +21,6 @@ import Link from "next/link";
 import { checkInChildAction } from "@/app/child/actions";
 import { ChildBroadcastSticky } from "@/components/child/child-broadcast-sticky";
 import { ChildDailyTipStrip } from "@/components/child/child-daily-tip-strip";
-import { ChildFamilySharedGoalCard } from "@/components/child/child-family-shared-goal-card";
-import { ChildSiblingHighlight } from "@/components/child/child-sibling-highlight";
 import { ChildAvatar } from "@/components/shared/child-avatar";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
@@ -127,13 +125,11 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
     checkInChain,
     isCheckedInToday,
     engagement,
-    sharedFamilyGoal,
   } = data;
   const {
     personalStickyMessage,
     familyBroadcastMessage,
     dailyTip,
-    siblingHighlight,
     settings,
   } = engagement;
   const heroSubtitle =
@@ -227,11 +223,6 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
           microAnimEnabled={microAnim}
         />
       )}
-
-      <ChildFamilySharedGoalCard
-        sharedFamilyGoal={sharedFamilyGoal}
-        microAnimEnabled={microAnim}
-      />
 
       {/* Check-in harian */}
       <m.div {...sectionMotion} transition={{ delay: 0.08 }}>
@@ -384,13 +375,6 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
 
       {settings.dailyTipEnabled && dailyTip && (
         <ChildDailyTipStrip tip={dailyTip} microAnimEnabled={microAnim} />
-      )}
-
-      {settings.showSiblingHighlight && siblingHighlight && (
-        <ChildSiblingHighlight
-          highlight={siblingHighlight}
-          microAnimEnabled={microAnim}
-        />
       )}
 
       {/* CTA misi */}

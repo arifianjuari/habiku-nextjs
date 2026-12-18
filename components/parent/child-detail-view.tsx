@@ -22,9 +22,7 @@ import { cn } from "@/lib/utils";
 import type { ChildProfile, Goal, Streak } from "@/types/database";
 import { ChildAvatar } from "@/components/shared/child-avatar";
 import { PointLedgerList } from "@/components/parent/point-ledger-list";
-import { GoalVisualStateBadge } from "@/components/shared/goal-visual-state-badge";
 import type { LedgerEntryRow } from "@/lib/parent/ledger-display";
-import { getGoalVisualStateMeta } from "@/lib/goals/visual-state";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 
 interface ChildDetailViewProps {
@@ -40,7 +38,7 @@ const ATTRIBUTE_LABELS = [
   { key: "attr_responsibility", label: "Tanggung Jawab 📚", color: "from-blue-500 to-sky-500", desc: "Didapat dari misi belajar" },
   { key: "attr_independence", label: "Kemandirian ✨", color: "from-emerald-500 to-teal-500", desc: "Didapat dari kebersihan diri" },
   { key: "attr_care", label: "Kepedulian 💖", color: "from-amber-500 to-orange-500", desc: "Didapat dari olahraga & tolong menolong" },
-  { key: "attr_honesty", label: "Kejujuran 🌟", color: "from-rose-500 to-pink-500", desc: "Didapat dari refleksi & verifikasi jujur" },
+  { key: "attr_honesty", label: "Kejujuran 🌟", color: "from-rose-500 to-pink-500", desc: "Didapat dari laporan misi yang jujur" },
 ] as const;
 
 export function ChildDetailView({
@@ -173,17 +171,9 @@ export function ChildDetailView({
                   const progress = Math.min(100, (g.current_hp / g.target_hp) * 100);
                   return (
                     <div key={g.id} className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="font-bold text-slate-800 block text-xs truncate leading-none">
-                          {g.title}
-                        </span>
-                        <GoalVisualStateBadge state={g.visual_state} />
-                      </div>
-                      {g.visual_state && g.visual_state !== "fresh" ? (
-                        <p className="text-[9px] text-muted-foreground leading-snug">
-                          {getGoalVisualStateMeta(g.visual_state).shortHint}
-                        </p>
-                      ) : null}
+                      <span className="font-bold text-slate-800 block text-xs truncate leading-none">
+                        {g.title}
+                      </span>
                       <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
                         <div
                           className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500"

@@ -8,11 +8,6 @@ import {
   type ChildEngagementData,
 } from "@/lib/child/engagement-types";
 import { getJakartaTodayString } from "@/lib/child/jakarta-today";
-import {
-  EMPTY_FAMILY_SHARED_GOAL,
-  fetchFamilySharedGoal,
-  type FamilySharedGoal,
-} from "@/lib/parent/family-shared-goal";
 import type { ChildProfile, Goal, Task, TaskRequest } from "@/types/database";
 
 /** RPC kustom belum terdaftar di generated Database types. */
@@ -48,7 +43,6 @@ export type ChildHomeData = {
   checkInChain: number;
   isCheckedInToday: boolean;
   engagement: ChildEngagementData;
-  sharedFamilyGoal: FamilySharedGoal;
 };
 
 export type TaskWithStatus = Task & {
@@ -56,8 +50,6 @@ export type TaskWithStatus = Task & {
   isCompletedToday: boolean;
   isPendingToday: boolean;
   isFeatured?: boolean;
-  featuredMultiplierText?: string;
-  featuredMultiplierValue?: number;
 };
 
 export type ChildTargetsData = {
@@ -79,11 +71,7 @@ export async function fetchChildPoints(profileId: string): Promise<number> {
 type FamilySettingsHomeRow = {
   micro_anim_enabled?: boolean;
   daily_tip_enabled?: boolean;
-  show_sibling_highlight?: boolean;
   family_garden_enabled?: boolean;
-  shared_family_goal_title?: string | null;
-  shared_family_goal_target_points?: number | null;
-  shared_family_goal_celebration_dismissed?: boolean;
 };
 
 async function fetchFamilyHomeSettings(
@@ -93,7 +81,7 @@ async function fetchFamilyHomeSettings(
   const { data, error } = await client
     .from("family_settings")
     .select(
-      "micro_anim_enabled, daily_tip_enabled, show_sibling_highlight, family_garden_enabled, shared_family_goal_title, shared_family_goal_target_points, shared_family_goal_celebration_dismissed",
+      "micro_anim_enabled, daily_tip_enabled, family_garden_enabled",
     )
     .eq("family_id", familyId)
     .maybeSingle();
@@ -142,7 +130,6 @@ export async function fetchChildHomeData(
     familyBroadcastMessage: null,
     stickyMessage: null,
     dailyTip: null,
-    siblingHighlight: null,
     goalCountdowns: [],
     settings: { ...DEFAULT_CHILD_ENGAGEMENT_SETTINGS },
   };
@@ -154,36 +141,23 @@ export async function fetchChildHomeData(
       ? childStickySource.parent_sticky_message.trim()
       : null;
 
-  const [engagementBase, sticky, sharedFamilyGoal] = await (async () => {
+  // Konsep v2 · K11: target bersama keluarga dibekukan, jadi tidak diambil di beranda anak.
+  const [engagementBase, sticky] = await (async () => {
     const stickyOptions = { parentStickyMessage: childStickyMessage };
 
     if (!child?.family_id) {
       return [
         emptyEngagement,
         await loadStickyMessages(client, profileId, null, stickyOptions),
-        EMPTY_FAMILY_SHARED_GOAL,
       ] as const;
     }
 
     const familyId = child.family_id;
-    const [settingsRow, siblingsResult] = await Promise.all([
-      fetchFamilyHomeSettings(client, familyId),
-      client
-        .from("child_profiles")
-        .select("id")
-        .eq("family_id", familyId)
-        .is("archived_at", null),
-    ]);
-
-    const childIds = (siblingsResult.data ?? []).map((row) => row.id);
+    const settingsRow = await fetchFamilyHomeSettings(client, familyId);
 
     return Promise.all([
       fetchChildEngagement(profileId, familyId, client, { settingsRow }),
       loadStickyMessages(client, profileId, familyId, stickyOptions),
-      fetchFamilySharedGoal(familyId, client, {
-        childIds,
-        settingsRow,
-      }),
     ] as const);
   })();
 
@@ -201,7 +175,6 @@ export async function fetchChildHomeData(
     checkInChain,
     isCheckedInToday: !!checkInResult.data,
     engagement,
-    sharedFamilyGoal,
   };
 }
 
@@ -256,10 +229,6 @@ export async function fetchChildMissionsData(
       isCompletedToday: isCompleted,
       isPendingToday: isPending,
       isFeatured: !!isFeatured,
-      featuredMultiplierText: isFeatured ? featuredTask.multiplier_text : undefined,
-      featuredMultiplierValue: isFeatured
-        ? Number(featuredTask.multiplier_value)
-        : undefined,
     };
   });
 

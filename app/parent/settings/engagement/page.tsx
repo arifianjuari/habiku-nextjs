@@ -30,10 +30,7 @@ export default async function ParentEngagementSettingsPage() {
   const settings = settingsRaw || {
     family_id: family.id,
     micro_anim_enabled: true,
-    featured_multiplier: "2x",
     daily_tip_enabled: true,
-    show_sibling_highlight: false,
-    check_in_reminder_enabled: true,
     family_garden_enabled: true,
     savings_enabled: true,
     goal_save_enabled: true,

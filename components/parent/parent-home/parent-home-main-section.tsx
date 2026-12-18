@@ -25,7 +25,6 @@ export async function ParentHomeMainSection({
     pendingCount,
     totalTasksCount,
     childrenWithData,
-    sharedFamilyGoal,
   } = await getFamilyAggregates(familyId);
 
   return (
@@ -38,7 +37,6 @@ export async function ParentHomeMainSection({
           isPrimaryParent={isPrimaryParent}
           displayName={displayName}
           timeGreeting={getParentTimeGreeting()}
-          sharedFamilyGoal={sharedFamilyGoal}
         />
         <ParentQuickActions pendingCount={pendingCount} />
       </div>

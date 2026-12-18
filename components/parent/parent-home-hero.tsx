@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { Users, Target, ListTodo, ChevronRight } from "lucide-react";
-import { FamilySharedGoalHero } from "@/components/parent/family-shared-goal-hero";
-import type { FamilySharedGoal } from "@/lib/parent/family-shared-goal";
 import { cn } from "@/lib/utils";
 import type { ReactNode } from "react";
 
@@ -14,7 +12,6 @@ type ParentHomeHeroProps = {
   isPrimaryParent: boolean;
   displayName?: string;
   timeGreeting?: string;
-  sharedFamilyGoal: FamilySharedGoal;
 };
 
 type StatChipProps = {
@@ -63,7 +60,6 @@ export function ParentHomeHero({
   isPrimaryParent,
   displayName,
   timeGreeting,
-  sharedFamilyGoal,
 }: ParentHomeHeroProps) {
   return (
     <section
@@ -90,7 +86,7 @@ export function ParentHomeHero({
         </span>
       </div>
 
-      <FamilySharedGoalHero sharedFamilyGoal={sharedFamilyGoal} />
+      {/* Konsep v2 · K11: target bersama keluarga dibekukan (FamilySharedGoalHero). */}
 
       <div className="mt-2 flex gap-1.5">
         <StatChip
