@@ -91,7 +91,7 @@ export function ChildFamilySharedGoalCard({
               </span>
               <span className="flex shrink-0 items-center gap-0.5 text-sm font-black text-violet-600">
                 <Zap className="h-3.5 w-3.5 fill-amber-400 text-amber-500" aria-hidden />
-                {familyEarnEnergy}/{targetPoints} E
+                {familyEarnEnergy}/{targetPoints} ⚡
               </span>
             </div>
 
@@ -132,7 +132,7 @@ export function ChildFamilySharedGoalCard({
             <p className="text-center text-xs font-bold text-slate-600 text-pretty">
               {isComplete
                 ? "Wah! Kalian sudah capai target! Minta Papa/Mama untuk merayakannya! 🎊"
-                : `Tinggal ${remaining} E lagi — selesaikan misi dan bantu keluarga! 💪`}
+                : `Tinggal ${remaining} ⚡ lagi — selesaikan misi dan bantu keluarga! 💪`}
             </p>
           </div>
         </CardContent>

@@ -71,11 +71,11 @@ export function IncidentalRewardForm({
     setFormError(null);
 
     if (hpToTarget > 0 && !goalId) {
-      setFormError("Pilih target aktif jika memberi HP.");
+      setFormError("Pilih target aktif jika memberi energi ke target.");
       return;
     }
     if (hpToTarget <= 0 && energyOnly <= 0) {
-      setFormError("Isi minimal HP ke target atau energi bebas.");
+      setFormError("Isi energi ke target atau energi bebas (minimal salah satu).");
       return;
     }
 
@@ -170,13 +170,13 @@ export function IncidentalRewardForm({
 
       <div className="rounded-xl border border-amber-100 bg-amber-50/40 p-3 space-y-3">
         <p className="text-[10px] font-semibold leading-relaxed text-amber-900/80">
-          <strong className="font-bold">HP ke target</strong> langsung menambah progress hadiah aktif.
+          <strong className="font-bold">Energi ke target</strong> langsung menambah progress hadiah aktif.
           <strong className="font-bold"> Energi bebas</strong> masuk buku besar tanpa mengikat target.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <Label htmlFor="inc-hp" className="text-xs font-bold text-slate-800">
-              HP ke target
+              Energi ke target
             </Label>
             <Input
               id="inc-hp"
@@ -225,7 +225,7 @@ export function IncidentalRewardForm({
               <option value="">— Pilih target —</option>
               {activeGoals.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title} ({g.current_hp}/{g.target_hp} HP)
+                  {g.title} ({g.current_hp}/{g.target_hp} ⚡)
                 </option>
               ))}
             </select>

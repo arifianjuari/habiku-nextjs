@@ -345,11 +345,11 @@ export function TargetsClientView({
       return;
     }
     if (!Number.isInteger(amount) || amount < 1) {
-      setTransferError("Jumlah HP minimal 1.");
+      setTransferError("Jumlah energi minimal 1.");
       return;
     }
     if (amount > transferMax) {
-      setTransferError(`Maksimal ${transferMax} HP dapat dipindahkan.`);
+      setTransferError(`Maksimal ${transferMax} ⚡ dapat dipindahkan.`);
       return;
     }
 
@@ -384,7 +384,7 @@ export function TargetsClientView({
         setTransferError(res.error);
         toast.error(res.error);
       } else {
-        toast.success(`Berhasil memindahkan ${amount} HP antar target! ⚡`);
+        toast.success(`Berhasil memindahkan ${amount} ⚡ antar target!`);
         setTransferOpen(false);
         resetTransferForm();
       }
@@ -394,7 +394,7 @@ export function TargetsClientView({
   const handleDelete = (goal: Goal) => {
     if (goal.current_hp > 0 && goal.status !== "completed") {
       toast.error(
-        `Target masih berisi ${goal.current_hp} HP. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
+        `Target masih berisi ${goal.current_hp} ⚡. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
       );
       return;
     }
@@ -506,7 +506,7 @@ export function TargetsClientView({
                             </div>
                             <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500">
                               <span>{Math.round(progress)}% tercapai</span>
-                              <span>{Math.max(0, goal.target_hp - goal.current_hp)} HP lagi</span>
+                              <span>{Math.max(0, goal.target_hp - goal.current_hp)} ⚡ lagi</span>
                             </div>
                           </div>
                         </div>
@@ -562,7 +562,7 @@ export function TargetsClientView({
                       {goal.title}
                     </h4>
                     <p className="mt-0.5 text-[10px] text-amber-800">
-                      {goal.current_hp}/{goal.target_hp} HP — anak memilih cair hadiah atau tabung.
+                      {goal.current_hp}/{goal.target_hp} ⚡ — anak memilih cair hadiah atau tabung.
                     </p>
                   </div>
                 </div>
@@ -595,7 +595,7 @@ export function TargetsClientView({
                       {goal.title}
                     </h4>
                     <span className="mt-0.5 inline-block rounded-full border border-emerald-200 bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                      Selesai · {goal.target_hp} HP
+                      Selesai · {goal.target_hp} ⚡
                     </span>
                   </div>
                   <button
@@ -646,7 +646,7 @@ export function TargetsClientView({
                         {goal.title}
                       </span>
                       <span className="text-[10px] text-slate-500">
-                        {goal.current_hp}/{goal.target_hp} HP
+                        {goal.current_hp}/{goal.target_hp} ⚡
                       </span>
                     </div>
                   </button>
@@ -741,7 +741,7 @@ export function TargetsClientView({
 
           <div className="space-y-1.5">
             <Label htmlFor="targetHp" className="text-xs font-bold text-slate-800">
-              Target HP (Energi)
+              Target energi ⚡
             </Label>
             <Input
               id="targetHp"
@@ -805,7 +805,7 @@ export function TargetsClientView({
             Transfer Energi
           </DialogTitle>
           <DialogDescription className="text-center text-xs text-slate-500">
-            Pindahkan HP dari satu target aktif ke target lain milik {activeChild?.name}.
+            Pindahkan energi dari satu target aktif ke target lain milik {activeChild?.name}.
             Energi tidak masuk ke ledger — hanya dialihkan antar target.
           </DialogDescription>
         </DialogHeader>
@@ -828,7 +828,7 @@ export function TargetsClientView({
               <option value="">— Pilih target asal —</option>
               {goalsWithHp.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.title} ({g.current_hp} HP tersedia)
+                  {g.title} ({g.current_hp} ⚡ tersedia)
                 </option>
               ))}
             </select>
@@ -853,7 +853,7 @@ export function TargetsClientView({
                 .filter((g) => g.id !== transferFromId)
                 .map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.title} ({g.current_hp}/{g.target_hp} HP · sisa{" "}
+                    {g.title} ({g.current_hp}/{g.target_hp} ⚡ · sisa{" "}
                     {g.target_hp - g.current_hp})
                   </option>
                 ))}
@@ -862,7 +862,7 @@ export function TargetsClientView({
 
           <div className="space-y-1.5">
             <Label htmlFor="transfer-amount" className="text-xs font-bold text-slate-800">
-              Jumlah HP
+              Jumlah energi
             </Label>
             <Input
               id="transfer-amount"
@@ -871,7 +871,7 @@ export function TargetsClientView({
               max={transferMax > 0 ? transferMax : undefined}
               value={transferAmount}
               onChange={(e) => setTransferAmount(e.target.value)}
-              placeholder={transferMax > 0 ? `Maks. ${transferMax} HP` : "Pilih target dulu"}
+              placeholder={transferMax > 0 ? `Maks. ${transferMax} ⚡` : "Pilih target dulu"}
               disabled={transferMax <= 0}
               className="h-9 rounded-xl border-violet-100 bg-white text-sm focus-visible:ring-violet-700"
               required
@@ -883,7 +883,7 @@ export function TargetsClientView({
                 onClick={() => setTransferAmount(String(transferMax))}
                 className="text-[10px] font-semibold text-violet-700 hover:text-violet-900 cursor-pointer"
               >
-                Isi maksimal ({transferMax} HP)
+                Isi maksimal ({transferMax} ⚡)
               </button>
             ) : null}
           </div>
@@ -917,7 +917,7 @@ export function TargetsClientView({
               disabled={isPending || transferMax <= 0}
               className="h-10 w-full rounded-xl bg-violet-700 text-sm font-bold text-white shadow-sm hover:bg-violet-800"
             >
-              {isPending ? "Memindahkan..." : "Transfer HP"}
+              {isPending ? "Memindahkan..." : "Pindahkan energi"}
             </Button>
           </DialogFooter>
         </form>

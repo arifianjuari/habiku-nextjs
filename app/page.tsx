@@ -48,12 +48,12 @@ export default function HomePage() {
               body: "Antarmuka khusus anak, dikunci PIN orang tua.",
             },
             {
-              title: "Buku besar poin",
-              body: "Setiap poin tercatat — transparan dan konsisten.",
+              title: "Buku besar energi",
+              body: "Setiap energi tercatat — transparan dan konsisten.",
             },
             {
               title: "Banyak target",
-              body: "Beberapa hadiah aktif dengan progres HP yang jelas.",
+              body: "Beberapa hadiah aktif dengan progres energi yang jelas.",
             },
           ].map((item) => (
             <li

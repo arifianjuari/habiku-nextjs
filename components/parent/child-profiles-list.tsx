@@ -329,7 +329,7 @@ export function ChildProfilesList({
   const handleArchiveChild = (child: ChildProfile) => {
     if (
       !confirm(
-        `Arsipkan profil ${child.name}? Profil disembunyikan dari beranda, tetapi riwayat misi, poin, dan target tetap tersimpan. Anda bisa memulihkannya dari Arsip.`,
+        `Arsipkan profil ${child.name}? Profil disembunyikan dari beranda, tetapi riwayat misi, energi, dan target tetap tersimpan. Anda bisa memulihkannya dari Arsip.`,
       )
     ) {
       return;

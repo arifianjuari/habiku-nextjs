@@ -52,7 +52,7 @@ export function InviteCreator({ isPrimary }: InviteCreatorProps) {
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-slate-900 leading-none">Undang Orang Tua Kedua</h3>
             <p className="text-xs text-slate-500 leading-relaxed">
-              Beri akses kepada pasangan Anda untuk bersama-sama mengelola misi, poin, dan progres target anak.
+              Beri akses kepada pasangan Anda untuk bersama-sama mengelola misi, energi, dan progres target anak.
             </p>
           </div>
         </div>

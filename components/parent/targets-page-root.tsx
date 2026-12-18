@@ -18,7 +18,7 @@ export function TargetsPageRoot({ children, initialGoals }: TargetsPageRootProps
     <>
       <ParentPageHeaderSync
         title={`Target Hadiah ${activeChild?.name ?? ""}`.trim()}
-        description="Atur hadiah impian anak yang ditebus menggunakan poin energi."
+        description="Atur hadiah impian anak yang ditebus menggunakan energi."
       />
       <DynamicTargetsClientView
         children={children}

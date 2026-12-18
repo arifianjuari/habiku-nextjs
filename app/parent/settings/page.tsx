@@ -117,7 +117,7 @@ export default async function ParentSettingsPage() {
                 Reward insidental
               </span>
               <span className="text-[10px] text-slate-500">
-                Beri energi atau HP di luar misi rutin harian.
+                Beri energi di luar misi rutin harian.
               </span>
             </div>
           </div>
@@ -134,7 +134,7 @@ export default async function ParentSettingsPage() {
             </div>
             <div>
               <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                Buku besar poin
+                Buku besar energi
               </span>
               <span className="text-[10px] text-slate-500">
                 Riwayat earn, spend, tabungan, dan penyesuaian energi.

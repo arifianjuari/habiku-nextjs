@@ -189,7 +189,7 @@ export function ChildGoldSavingsSection({
 
       toast.error(
 
-        `Energi terlalu sedikit. Butuh minimal ${minBuyEnergy} E untuk pecahan emas terkecil.`,
+        `Energi terlalu sedikit. Butuh minimal ${minBuyEnergy} ⚡ untuk pecahan emas terkecil.`,
 
       );
 
@@ -365,7 +365,7 @@ export function ChildGoldSavingsSection({
 
                   {trade.kind === "buy" ? "Beli" : "Jual"}{" "}
 
-                  {formatGoldQuantity(trade.quantityMilli, unitLabel)} · {trade.energy_amount} E
+                  {formatGoldQuantity(trade.quantityMilli, unitLabel)} · {trade.energy_amount} ⚡
 
                 </li>
 
@@ -399,7 +399,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-[10px] text-muted-foreground">
 
-                Beli {sellPrice} E · Jual {buyPrice} E per 1 {unitLabel} · butuh OK ortu
+                Beli {sellPrice} ⚡ · Jual {buyPrice} ⚡ per 1 {unitLabel} · butuh OK ortu
 
               </p>
 
@@ -491,9 +491,9 @@ export function ChildGoldSavingsSection({
 
               <p className="text-[10px] text-muted-foreground">
 
-                Maks. {formatGoldQuantity(maxBuyMilli, unitLabel)} · tersedia {spendableEnergy} E
+                Maks. {formatGoldQuantity(maxBuyMilli, unitLabel)} · tersedia {spendableEnergy} ⚡
 
-                {gold.pendingBuyEnergy > 0 ? ` (${gold.pendingBuyEnergy} E menunggu)` : ""}
+                {gold.pendingBuyEnergy > 0 ? ` (${gold.pendingBuyEnergy} ⚡ menunggu)` : ""}
 
               </p>
 
@@ -573,7 +573,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-[10px] text-amber-800 text-pretty">
 
-                Butuh minimal {minBuyEnergy} E untuk pecahan emas terkecil.
+                Butuh minimal {minBuyEnergy} ⚡ untuk pecahan emas terkecil.
 
               </p>
 
@@ -605,7 +605,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-[10px] text-muted-foreground">
 
-                Setelah disetujui · +{sellEnergyGain || "—"} E
+                Setelah disetujui · +{sellEnergyGain || "—"} ⚡
 
               </p>
 
@@ -741,7 +741,7 @@ export function ChildGoldSavingsSection({
 
                     {tx.kind === "buy" ? "-" : "+"}
 
-                    {tx.energy_amount} E
+                    {tx.energy_amount} ⚡
 
                   </span>
 

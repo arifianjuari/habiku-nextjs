@@ -4,7 +4,7 @@ import { getSessionContext } from "@/lib/auth/get-session-context";
 import { ParentLedgerPageClient } from "@/components/parent/parent-ledger-page-client";
 
 export const metadata: Metadata = {
-  title: "Buku Besar Poin — Habiku",
+  title: "Buku Besar Energi — Habiku",
   robots: { index: false },
 };
 

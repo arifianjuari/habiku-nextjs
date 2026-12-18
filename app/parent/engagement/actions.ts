@@ -9,10 +9,10 @@ import type { Goal } from "@/types/database";
 const INCIDENTAL_REWARD_ERRORS: Record<string, string> = {
   not_authenticated: "Sesi login berakhir. Silakan masuk kembali.",
   title_required: "Judul wajib diisi.",
-  amount_required: "Isi minimal HP ke target atau energi bebas.",
+  amount_required: "Isi energi ke target atau energi bebas (minimal salah satu).",
   profile_not_found: "Profil anak tidak ditemukan.",
   forbidden: "Anda tidak memiliki akses ke profil anak ini.",
-  goal_required: "Pilih target aktif jika memberi HP.",
+  goal_required: "Pilih target aktif jika memberi energi ke target.",
   invalid_goal: "Target tidak valid atau tidak aktif.",
 };
 
@@ -76,10 +76,10 @@ export async function giveIncidentalRewardAction(
     return { error: "Profil anak dan judul wajib diisi." };
   }
   if (hpToTarget <= 0 && energyOnly <= 0) {
-    return { error: "Isi minimal HP ke target atau energi bebas." };
+    return { error: "Isi energi ke target atau energi bebas (minimal salah satu)." };
   }
   if (hpToTarget > 0 && !goalId) {
-    return { error: "Pilih target aktif jika memberi HP." };
+    return { error: "Pilih target aktif jika memberi energi ke target." };
   }
 
   const supabase = await createClient();

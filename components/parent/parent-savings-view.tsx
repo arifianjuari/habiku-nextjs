@@ -163,13 +163,13 @@ function SavingsPocketCard({
   if (pocket.monthly_interest_bps > 0) {
     let interest = `Bunga ${formatInterestBps(effectiveBps)}/bln`;
     if (pocket.projected_interest > 0) {
-      interest += ` · +${pocket.projected_interest} E (${interestProjectionLabel(pocket.projected_interest_months)})`;
+      interest += ` · +${pocket.projected_interest} ⚡ (${interestProjectionLabel(pocket.projected_interest_months)})`;
     }
     metaParts.push(interest);
   } else {
     metaParts.push("Bunga 0% — tidak ada akrual otomatis");
   }
-  if (pocket.target_amount) metaParts.push(`Target ${pocket.target_amount} E`);
+  if (pocket.target_amount) metaParts.push(`Target ${pocket.target_amount} ⚡`);
   if (pocket.is_locked && pocket.locked_until) {
     metaParts.push(
       `Kunci ${new Date(pocket.locked_until).toLocaleDateString("id-ID", {
@@ -178,7 +178,7 @@ function SavingsPocketCard({
       })}`,
     );
   }
-  if (pocket.reserved > 0) metaParts.push(`${pocket.reserved} E pending`);
+  if (pocket.reserved > 0) metaParts.push(`${pocket.reserved} ⚡ pending`);
 
   return (
     <article className="min-w-0 overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
@@ -663,7 +663,7 @@ export function ParentSavingsView({
                   </span>
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Cair hadiah · {claim.amount} E
+                  Cair hadiah · {claim.amount} ⚡
                 </p>
               </div>
               <ApprovalActions
@@ -685,7 +685,7 @@ export function ParentSavingsView({
                   {withdrawal.child_name} · {withdrawal.pocket_name}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Penarikan {withdrawal.amount} E
+                  Penarikan {withdrawal.amount} ⚡
                   {withdrawal.note ? ` — ${withdrawal.note}` : ""}
                 </p>
               </div>
@@ -711,7 +711,7 @@ export function ParentSavingsView({
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {formatGoldQuantity(trade.quantityMilli, gold.prices.unitLabel)} ·{" "}
-                  {trade.energy_amount} E
+                  {trade.energy_amount} ⚡
                 </p>
               </div>
               <ApprovalActions

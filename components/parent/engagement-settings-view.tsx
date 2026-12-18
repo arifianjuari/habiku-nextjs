@@ -129,7 +129,7 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
                 Multiplier Energi Misi Sorotan
               </Label>
               <p className="text-[10px] text-slate-500 leading-relaxed">
-                Misi Sorotan harian memberikan poin bonus kepada anak. Pilih multiplier bonus
+                Misi Sorotan harian memberikan energi bonus kepada anak. Pilih multiplier bonus
                 energi yang didapatkan.
               </p>
             </div>

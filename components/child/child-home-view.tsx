@@ -205,7 +205,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
               <p className="text-[10px] font-bold uppercase tracking-wider text-white/75">
                 Energi kamu
               </p>
-              <p className="text-lg font-black leading-none">{totalPoints} E</p>
+              <p className="text-lg font-black leading-none">{totalPoints} ⚡</p>
             </div>
           </div>
           {checkInChain > 0 && (
@@ -264,7 +264,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
                     className="h-11 w-full cursor-pointer rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-sm font-black text-white shadow-lg shadow-sky-500/25 hover:from-sky-600 hover:to-blue-700"
                   >
                     <Sparkles className="mr-2 h-5 w-5 fill-amber-200 text-amber-200" />
-                    {isPending ? "Sedang Check-in..." : "Klaim Check-in! +2 E ⚡"}
+                    {isPending ? "Sedang Check-in..." : "Klaim Check-in! +2 ⚡"}
                   </Button>
                 </m.div>
               ) : (
@@ -299,7 +299,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
                   <div className="space-y-0.5">
                     <h3 className="text-sm font-black text-slate-900">Quest Hadiah</h3>
                     <p className="text-xs font-medium text-slate-500">
-                      Isi HP penuh untuk klaim hadiah!
+                      Penuhi energi target untuk klaim hadiah!
                     </p>
                   </div>
                 </div>
@@ -317,7 +317,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
                     {activeGoal.title}
                   </span>
                   <span className="shrink-0 text-sm font-black text-rose-600">
-                    {activeGoal.current_hp}/{activeGoal.target_hp} HP
+                    {activeGoal.current_hp}/{activeGoal.target_hp} ⚡
                   </span>
                 </div>
 
@@ -346,7 +346,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
                 <p className="text-center text-xs font-bold text-slate-600">
                   {activeGoal.current_hp >= activeGoal.target_hp
                     ? "Wah! Hadiah siap diklaim ke Papa/Mama! 🎊"
-                    : `Tinggal ${activeGoal.target_hp - activeGoal.current_hp} HP lagi — semangat! 💪`}
+                    : `Tinggal ${activeGoal.target_hp - activeGoal.current_hp} ⚡ lagi — semangat! 💪`}
                 </p>
               </div>
 

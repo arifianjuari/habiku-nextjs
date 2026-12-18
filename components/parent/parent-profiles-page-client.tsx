@@ -44,7 +44,7 @@ export function ParentProfilesPageClient({ familyId }: ParentProfilesPageClientP
         )}
       >
         <BookOpen className="h-4 w-4" />
-        Buku Besar Poin Keluarga
+        Buku Besar Energi Keluarga
       </Link>
 
       <Link

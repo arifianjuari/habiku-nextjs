@@ -205,7 +205,7 @@ export function FamilySharedGoalHero({
             </div>
             <div className="space-y-1">
               <Label htmlFor="shared-goal-target" className="text-[10px] font-bold">
-                Target energi (E)
+                Target energi (⚡)
               </Label>
               <Input
                 id="shared-goal-target"
@@ -270,7 +270,7 @@ export function FamilySharedGoalHero({
             <DialogDescription className="text-sm text-muted-foreground text-pretty">
               Keluarga telah mengumpulkan{" "}
               <span className="font-bold text-foreground">
-                {sharedFamilyGoal.familyEarnEnergy} E
+                {sharedFamilyGoal.familyEarnEnergy} ⚡
               </span>{" "}
               untuk{" "}
               <span className="font-bold text-foreground">{sharedFamilyGoal.title}</span>. Saatnya

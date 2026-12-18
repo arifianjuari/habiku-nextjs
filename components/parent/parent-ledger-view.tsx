@@ -40,7 +40,7 @@ export function ParentLedgerView({ children, entriesByProfile }: ParentLedgerVie
   return (
     <div className="space-y-4">
       <ParentPageHeaderSync
-        title="Buku Besar Poin"
+        title="Buku Besar Energi"
         description="Riwayat audit transaksi energi (append-only) per anak."
         backHref="/parent/profil-anak"
         backLabel="Kembali ke profil anak"
@@ -90,7 +90,7 @@ export function ParentLedgerView({ children, entriesByProfile }: ParentLedgerVie
             </div>
             <div className="flex items-center gap-1 text-xs font-extrabold text-amber-900">
               <Zap className="h-4 w-4 fill-amber-500 text-amber-500" />
-              Saldo neto: {totalForFilter} E
+              Saldo neto: {totalForFilter} ⚡
             </div>
           </div>
 

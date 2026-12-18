@@ -37,7 +37,7 @@ export function ChildGardenView() {
             <Lock className="mx-auto h-8 w-8 text-emerald-400" aria-hidden />
             <p className="text-xs font-bold text-slate-700">Kebun masih kosong</p>
             <p className="mx-auto max-w-xs text-[10px] text-slate-500">
-              Selesaikan misi dan kumpulkan HP target — hadiah pertamamu akan muncul di sini!
+              Selesaikan misi dan kumpulkan energi di target — hadiah pertamamu akan muncul di sini!
             </p>
           </CardContent>
         </Card>
@@ -64,7 +64,7 @@ export function ChildGardenView() {
                 <CardContent className="space-y-1 p-3">
                   <h3 className="text-xs font-black leading-tight text-slate-900">{goal.title}</h3>
                   <p className="text-[10px] font-semibold text-emerald-700">
-                    {goal.target_hp} HP · Hadiah diraih 🎉
+                    {goal.target_hp} ⚡ · Hadiah diraih 🎉
                   </p>
                 </CardContent>
               </Card>

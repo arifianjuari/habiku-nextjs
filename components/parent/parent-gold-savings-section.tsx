@@ -297,7 +297,7 @@ export function ParentGoldSavingsSection({
                   )}
                 >
                   {tx.kind === "buy" ? "-" : "+"}
-                  {tx.energy_amount} E
+                  {tx.energy_amount} ⚡
                 </p>
               </li>
             ))}

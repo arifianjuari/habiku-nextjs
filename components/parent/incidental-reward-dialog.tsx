@@ -41,7 +41,7 @@ export function IncidentalRewardDialog({
             Reward Insidental
           </DialogTitle>
           <DialogDescription className="text-center text-xs text-slate-500">
-            Beri energi atau HP di luar misi rutin
+            Beri energi di luar misi rutin
             {activeChild ? ` untuk ${activeChild.name}` : ""}.
           </DialogDescription>
         </DialogHeader>

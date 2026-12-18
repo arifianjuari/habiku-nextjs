@@ -18,7 +18,7 @@ export async function createGoal(prevState: any, formData: FormData) {
     return { error: "Nama target hadiah wajib diisi." };
   }
   if (targetHpRaw <= 0 || isNaN(targetHpRaw)) {
-    return { error: "Target HP harus berupa angka lebih dari 0." };
+    return { error: "Target energi harus berupa angka lebih dari 0." };
   }
 
   const supabase = await createClient();
@@ -62,7 +62,7 @@ export async function updateGoal(prevState: unknown, formData: FormData) {
     return { error: "Nama target hadiah wajib diisi." };
   }
   if (targetHpRaw <= 0 || isNaN(targetHpRaw)) {
-    return { error: "Target HP harus berupa angka lebih dari 0." };
+    return { error: "Target energi harus berupa angka lebih dari 0." };
   }
 
   const supabase = await createClient();
@@ -127,7 +127,7 @@ export async function deleteGoal(goalId: string) {
 
   if (goal.current_hp > 0 && goal.status !== "completed") {
     return {
-      error: `Target masih berisi ${goal.current_hp} HP. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
+      error: `Target masih berisi ${goal.current_hp} ⚡. Transfer ke target lain terlebih dahulu sebelum menghapus.`,
     };
   }
 
@@ -153,18 +153,18 @@ const TRANSFER_HP_ERROR_MESSAGES: Record<string, string> = {
   not_authenticated: "Sesi login berakhir. Silakan masuk kembali.",
   goal_required: "Target asal dan tujuan wajib dipilih.",
   same_goal: "Target asal dan tujuan harus berbeda.",
-  amount_required: "Jumlah HP minimal 1.",
+  amount_required: "Jumlah energi minimal 1.",
   profile_not_found: "Profil anak tidak ditemukan.",
   forbidden: "Anda tidak memiliki akses ke profil anak ini.",
   invalid_from_goal: "Target asal tidak valid atau tidak aktif.",
   invalid_to_goal: "Target tujuan tidak valid atau tidak aktif.",
-  insufficient_hp: "HP pada target asal tidak mencukupi.",
+  insufficient_hp: "Energi pada target asal tidak mencukupi.",
   destination_full: "Target tujuan sudah penuh.",
 };
 
 function mapTransferGoalHpError(message: string): string {
   const code = Object.keys(TRANSFER_HP_ERROR_MESSAGES).find((key) => message.includes(key));
-  return code ? TRANSFER_HP_ERROR_MESSAGES[code] : message || "Gagal memindahkan HP antar target.";
+  return code ? TRANSFER_HP_ERROR_MESSAGES[code] : message || "Gagal memindahkan energi antar target.";
 }
 
 export async function transferGoalHpAction(

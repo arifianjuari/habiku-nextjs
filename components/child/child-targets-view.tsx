@@ -60,12 +60,12 @@ export function ChildTargetsView() {
             Target & Hadiahku 🎁
           </h2>
           <p className="text-xs text-muted-foreground">
-            Kumpulkan poin energi dari misimu untuk menebus hadiah impian!
+            Kumpulkan energi dari misimu untuk menebus hadiah impian!
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-2xl bg-amber-50 border border-amber-200/50 px-3 py-1.5 shadow-sm">
           <Zap className="h-4 w-4 text-amber-500 fill-amber-500 animate-pulse shrink-0" />
-          <span className="text-xs font-extrabold text-amber-950">{totalPoints} E</span>
+          <span className="text-xs font-extrabold text-amber-950">{totalPoints} ⚡</span>
         </div>
       </div>
 
@@ -174,7 +174,7 @@ export function ChildTargetsView() {
                             Progres Energi
                           </span>
                           <span className={`${isReady ? "text-emerald-700 font-black" : "text-rose-700 font-extrabold"}`}>
-                            {goal.current_hp} / {goal.target_hp} HP ({Math.round(progress)}%)
+                            {goal.current_hp} / {goal.target_hp} ⚡ ({Math.round(progress)}%)
                           </span>
                         </div>
 
@@ -192,7 +192,7 @@ export function ChildTargetsView() {
                         <span className="text-[9px] text-slate-400 block italic leading-none">
                           {isReady
                             ? "Keren! Tunjukkan ini ke Papa/Mama untuk ditukarkan hadiah aslinya! 🎉"
-                            : `${goal.target_hp - goal.current_hp} HP energi lagi untuk menebus target ini.`}
+                            : `${goal.target_hp - goal.current_hp} ⚡ lagi untuk menebus target ini.`}
                         </span>
                       </div>
                     </CardContent>
@@ -239,7 +239,7 @@ export function ChildTargetsView() {
                   </div>
 
                   <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100/60 rounded-lg px-2.5 py-1 text-[10px]">
-                    🏆 {goal.target_hp} HP
+                    🏆 {goal.target_hp} ⚡
                   </span>
                 </CardContent>
               </Card>
@@ -274,7 +274,7 @@ export function ChildTargetsView() {
                         {goal.title}
                       </span>
                       <span className="text-[9px] text-slate-400 block font-semibold leading-none">
-                        Dibutuhkan: {goal.target_hp} HP energi
+                        Dibutuhkan: {goal.target_hp} ⚡
                       </span>
                     </div>
                   </div>

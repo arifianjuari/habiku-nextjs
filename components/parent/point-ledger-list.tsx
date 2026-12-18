@@ -16,7 +16,7 @@ type PointLedgerListProps = {
 
 export function PointLedgerList({
   entries,
-  emptyMessage = "Belum ada transaksi poin ledger yang tercatat.",
+  emptyMessage = "Belum ada transaksi energi yang tercatat.",
 }: PointLedgerListProps) {
   if (entries.length === 0) {
     return (

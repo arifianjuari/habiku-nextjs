@@ -256,7 +256,7 @@ function QueueMissionCard({
             >
               {activeChildGoals.map((goal) => (
                 <option key={goal.id} value={goal.id}>
-                  {goal.title} ({goal.current_hp}/{goal.target_hp} HP)
+                  {goal.title} ({goal.current_hp}/{goal.target_hp} ⚡)
                 </option>
               ))}
             </select>
@@ -418,7 +418,7 @@ export function QueueClientView({
     <div className="min-w-0 space-y-4 overflow-x-hidden pb-2">
       <ParentPageHeaderSync
         title={`Persetujuan Misi (${items.length})`}
-        description="Tinjau hasil misi anak dan berikan poin energi (E)."
+        description="Tinjau hasil misi anak dan berikan energi ⚡."
         backHref="/parent"
         backLabel="Kembali ke beranda"
       />

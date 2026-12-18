@@ -335,7 +335,7 @@ export function TasksClientView({
       <div className="space-y-3 pb-12">
         <ParentPageHeaderSync
           title={`Daftar Misi ${activeChild?.name ?? ""}`.trim()}
-          description="Kelola misi rutin, poin, dan frekuensi tugas harian."
+          description="Kelola misi rutin, energi, dan frekuensi tugas harian."
         />
 
         <TaskRequestsPanel
@@ -550,7 +550,7 @@ export function TasksClientView({
           </DialogTitle>
           <DialogDescription className="text-center text-xs text-slate-500">
             {isEditMode
-              ? "Ubah nama, poin, frekuensi, batas pengerjaan, atau kategori misi."
+              ? "Ubah nama, energi, frekuensi, batas pengerjaan, atau kategori misi."
               : "Buat misi rutin baru yang mendidik dan seru."}
           </DialogDescription>
         </DialogHeader>

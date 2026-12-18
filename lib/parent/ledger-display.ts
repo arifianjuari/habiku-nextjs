@@ -37,7 +37,7 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
   if (entry.type === "spend") {
     return {
       title: "Penebusan Hadiah",
-      desc: "Poin energi dibelanjakan untuk target",
+      desc: "Energi dibelanjakan untuk target",
       amountSign: "-",
       color: "text-rose-600 bg-rose-50 border-rose-100",
       pointsColor: "text-rose-700",
@@ -81,7 +81,7 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
   }
   return {
     title: "Penyesuaian Manual Ortu",
-    desc: "Penyesuaian saldo poin",
+    desc: "Penyesuaian saldo energi",
     amountSign: entry.amount >= 0 ? "+" : "-",
     color: "text-slate-600 bg-slate-50 border-slate-200",
     pointsColor: entry.amount >= 0 ? "text-slate-700" : "text-rose-700",

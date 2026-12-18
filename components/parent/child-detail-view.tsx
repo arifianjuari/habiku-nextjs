@@ -57,7 +57,7 @@ export function ChildDetailView({
     <div className="space-y-4 pb-8">
       <ParentPageHeaderSync
         title={`Kemajuan RPG ${child.name}`}
-        description="Laporan lengkap audit poin, atribut RPG, dan rekam jejak misi anak."
+        description="Laporan lengkap audit energi, atribut RPG, dan rekam jejak misi anak."
         backHref="/parent"
         backLabel="Kembali ke beranda"
       />
@@ -89,7 +89,7 @@ export function ChildDetailView({
             {/* Saldo Poin Energi */}
             <div className="flex items-center gap-1 rounded-2xl bg-amber-50 border border-amber-200/50 px-3.5 py-1.5 shadow-sm">
               <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-pulse" />
-              <span className="text-sm font-extrabold text-amber-950">{totalPoints} E</span>
+              <span className="text-sm font-extrabold text-amber-950">{totalPoints} ⚡</span>
             </div>
           </div>
 
@@ -191,7 +191,7 @@ export function ChildDetailView({
                         />
                       </div>
                       <span className="text-[9px] text-rose-600 font-extrabold block text-right leading-none">
-                        {g.current_hp} / {g.target_hp} HP ({Math.round(progress)}%)
+                        {g.current_hp} / {g.target_hp} ⚡ ({Math.round(progress)}%)
                       </span>
                     </div>
                   );
@@ -205,7 +205,7 @@ export function ChildDetailView({
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Buku Besar Poin (Append-Only Audit)
+            Buku Besar Energi (Append-Only Audit)
           </h4>
           <Link
             href="/parent/ledger"

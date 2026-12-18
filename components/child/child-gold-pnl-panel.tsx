@@ -65,8 +65,8 @@ function PnlPanelContent({
   const pnlLabel = isFlat
     ? "Impas"
     : isProfit
-      ? `Untung ${pnl.unrealizedPnlEnergy} E`
-      : `Rugi ${Math.abs(pnl.unrealizedPnlEnergy)} E`;
+      ? `Untung ${pnl.unrealizedPnlEnergy} ⚡`
+      : `Rugi ${Math.abs(pnl.unrealizedPnlEnergy)} ⚡`;
 
   const ariaSummary = hasCostBasis
     ? `${pnlLabel}, ${formatPnlPercent(pnl.unrealizedPnlPercent)} dari modal ${pnl.costBasisEnergy} energi. Nilai jual sekarang ${pnl.marketValueEnergy} energi.`
@@ -203,18 +203,18 @@ function PnlPanelContent({
           <div className="rounded-lg bg-white/60 px-2.5 py-2">
             <p className="text-muted-foreground">Harga beli ortu</p>
             <p className="mt-0.5 font-bold tabular-nums text-foreground">
-              {pnl.currentBuyPriceEnergy} E / {unitLabel}
+              {pnl.currentBuyPriceEnergy} ⚡ / {unitLabel}
             </p>
             {pnl.avgBuyPricePerUnit !== null ? (
               <p className="mt-0.5 text-[9px] text-muted-foreground">
-                Modal rata-rata: {pnl.avgBuyPricePerUnit} E / {unitLabel}
+                Modal rata-rata: {pnl.avgBuyPricePerUnit} ⚡ / {unitLabel}
               </p>
             ) : null}
           </div>
           <div className="rounded-lg bg-white/60 px-2.5 py-2">
             <p className="text-muted-foreground">Harga jual ortu</p>
             <p className="mt-0.5 font-bold tabular-nums text-foreground">
-              {pnl.currentSellPriceEnergy} E / {unitLabel}
+              {pnl.currentSellPriceEnergy} ⚡ / {unitLabel}
             </p>
             {pnl.priceVsAvgPercent !== null ? (
               <p
