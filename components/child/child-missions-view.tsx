@@ -31,6 +31,7 @@ import {
   getFrequencyDisplayLabel,
   normalizeFrequencyForParentForm,
 } from "@/lib/tasks/mission-frequency";
+import { isUnpaidReward } from "@/lib/energy";
 const CATEGORY_CONFIG: Record<
   string,
   {
@@ -154,10 +155,16 @@ export function ChildMissionsView() {
                           <p className="truncate text-[13px] font-bold text-slate-900">
                             {request.title}
                           </p>
-                          <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
-                            <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" />
-                            +{request.requested_reward_points}E
-                          </span>
+                          {isUnpaidReward(request.requested_reward_points) ? (
+                            <span className="shrink-0 text-[9px] font-bold text-amber-800/80">
+                              Tanpa energi
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
+                              <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" aria-hidden />
+                              +{request.requested_reward_points}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-0.5 truncate text-[9px] font-medium text-amber-800/90">
                           {meta}
@@ -245,10 +252,16 @@ export function ChildMissionsView() {
                           <p className="truncate text-[13px] font-bold text-slate-900">
                             {task.title}
                           </p>
-                          <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-700">
-                            <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" />
-                            +{rewardPoints}E
-                          </span>
+                          {isUnpaidReward(rewardPoints) ? (
+                            <span className="shrink-0 text-[9px] font-bold text-slate-500">
+                              Tanpa energi
+                            </span>
+                          ) : (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-700">
+                              <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" aria-hidden />
+                              +{rewardPoints}
+                            </span>
+                          )}
                         </div>
                         <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                           <span className={config.color}>{config.label}</span>

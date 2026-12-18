@@ -30,6 +30,7 @@ import {
   PARENT_FREQUENCY_OPTIONS,
   type ParentFrequencyType,
 } from "@/lib/tasks/mission-frequency";
+import { isUnpaidReward } from "@/lib/energy";
 
 const CATEGORY_OPTIONS: { value: TaskCategory; label: string }[] = [
   { value: "ibadah", label: "Ibadah" },
@@ -99,8 +100,8 @@ export function TaskRequestsPanel({
 
     const reward = Number(rewardPoints);
     const maxSubmissions = Number(maxSubmissionsPerPeriod);
-    if (!Number.isFinite(reward) || reward < 1) {
-      toast.error("Energi harus minimal 1.");
+    if (!Number.isInteger(reward) || reward < 0) {
+      toast.error("Energi harus angka bulat 0 atau lebih (0 = misi tanpa energi).");
       return;
     }
     if (!Number.isFinite(maxSubmissions) || maxSubmissions < 1 || maxSubmissions > 20) {
@@ -165,13 +166,19 @@ export function TaskRequestsPanel({
                     <p className="truncate text-[13px] font-bold text-slate-900">
                       {request.title}
                     </p>
-                    <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
-                      <Zap
-                        className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
-                        aria-hidden
-                      />
-                      +{request.requested_reward_points}E
-                    </span>
+                    {isUnpaidReward(request.requested_reward_points) ? (
+                      <span className="shrink-0 text-[9px] font-bold text-slate-500">
+                        Tanpa energi
+                      </span>
+                    ) : (
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
+                        <Zap
+                          className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
+                          aria-hidden
+                        />
+                        +{request.requested_reward_points}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
                     {meta}
@@ -237,7 +244,7 @@ export function TaskRequestsPanel({
               <Input
                 id="approve-reward"
                 type="number"
-                min={1}
+                min={0}
                 max={100}
                 value={rewardPoints}
                 onChange={(e) => setRewardPoints(e.target.value)}

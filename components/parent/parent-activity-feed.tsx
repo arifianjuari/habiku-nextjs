@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ParentDashboardActivity } from "@/lib/parent/parent-home-data";
+import { isUnpaidReward } from "@/lib/energy";
 
 type ParentActivityFeedProps = {
   activities: ParentDashboardActivity[];
@@ -147,7 +148,9 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
                   )}
                 >
                   {statusKey === "approved"
-                    ? `+${act.task?.reward_points ?? 0} E`
+                    ? isUnpaidReward(act.task?.reward_points)
+                      ? "Selesai"
+                      : `+${act.task?.reward_points} ⚡`
                     : statusKey === "rejected"
                       ? "Ditolak"
                       : "Review"}

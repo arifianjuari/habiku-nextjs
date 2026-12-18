@@ -29,6 +29,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { approveTaskHistoryAction, rejectTaskHistoryAction } from "@/app/parent/queue/actions";
+import { formatEnergyReward, isUnpaidReward } from "@/lib/energy";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { SupabaseImage } from "@/components/shared/supabase-image";
 import { useParentListCache } from "@/lib/hooks/use-parent-list-cache";
@@ -143,6 +144,7 @@ function QueueMissionCard({
   const Icon = style.icon;
   const activeChildGoals = item.childGoals.filter((g) => g.status === "active");
   const hasActiveGoals = activeChildGoals.length > 0;
+  const isUnpaid = isUnpaidReward(item.task.reward_points);
   const accentColor = resolveHomeCardAccent(item.child.home_card_accent, {
     gender: item.child.gender,
   });
@@ -175,8 +177,10 @@ function QueueMissionCard({
               </p>
             </div>
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-sm font-black tabular-nums text-amber-950 ring-1 ring-amber-300/50">
-              <Zap className="size-4 fill-amber-500 text-amber-500" aria-hidden />
-              +{item.task.reward_points}
+              {isUnpaid ? null : (
+                <Zap className="size-4 fill-amber-500 text-amber-500" aria-hidden />
+              )}
+              {isUnpaid ? "Tanpa energi" : `+${item.task.reward_points}`}
             </span>
           </div>
         </div>
@@ -235,7 +239,7 @@ function QueueMissionCard({
           </div>
         )}
 
-        {hasActiveGoals ? (
+        {isUnpaid ? null : hasActiveGoals ? (
           <div className="space-y-1.5">
             <Label
               htmlFor={`goal-${item.id}`}
@@ -261,8 +265,8 @@ function QueueMissionCard({
           <div className="flex items-start gap-2 rounded-2xl border border-dashed border-amber-200 bg-amber-50/40 px-3 py-2.5 text-xs leading-snug text-amber-900">
             <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
             <p>
-              <span className="font-bold">Belum ada target aktif.</span> Poin masuk ke saldo
-              ledger anak.
+              <span className="font-bold">Belum ada target aktif.</span> Energi masuk ke dompet
+              anak.
             </p>
           </div>
         )}
@@ -352,16 +356,20 @@ export function QueueClientView({
   });
 
   const handleApprove = (itemId: string, childGoals: Goal[]) => {
-    const activeGoals = childGoals.filter((g) => g.status === "active");
-    const chosenGoalId = selectedGoalIds[itemId] || (activeGoals.length > 0 ? activeGoals[0].id : null);
+    const item = items.find((i) => i.id === itemId);
+    if (!item) return;
+
+    // Misi 0 ⚡ tidak mengalirkan energi, jadi tidak perlu target.
+    const isUnpaid = isUnpaidReward(item.task.reward_points);
+    const activeGoals = isUnpaid ? [] : childGoals.filter((g) => g.status === "active");
+    const chosenGoalId = isUnpaid
+      ? null
+      : selectedGoalIds[itemId] || (activeGoals.length > 0 ? activeGoals[0].id : null);
 
     if (activeGoals.length > 0 && !chosenGoalId) {
       toast.error("Silakan pilih target hadiah terlebih dahulu.");
       return;
     }
-
-    const item = items.find((i) => i.id === itemId);
-    if (!item) return;
 
     setItems((prev) => prev.filter((i) => i.id !== itemId));
 
@@ -371,7 +379,11 @@ export function QueueClientView({
         toast.error(res.error);
         setItems((prev) => [...prev, item]);
       } else {
-        toast.success("Misi disetujui! Poin energi disalurkan.");
+        toast.success(
+          isUnpaid
+            ? "Misi disetujui!"
+            : `Misi disetujui! ${formatEnergyReward(item.task.reward_points)} disalurkan.`,
+        );
       }
     });
   };

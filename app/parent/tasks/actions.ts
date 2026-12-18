@@ -23,7 +23,9 @@ export async function createTask(prevState: any, formData: FormData) {
   const childId = String(formData.get("childId") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const category = String(formData.get("category") ?? "lainnya") as TaskCategory;
-  const rewardPointsRaw = Number(formData.get("rewardPoints") ?? "10");
+  const rewardPointsInput = String(formData.get("rewardPoints") ?? "").trim();
+  // Kosong ≠ 0: hanya angka yang diisi eksplisit yang diterima (0 = misi tanpa energi).
+  const rewardPointsRaw = rewardPointsInput === "" ? NaN : Number(rewardPointsInput);
   const frequencyType = String(formData.get("frequencyType") ?? "daily") as FrequencyType;
   const maxSubmissions = parseMaxSubmissionsPerPeriod(
     formData.get("maxSubmissionsPerPeriod"),
@@ -36,8 +38,8 @@ export async function createTask(prevState: any, formData: FormData) {
   if (!title) {
     return { error: "Nama misi wajib diisi." };
   }
-  if (rewardPointsRaw <= 0 || isNaN(rewardPointsRaw)) {
-    return { error: "Poin reward harus berupa angka lebih dari 0." };
+  if (!Number.isInteger(rewardPointsRaw) || rewardPointsRaw < 0) {
+    return { error: "Energi harus berupa angka bulat 0 atau lebih (0 = misi tanpa energi)." };
   }
   if (maxSubmissions === null) {
     return { error: "Batas pengerjaan harus angka minimal 1 (maks. 20)." };
@@ -77,7 +79,9 @@ export async function updateTask(prevState: unknown, formData: FormData) {
   const taskId = String(formData.get("taskId") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
   const category = String(formData.get("category") ?? "lainnya") as TaskCategory;
-  const rewardPointsRaw = Number(formData.get("rewardPoints") ?? "10");
+  const rewardPointsInput = String(formData.get("rewardPoints") ?? "").trim();
+  // Kosong ≠ 0: hanya angka yang diisi eksplisit yang diterima (0 = misi tanpa energi).
+  const rewardPointsRaw = rewardPointsInput === "" ? NaN : Number(rewardPointsInput);
   const frequencyType = String(formData.get("frequencyType") ?? "daily") as FrequencyType;
   const maxSubmissions = parseMaxSubmissionsPerPeriod(
     formData.get("maxSubmissionsPerPeriod"),
@@ -89,8 +93,8 @@ export async function updateTask(prevState: unknown, formData: FormData) {
   if (!title) {
     return { error: "Nama misi wajib diisi." };
   }
-  if (rewardPointsRaw <= 0 || isNaN(rewardPointsRaw)) {
-    return { error: "Poin reward harus berupa angka lebih dari 0." };
+  if (!Number.isInteger(rewardPointsRaw) || rewardPointsRaw < 0) {
+    return { error: "Energi harus berupa angka bulat 0 atau lebih (0 = misi tanpa energi)." };
   }
   if (maxSubmissions === null) {
     return { error: "Batas pengerjaan harus angka minimal 1 (maks. 20)." };
@@ -172,7 +176,7 @@ function mapTaskRequestReviewError(message: string): string {
     return "Anda tidak berhak memproses pengajuan ini.";
   }
   if (message.includes("invalid_reward")) {
-    return "Energi harus minimal 1.";
+    return "Energi tidak boleh negatif.";
   }
   return message || "Gagal memproses pengajuan misi.";
 }
@@ -189,8 +193,8 @@ export async function approveTaskRequestAction(
   }
 
   const reward = Math.floor(rewardPoints);
-  if (!Number.isFinite(reward) || reward < 1) {
-    return { error: "Energi harus minimal 1." };
+  if (!Number.isFinite(reward) || reward < 0) {
+    return { error: "Energi tidak boleh negatif (0 = misi tanpa energi)." };
   }
 
   const frequency = parseParentFrequencyType(frequencyType);

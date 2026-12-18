@@ -70,8 +70,8 @@ export function ChildMissionRequestDialog({
       setFormError("Nama misi wajib diisi.");
       return;
     }
-    if (!Number.isFinite(reward) || reward < 1) {
-      setFormError("Energi harus minimal 1.");
+    if (!Number.isInteger(reward) || reward < 0) {
+      setFormError("Energi harus angka bulat 0 atau lebih.");
       return;
     }
     if (!Number.isFinite(maxSubmissions) || maxSubmissions < 1 || maxSubmissions > 20) {
@@ -145,7 +145,7 @@ export function ChildMissionRequestDialog({
               <Input
                 id="mission-reward"
                 type="number"
-                min={1}
+                min={0}
                 max={50}
                 value={rewardPoints}
                 onChange={(e) => setRewardPoints(e.target.value)}

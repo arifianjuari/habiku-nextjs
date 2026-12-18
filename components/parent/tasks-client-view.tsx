@@ -55,6 +55,7 @@ import {
   PARENT_FREQUENCY_OPTIONS,
   type ParentFrequencyType,
 } from "@/lib/tasks/mission-frequency";
+import { isUnpaidReward } from "@/lib/energy";
 
 interface TasksClientViewProps {
   children: ChildProfile[];
@@ -419,13 +420,19 @@ export function TasksClientView({
                           </h4>
 
                           <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-muted-foreground">
-                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-amber-200/50 bg-amber-50 px-1.5 py-0.5 font-extrabold tabular-nums text-amber-950">
-                              <Zap
-                                className="h-2.5 w-2.5 fill-amber-400 text-amber-500"
-                                aria-hidden
-                              />
-                              +{task.reward_points}
-                            </span>
+                            {isUnpaidReward(task.reward_points) ? (
+                              <span className="inline-flex shrink-0 items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-bold text-slate-600">
+                                Tanpa energi
+                              </span>
+                            ) : (
+                              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-amber-200/50 bg-amber-50 px-1.5 py-0.5 font-extrabold tabular-nums text-amber-950">
+                                <Zap
+                                  className="h-2.5 w-2.5 fill-amber-400 text-amber-500"
+                                  aria-hidden
+                                />
+                                +{task.reward_points}
+                              </span>
+                            )}
                             <span aria-hidden>·</span>
                             <span className={cn("font-semibold", style.text)}>
                               {style.label}
@@ -563,11 +570,11 @@ export function TasksClientView({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="rewardPoints" className="text-xs font-bold text-slate-800">Poin Reward</Label>
+                  <Label htmlFor="rewardPoints" className="text-xs font-bold text-slate-800">Energi ⚡</Label>
                   <Input
                     id="rewardPoints"
                     type="number"
-                    min="1"
+                    min="0"
                     value={rewardPoints}
                     onChange={(e) => setRewardPoints(e.target.value)}
                     className="h-9 rounded-xl border-violet-100 bg-white text-sm focus-visible:ring-violet-700"

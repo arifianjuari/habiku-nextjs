@@ -147,7 +147,7 @@ function mapTaskRequestError(message: string): string {
     return "Nama misi wajib diisi.";
   }
   if (message.includes("invalid_reward")) {
-    return "Energi harus minimal 1.";
+    return "Energi tidak boleh negatif.";
   }
   if (message.includes("invalid_max_submissions")) {
     return "Batas pengerjaan harus antara 1 dan 20.";
@@ -184,8 +184,8 @@ export async function submitTaskRequestAction(
   }
 
   const reward = Math.floor(requestedRewardPoints);
-  if (!Number.isFinite(reward) || reward < 1) {
-    return { error: "Energi harus minimal 1." };
+  if (!Number.isFinite(reward) || reward < 0) {
+    return { error: "Energi tidak boleh negatif." };
   }
 
   const frequency = parseParentFrequencyType(frequencyType);

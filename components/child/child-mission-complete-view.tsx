@@ -30,6 +30,7 @@ import {
   formatMaxSubmissionsLabel,
   getFrequencyDisplayLabel,
 } from "@/lib/tasks/mission-frequency";
+import { isUnpaidReward } from "@/lib/energy";
 
 interface ChildMissionCompleteViewProps {
   taskId: string;
@@ -319,7 +320,11 @@ export function ChildMissionCompleteView({
             {/* Micro Sparkles */}
             <div className="flex gap-1.5 items-center bg-amber-50 border border-amber-200/50 rounded-full px-3 py-1 text-[10px] font-black text-amber-800">
               <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500 animate-pulse" />
-              <span>Dapatkan +{task.reward_points} Energi setelah disetujui!</span>
+              <span>
+                {isUnpaidReward(task.reward_points)
+                  ? "Papa/Mama akan melihat laporanmu."
+                  : `Dapatkan +${task.reward_points} ⚡ energi setelah disetujui!`}
+              </span>
             </div>
           </m.div>
         ) : (
@@ -350,10 +355,16 @@ export function ChildMissionCompleteView({
                   )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 bg-amber-50 border border-amber-200/50 rounded-2xl p-2 px-3 shadow-inner">
-                  <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-bounce" />
-                  <span className="text-sm font-black text-amber-950">+{task.reward_points} E</span>
-                </div>
+                {isUnpaidReward(task.reward_points) ? (
+                  <div className="shrink-0 rounded-2xl border border-slate-200 bg-slate-50 p-2 px-3 text-xs font-bold text-slate-500">
+                    Tanpa energi
+                  </div>
+                ) : (
+                  <div className="flex shrink-0 items-center gap-1 bg-amber-50 border border-amber-200/50 rounded-2xl p-2 px-3 shadow-inner">
+                    <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-bounce" aria-hidden />
+                    <span className="text-sm font-black text-amber-950">+{task.reward_points}</span>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
