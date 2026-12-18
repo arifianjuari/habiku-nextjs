@@ -135,6 +135,11 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 1. **Penolakan wajib disertai alasan** yang bisa dibaca anak, dan energinya kembali utuh ke dompet.
 2. **Permintaan yang tidak diproses 7 hari kedaluwarsa** dan energinya kembali ke dompet, agar energi anak tidak tertahan tanpa batas.
 
+### K10 — Target tetap dalam ⚡
+
+- Harga target ditetapkan dalam ⚡ dan tidak dikaitkan dengan harga barang sesungguhnya.
+- Selisih dengan harga nyata (atau perubahan kurs) diselesaikan keluarga di luar aplikasi. Aplikasi tidak menghitung atau melacaknya.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -187,4 +192,4 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
 7. **Posisi fitur gamifikasi** yang disebut di §4.
-8. **Harga target dalam rupiah atau ⚡?** Jika target 400 ⚡ tapi harga barang ternyata Rp500.000 (atau kurs berubah), siapa menanggung selisih? Usulan: target disimpan dalam rupiah, energi yang dibutuhkan dihitung dari kurs.
+8. ~~**Harga target dalam rupiah atau ⚡?**~~ Diputuskan di K10: tetap ⚡.
