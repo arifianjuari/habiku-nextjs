@@ -90,6 +90,24 @@ Bonus check-in lama memberi 1–10 ⚡ per hari (bawaan 2 ⚡ ≈ Rp60.000/bulan
 - Anak belajar dua sumber uang: **penghasilan tetap** (uang saku) dan **penghasilan dari kerja** (misi).
 - Riwayat `bonus_checkin` lama tetap tercatat sebagai pemasukan historis.
 
+### K7 — Emas: harga pasar saja, bebas transaksi dalam batas dari ortu
+
+Emas dipertahankan karena relevan dengan budaya menabung di Indonesia dan mengajarkan dua hal yang tidak diajarkan tabungan: nilai bisa naik-turun, dan jual-beli ada biayanya (*spread*).
+
+- **Hanya mode harga pasar** (acuan XAU dunia × kurs USD/IDR, *spread* 2%). **Mode harga manual dihapus**: harga yang bisa diubah ortu kapan saja bukan aset pasar dan bisa terasa curang bagi anak.
+- **Harga dikonversi dengan kurs keluarga** (K1), bukan lagi "rupiah ÷ 1000" yang dikodekan.
+- **Tanpa persetujuan per transaksi** (sesuai K3). Ortu menetapkan **batas**; di dalam batas itu anak bebas membeli dan menjual.
+- **Kewajiban ortu** di dashboard (K1) menghitung emas dengan harga hari ini.
+- Satuan ditampilkan sebagai **gram**, bukan "butir".
+- Tetap **nonaktif secara bawaan**; ortu yang menyalakan.
+- Saran (tidak dipaksakan aplikasi): ortu boleh membeli emas sungguhan seukuran kepemilikan anak untuk menutup risiko kenaikan harga.
+
+Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+
+1. **Bentuk batas:** persentase dari total energi anak, bawaan 30%.
+2. **Harga basi:** jika harga terakhir lebih tua dari 48 jam (API acuan gagal), transaksi emas dibekukan sementara.
+3. **Batas frekuensi:** maksimal satu transaksi emas per hari, agar energi tidak habis untuk *spread* karena jual-beli berulang.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -108,6 +126,9 @@ Bonus check-in lama memberi 1–10 ⚡ per hari (bawaan 2 ⚡ ≈ Rp60.000/bulan
 | G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) |
 | G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) |
 | G12 | `award_daily_checkin_bonus`, `daily_check_ins`, `family_settings.daily_check_in_bonus`, UI check-in di beranda anak, badge check-in | Dihapus; diganti pengaturan uang saku tetap per anak yang dibayar saat gajian (K6) |
+| G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) |
+| G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, dibatasi batas ortu, cek harga basi, dan batas frekuensi (K7) |
+| G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 
@@ -131,7 +152,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 
 1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5.
 2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
-3. **Emas.** Siapa yang menanggung kenaikan harga: ortu sepenuhnya, dengan batas, atau mode "emas simulasi" tanpa kewajiban rupiah?
+3. ~~**Emas.**~~ Diputuskan di K7; tersisa konfirmasi tiga usulan awal.
 4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
 5. **Cair ke uang nyata.** Bagaimana anak menarik energi dari dompet menjadi uang tunai, dan apakah butuh persetujuan ortu?
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
