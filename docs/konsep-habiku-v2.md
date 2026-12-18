@@ -130,10 +130,10 @@ Sebelumnya satu-satunya jalan energi keluar adalah klaim hadiah target; tidak ad
 
 **Konsekuensi yang diterima:** energi adalah *uang anak yang dikelola bersama ortu*, bukan uang yang sepenuhnya milik anak. Ini melunakkan K1 dan K3 untuk jalur keluar; alokasi di dalam aplikasi (dompet ↔ kantong ↔ emas) tetap keputusan anak.
 
-Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+Detail (dikonfirmasi):
 
-1. **Penolakan wajib disertai alasan** yang bisa dibaca anak, dan energinya kembali utuh ke dompet.
-2. **Permintaan yang tidak diproses 7 hari kedaluwarsa** dan energinya kembali ke dompet, agar energi anak tidak tertahan tanpa batas.
+1. **Penolakan wajib disertai alasan** yang bisa dibaca anak (pilihan alasan cepat + isian bebas), dan energinya kembali utuh ke dompet.
+2. **Kedaluwarsa mengikuti jadwal gajian:** permintaan yang belum diproses 48 jam setelah sesi gajian berikutnya kedaluwarsa, dan energinya kembali ke dompet. Tidak ada auto-bayar untuk tarik tunai karena uangnya harus diserahkan sungguhan.
 
 ### K10 — Target tetap dalam ⚡
 
@@ -183,7 +183,7 @@ Catatan: data pemakaian tidak tersedia. "Tidak ada yang kehilangan" hanya pasti 
 | G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) | ✅ Fase 1 |
 | G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, hanya dibatasi batas beli ortu (bawaan 30%); tanpa pembekuan harga basi dan tanpa batas frekuensi (K7) | ⬜ |
 | G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) | ✅ Fase 1 |
-| G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi dan kedaluwarsa 7 hari (K9) | ⬜ |
+| G16 | Tidak ada jalur tarik tunai dari dompet | RPC minta / serahkan / tolak tarik tunai, dengan penahanan energi, alasan penolakan wajib, dan kedaluwarsa 48 jam setelah gajian berikutnya (K9) | ⬜ |
 | G17 | `request_savings_withdraw` → menunggu persetujuan ortu untuk kembali ke dompet | Pindah tabungan → dompet tanpa persetujuan, kecuali deposito terkunci (K3, K9) | ⬜ |
 | G18 | Ledger tidak menyimpan nilai rupiah | Simpan kurs & nilai rupiah pada mutasi *keluar* (K9) | ⬜ |
 | G19 | Badge: tabel `child_badges`, trigger `trg_task_history_award_badges` (rusak), rak badge anak | Hapus trigger dan UI; tabel dibiarkan untuk riwayat (K11) | ✅ K11 — trigger di-drop (migrasi 20261218150000), rak badge & rute `/child/badges` dihapus |
@@ -217,7 +217,7 @@ Semua fitur gamifikasi dan pendukung sudah diputuskan di K11.
 2. ~~**Bonus check-in harian.**~~ Diputuskan di K6.
 3. ~~**Emas.**~~ Diputuskan di K7, termasuk detail batas, harga basi, dan frekuensi.
 4. ~~**Fitur menurut usia.**~~ Diputuskan di K8: tidak diperlukan.
-5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9; tersisa konfirmasi dua usulan awal.
+5. ~~**Cair ke uang nyata.**~~ Diputuskan di K9, termasuk alasan penolakan dan kedaluwarsa.
 6. **Migrasi data.** Bagaimana HP target yang sudah ada dipindahkan ke model satu buku besar?
 7. ~~**Posisi fitur gamifikasi.**~~ Diputuskan di K11.
 8. ~~**Harga target dalam rupiah atau ⚡?**~~ Diputuskan di K10: tetap ⚡.
