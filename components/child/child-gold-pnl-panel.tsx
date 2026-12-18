@@ -186,14 +186,14 @@ function PnlPanelContent({
               <p className="text-[10px] text-muted-foreground">Modal</p>
               <p className="font-heading text-lg font-black tabular-nums text-amber-800">
                 {pnl.costBasisEnergy}
-                <span className="ml-1 text-xs font-bold text-muted-foreground">E</span>
+                <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
               </p>
             </div>
             <div className="rounded-xl border border-emerald-100 bg-white/80 px-3 py-2">
               <p className="text-[10px] text-muted-foreground">Nilai jual</p>
               <p className="font-heading text-lg font-black tabular-nums text-emerald-700">
                 {pnl.marketValueEnergy}
-                <span className="ml-1 text-xs font-bold text-muted-foreground">E</span>
+                <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
               </p>
             </div>
           </div>

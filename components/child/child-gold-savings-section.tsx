@@ -447,7 +447,7 @@ export function ChildGoldSavingsSection({
 
                 {gold.estimatedSellEnergy}
 
-                <span className="ml-1 text-xs font-bold text-muted-foreground">E</span>
+                <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
 
               </p>
 

@@ -1,4 +1,4 @@
-/** 1000 milli = 1 coin/butir emas (presisi 0,001). */
+/** 1000 milli = 1 gram emas (presisi 0,001 gram). */
 export const GOLD_MILLI_PER_UNIT = 1000;
 
 export function milliToDisplayQuantity(milli: number): number {
@@ -17,7 +17,7 @@ export function parseQuantityInputToMilli(input: string): number | null {
 
 export function formatGoldQuantity(
   milli: number,
-  unitLabel = "butir",
+  unitLabel = "gram",
   options?: { maxDecimals?: number },
 ): string {
   const maxDecimals = options?.maxDecimals ?? 3;

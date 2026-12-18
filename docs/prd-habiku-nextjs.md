@@ -11,6 +11,8 @@ Dokumen ini adalah **Product Requirements Document** resmi untuk **Habiku** pada
 
 > **Status implementasi (workspace `habiku-nextjs`, 2026-05-28):** Semua centang di §3 dan status di §16 adalah **target produk**, bukan audit kode. Workspace ini berisi spesifikasi; implementasi dimulai dari nol. Setelah kode ada, centang `[x]` hanya boleh ditambahkan jika diverifikasi di repositori (lihat skill *verification-before-completion*).
 
+> **⚠️ Konsep v2 (Desember 2026):** keputusan produk terbaru ada di [`konsep-habiku-v2.md`](./konsep-habiku-v2.md) dan **mengalahkan** isi PRD ini bila bertentangan. Ringkasnya: energi ⚡ = uang anak dengan kurs yang ditetapkan ortu (K1); satu buku besar dompet → kantong (K2–K3); misi boleh 0 ⚡ (K4); persetujuan lewat gajian berkala dengan auto-bayar 48 jam (K5); **bonus check-in dihapus**, diganti uang saku tetap (K6); emas hanya harga pasar (K7); **verifikasi AI bukti foto tidak dibangun** (K5). Bagian PRD yang terdampak ditandai ~~coret~~.
+
 ---
 
 ## 1. Overview
@@ -27,7 +29,7 @@ Sama dengan versi mobile: anak cenderung ke layar instan, kebiasaan baik sulit k
 - Gameplay RPG ringan (Point Ledger → alokasi goal)
 - Manajemen keluarga multi-orang tua
 - **Child Mode** berbasis sesi browser (PIN orang tua)
-- Gamifikasi: streak, daily quest, badge, check-in, misi sorotan, refleksi sore
+- Gamifikasi: streak, daily quest, badge, ~~check-in~~ (dihapus, konsep v2 · K6), misi sorotan, refleksi sore
 - Konsekuensi berbasis kesepakatan (FSD)
 
 **Perbedaan strategis web:** satu codebase **responsive + PWA** dapat diakses dari ponsel, tablet, dan desktop keluarga tanpa menunggu rilis store; cocok untuk iterasi cepat, undangan ortu via link, dan ortu yang lebih nyaman di layar besar.
@@ -74,14 +76,14 @@ Gratis (Free-to-use); donasi komunitas di masa depan (gateway §7). Tidak ada pa
 | F4 | **Banyak Target (Goal)** | ≥1 goal aktif per anak; agregat HP di UI |
 | F5 | **Daily Quests** | Frekuensi, `max_submissions_per_period`, timezone keluarga |
 | F6 | **Parental Approval** | Approve/Reject + alasan + audit |
-| F7 | **Point Ledger** | `earn`, `spend`, `adjustment`, `bonus_checkin` |
+| F7 | **Point Ledger** | `earn`, `spend`, `adjustment`, ~~`bonus_checkin`~~ (historis saja, konsep v2 · K6) |
 | F8 | **Goal Progress** | `goal_progress_events` |
 | F9 | **Streak** | Per kategori + full daily mission streak |
 | F10 | **Child Mode** | Sesi anak di browser; keluar/ganti profil = PIN ortu (RPC `verify_child_profile_pin`) |
-| F11 | **Bukti Misi** | Upload foto via `<input type="file" capture>` / drag-drop → Google Cloud Storage (GCS) + verifikasi otomatis via **Vertex AI (Gemini 1.5 Flash)** |
+| F11 | **Bukti Misi** | Upload foto opsional, bisa diwajibkan per misi bila disepakati. ~~Verifikasi otomatis via Vertex AI (Gemini)~~ — tidak dibangun (konsep v2 · K5: privasi foto anak, salah tolak, biaya) |
 | F12 | **Notifikasi** | **In-app** wajib P0; **Web Push** P0+ berbasis browser token menggunakan **Firebase Cloud Messaging (FCM)** |
 | F13 | **Misi Insidental** | `give_incidental_reward` |
-| F14 | **Engagement Beranda Anak** | Check-in, sorotan, badge, tips, refleksi, kebun energi |
+| F14 | **Engagement Beranda Anak** | ~~Check-in~~ (konsep v2 · K6), sorotan, badge, tips, refleksi, kebun energi |
 | F15 | **Validasi Tugas** | Konfirmasi manual ortu |
 | F16 | **Kantong tabungan v2** | Ortu membuat kantong tipe `flexible` (akumulatif) atau `term` (deposito sekali-setor); bunga %/bulan, durasi kunci (bulan), koefisien bonus kunci |
 | F17 | **Bunga tabungan** | Akrual bulanan pada saldo kantong terkunci/aktif; tercatat di ledger `savings_interest`; plafon keluarga |
@@ -129,7 +131,7 @@ Status default: **`[ ]` belum** — diisi setelah verifikasi kode di repo ini.
 - [ ] **Child Mode + PIN** — masuk/keluar sesi anak
 - [ ] **Beranda anak** — misi, target, submit + bukti
 - [ ] **Realtime** — status pending → approved live
-- [ ] **Daily check-in chain** — RPC `award_daily_checkin_bonus`
+- [ ] ~~**Daily check-in chain** — RPC `award_daily_checkin_bonus`~~ — dihapus (konsep v2 · K6)
 - [ ] **Streak dasar** — per kategori + full daily mission
 - [ ] **In-app notifications** — ortu & anak
 - [ ] **Missed task job** — Edge `mark-missed-tick` + timezone keluarga
@@ -409,7 +411,7 @@ Edge Functions yang **wajib** sama:
 | Auth | Supabase Auth (Email + Google) | Otentikasi utama orang tua |
 | Storage | Google Cloud Storage (GCS) & Supabase | GCS untuk bukti tugas (task-evidence), Supabase untuk avatar/cover |
 | Realtime | Supabase Realtime | Sinkronisasi live update dashboard |
-| AI Service | Vertex AI (Gemini 1.5 Flash) | Validasi otomatis bukti foto tugas anak |
+| ~~AI Service~~ | ~~Vertex AI (Gemini 1.5 Flash)~~ | ~~Validasi otomatis bukti foto tugas anak~~ — tidak dibangun (konsep v2 · K5) |
 | Analytics | Google BigQuery | Sinkronisasi data operasional harian untuk analitik parenting |
 
 ### 7.3. Notifikasi Web (P0+)
@@ -690,7 +692,7 @@ Alur identik RN §15.3; langkah 6 animasi memakai Framer Motion, tanpa haptics.
 |:------|:---------:|:------:|:-----------|
 | Auth & Family | P0 | ⬜ | Google + email |
 | Child Profile & PIN | P0 | ⬜ | Child Mode web |
-| Goals & Tasks | P0 | ⬜ | Upload GCS & Verifikasi Otomatis Vertex AI (Gemini) |
+| Goals & Tasks | P0 | ⬜ | Upload bukti foto opsional ~~& Verifikasi Otomatis Vertex AI (Gemini)~~ (konsep v2 · K5) |
 | Approval + Ledger | P0 | ⬜ | RPC atomik |
 | Realtime | P0 | ⬜ | |
 | In-app notifications | P0 | ⬜ | |
@@ -738,7 +740,7 @@ Sama [`prd-habiku-react.md` §17](./prd-habiku-react.md), ditambah:
 
 - [ ] Child Mode + PIN
 - [ ] Beranda anak + submit misi + evidence upload
-- [ ] Check-in + streak dasar
+- [ ] ~~Check-in +~~ streak dasar (check-in dihapus, konsep v2 · K6)
 
 ### Fase W3 — PWA & hardening (1 minggu)
 

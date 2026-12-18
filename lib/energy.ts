@@ -21,3 +21,19 @@ export function formatEnergyReward(amount: number | null | undefined): string {
   if (isUnpaidReward(amount)) return "Tanpa energi";
   return `+${formatEnergy(amount as number)}`;
 }
+
+/** Kurs bawaan (rupiah per 1 ⚡) — sama dengan perilaku sebelum kurs bisa diatur. */
+export const DEFAULT_ENERGY_RATE_IDR = 1000;
+export const MIN_ENERGY_RATE_IDR = 1;
+export const MAX_ENERGY_RATE_IDR = 1_000_000;
+
+export function formatRupiah(amount: number): string {
+  return `Rp${Math.round(amount).toLocaleString("id-ID")}`;
+}
+
+export function parseEnergyRateIdr(input: unknown): number | null {
+  const value = typeof input === "number" ? input : Number(String(input ?? "").trim());
+  if (!Number.isInteger(value)) return null;
+  if (value < MIN_ENERGY_RATE_IDR || value > MAX_ENERGY_RATE_IDR) return null;
+  return value;
+}

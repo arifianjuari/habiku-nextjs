@@ -118,23 +118,23 @@ Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
 
 ## 3. Kesenjangan dengan kode saat ini
 
-| # | Keadaan sekarang | Yang harus berubah |
-|---|---|---|
-| G1 | `tasks.reward_points check (> 0)` dan `task_requests_reward_positive (>= 1)` | Izinkan 0 (K4) |
-| G2 | `approve_task_history` memanggil `allocate_energy_to_goals` → energi otomatis ke target | Energi masuk dompet saja; alokasi lewat aksi anak / aturan anak (K3) |
-| G3 | `goals.current_hp` adalah saldo terpisah dari `point_ledger` | Saldo target diturunkan dari buku besar, bukan kolom yang diubah langsung (K2) |
-| G4 | Banyak jenis transaksi khusus (`goal_saved_to_pocket`, `gold_sell_hp_restore`, `goal_redeem_spend`, …) untuk menambal dua buku | Disederhanakan menjadi masuk / pindah / keluar dengan kolom asal & tujuan (K2) |
-| G5 | Kurs tersirat di `lib/gold/market-price.ts` (rupiah/gram ÷ 1000) | Kurs dari pengaturan keluarga; harga emas dihitung dari kurs itu (K1) |
-| G6 | Label "poin", "HP", "⚡" bercampur | Satu istilah: energi ⚡ (K1) |
-| G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol |
-| G8 | Belum ada tampilan total kewajiban ortu dalam rupiah | Tambahkan ke dashboard ortu (K1) |
-| G9 | `approve_task_history` dipanggil per laporan; antrean `app/parent/queue` tanpa aksi massal | Sesi gajian per anak: satu ringkasan, coret dengan alasan, bayar sekaligus (K5) |
-| G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) |
-| G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) |
-| G12 | `award_daily_checkin_bonus`, `daily_check_ins`, `family_settings.daily_check_in_bonus`, UI check-in di beranda anak, badge check-in | Dihapus; diganti pengaturan uang saku tetap per anak yang dibayar saat gajian (K6) |
-| G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) |
-| G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, dibatasi batas ortu, cek harga basi, dan batas frekuensi (K7) |
-| G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) |
+| # | Keadaan sekarang | Yang harus berubah | Status |
+|---|---|---|---|
+| G1 | `tasks.reward_points check (> 0)` dan `task_requests_reward_positive (>= 1)` | Izinkan 0 (K4) | ✅ Fase 1 |
+| G2 | `approve_task_history` memanggil `allocate_energy_to_goals` → energi otomatis ke target | Energi masuk dompet saja; alokasi lewat aksi anak / aturan anak (K3) | ⬜ |
+| G3 | `goals.current_hp` adalah saldo terpisah dari `point_ledger` | Saldo target diturunkan dari buku besar, bukan kolom yang diubah langsung (K2) | ⬜ |
+| G4 | Banyak jenis transaksi khusus (`goal_saved_to_pocket`, `gold_sell_hp_restore`, `goal_redeem_spend`, …) untuk menambal dua buku | Disederhanakan menjadi masuk / pindah / keluar dengan kolom asal & tujuan (K2) | ⬜ |
+| G5 | Kurs tersirat di `lib/gold/market-price.ts` (rupiah/gram ÷ 1000) | Kurs dari pengaturan keluarga; harga emas dihitung dari kurs itu (K1) | ✅ Fase 1 |
+| G6 | Label "poin", "HP", "⚡" bercampur | Satu istilah: energi ⚡ (K1) | ✅ Fase 1 (UI & notifikasi; nama kolom DB tetap) |
+| G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol | ⬜ |
+| G8 | Belum ada tampilan total kewajiban ortu dalam rupiah | Tambahkan ke dashboard ortu (K1) | ⬜ |
+| G9 | `approve_task_history` dipanggil per laporan; antrean `app/parent/queue` tanpa aksi massal | Sesi gajian per anak: satu ringkasan, coret dengan alasan, bayar sekaligus (K5) | ⬜ |
+| G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) | ⬜ |
+| G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) | 🟡 Fase 1: verifikasi AI dihapus dari PRD; opsi wajib bukti per misi belum |
+| G12 | `award_daily_checkin_bonus`, `daily_check_ins`, `family_settings.daily_check_in_bonus`, UI check-in di beranda anak, badge check-in | Dihapus; diganti pengaturan uang saku tetap per anak yang dibayar saat gajian (K6) | ⬜ |
+| G13 | `family_settings.gold_sell_price_energy` / `gold_buy_price_energy` bisa diatur manual; `gold_follow_market` default `false` | Hapus mode manual; harga selalu dari acuan pasar dengan kurs keluarga (K7) | ✅ Fase 1 |
+| G14 | `approve_gold_transaction` — setiap beli/jual menunggu persetujuan ortu (kedaluwarsa 7 hari) | Transaksi langsung, dibatasi batas ortu, cek harga basi, dan batas frekuensi (K7) | ⬜ |
+| G15 | `gold_unit_label` bawaan "butir" | Tampilkan "gram" (K7) | ✅ Fase 1 |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 

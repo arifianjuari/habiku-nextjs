@@ -2,6 +2,7 @@ import type { AppSupabaseClient } from "@/lib/supabase/types";
 import { RPC } from "@/lib/database/rpc";
 import { energyForSellMilli } from "@/lib/gold/units";
 import { computeGoldPnlSnapshot, type GoldPnlSnapshot } from "@/lib/gold/pnl";
+import { DEFAULT_ENERGY_RATE_IDR } from "@/lib/energy";
 import type {
   ChildGoldSavingsData,
   GoldPrices,
@@ -16,6 +17,9 @@ export type FamilyGoldSettingsRow = {
   gold_buy_price_energy: number;
   gold_unit_label: string;
   gold_follow_market?: boolean;
+  energy_rate_idr?: number;
+  gold_market_idr_per_gram?: number | null;
+  gold_price_updated_at?: string | null;
 };
 
 type GoldTransactionDbRow = {
@@ -32,14 +36,19 @@ type GoldTransactionDbRow = {
 
 function parseGoldSettings(row: FamilyGoldSettingsRow | null | undefined): GoldPrices & {
   goldSavingsEnabled: boolean;
-  goldFollowMarket: boolean;
+  energyRateIdr: number;
+  marketIdrPerGram: number | null;
+  priceUpdatedAt: string | null;
 } {
   return {
     goldSavingsEnabled: row?.gold_savings_enabled ?? false,
-    goldFollowMarket: row?.gold_follow_market ?? false,
+    energyRateIdr: row?.energy_rate_idr ?? DEFAULT_ENERGY_RATE_IDR,
+    marketIdrPerGram: row?.gold_market_idr_per_gram ?? null,
+    priceUpdatedAt: row?.gold_price_updated_at ?? null,
     sellPriceEnergy: row?.gold_sell_price_energy ?? 20,
     buyPriceEnergy: row?.gold_buy_price_energy ?? 18,
-    unitLabel: row?.gold_unit_label ?? "butir",
+    // Konsep v2 · K7: satuan emas selalu gram.
+    unitLabel: "gram",
   };
 }
 
@@ -100,7 +109,9 @@ export function emptyParentGoldSavingsData(
   const settings = parseGoldSettings(settingsRow);
   return {
     goldSavingsEnabled: settings.goldSavingsEnabled,
-    goldFollowMarket: settings.goldFollowMarket,
+    energyRateIdr: settings.energyRateIdr,
+    marketIdrPerGram: settings.marketIdrPerGram,
+    priceUpdatedAt: settings.priceUpdatedAt,
     prices: {
       sellPriceEnergy: settings.sellPriceEnergy,
       buyPriceEnergy: settings.buyPriceEnergy,
@@ -157,7 +168,9 @@ export async function fetchParentGoldSavingsData(
 
   return {
     goldSavingsEnabled: settings.goldSavingsEnabled,
-    goldFollowMarket: settings.goldFollowMarket,
+    energyRateIdr: settings.energyRateIdr,
+    marketIdrPerGram: settings.marketIdrPerGram,
+    priceUpdatedAt: settings.priceUpdatedAt,
     prices: empty.prices,
     holdingsByProfile,
     pendingTrades: mapPendingGoldTrades((pendingResult.data ?? []) as GoldTransactionDbRow[]),

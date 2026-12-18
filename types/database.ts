@@ -355,6 +355,9 @@ export type Database = {
           gold_buy_price_energy: number;
           gold_unit_label: string;
           gold_follow_market: boolean;
+          energy_rate_idr: number;
+          gold_market_idr_per_gram: number | null;
+          gold_price_updated_at: string | null;
           daily_check_in_bonus: number;
           shared_family_goal_title: string | null;
           shared_family_goal_target_points: number | null;

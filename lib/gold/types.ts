@@ -32,8 +32,11 @@ export type GoldSavingsSettings = {
 };
 
 export type ParentGoldSavingsData = GoldSavingsSettings & {
-  /** Keluarga memilih harga pasar; cron harian menimpa harga selama ini true. */
-  goldFollowMarket: boolean;
+  /** Kurs keluarga: rupiah per 1 ⚡ (konsep v2 · K1). */
+  energyRateIdr: number;
+  /** Acuan emas dunia terakhir (rupiah per gram, tanpa spread); null jika belum pernah diambil. */
+  marketIdrPerGram: number | null;
+  priceUpdatedAt: string | null;
   holdingsByProfile: Record<string, number>;
   pendingTrades: GoldTradePending[];
   transactions: GoldTransactionRow[];

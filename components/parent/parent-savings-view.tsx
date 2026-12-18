@@ -917,14 +917,14 @@ export function ParentSavingsView({
             icon={<Wallet className="size-3.5 text-emerald-600" aria-hidden />}
             label="Bisa ditabung"
             value={savable}
-            suffix="E"
+            suffix="⚡"
             tone="emerald"
           />
           <SummaryStat
             icon={<PiggyBank className="size-3.5 text-violet-600" aria-hidden />}
             label="Total tabungan"
             value={totalPocketBalance}
-            suffix="E"
+            suffix="⚡"
             tone="violet"
           />
           <SummaryStat

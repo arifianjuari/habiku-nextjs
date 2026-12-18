@@ -3,11 +3,19 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-import { Sparkles, PiggyBank, Coins } from "lucide-react";
+import { Sparkles, PiggyBank, Coins, Zap } from "lucide-react";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import {
+  DEFAULT_ENERGY_RATE_IDR,
+  MAX_ENERGY_RATE_IDR,
+  MIN_ENERGY_RATE_IDR,
+  formatRupiah,
+  parseEnergyRateIdr,
+} from "@/lib/energy";
 import { updateFamilySettingsAction } from "@/app/parent/settings/engagement/actions";
 import { WebPushSubscriber } from "@/components/shared/web-push-subscriber";
 
@@ -24,6 +32,7 @@ interface EngagementSettingsViewProps {
     goal_save_enabled?: boolean;
     savings_interest_enabled?: boolean;
     gold_savings_enabled?: boolean;
+    energy_rate_idr?: number;
   };
 }
 
@@ -85,7 +94,18 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
     initialSettings.gold_savings_enabled ?? false,
   );
 
+  const initialRate = initialSettings.energy_rate_idr ?? DEFAULT_ENERGY_RATE_IDR;
+  const [energyRateInput, setEnergyRateInput] = useState(String(initialRate));
+  const parsedRate = parseEnergyRateIdr(energyRateInput);
+  const rateChanged = parsedRate !== null && parsedRate !== initialRate;
+
   const handleSave = () => {
+    if (parsedRate === null) {
+      toast.error(
+        `Kurs energi harus angka bulat ${formatRupiah(MIN_ENERGY_RATE_IDR)}–${formatRupiah(MAX_ENERGY_RATE_IDR)}.`,
+      );
+      return;
+    }
     startTransition(async () => {
       const res = await updateFamilySettingsAction(
         microAnim,
@@ -98,12 +118,14 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
         goalSaveEnabled,
         savingsInterestEnabled,
         goldSavingsEnabled,
+        parsedRate,
       );
 
       if (res?.error) {
         toast.error(res.error);
       } else {
         toast.success("Pengaturan keterlibatan berhasil disimpan! 🎯");
+        if (res && "warning" in res && res.warning) toast.warning(res.warning);
         void queryClient.invalidateQueries({ queryKey: ["parent"] });
         void queryClient.invalidateQueries({ queryKey: ["child"] });
       }
@@ -122,6 +144,49 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
       <Card className="border border-slate-150 shadow-sm rounded-3xl bg-white overflow-hidden">
         <div className="h-2 w-full bg-gradient-to-r from-emerald-600 to-teal-500" />
         <CardContent className="p-5 space-y-6">
+          <div className="space-y-3 pb-4 border-b border-slate-100">
+            <div className="space-y-1">
+              <Label
+                htmlFor="energy-rate-idr"
+                className="text-sm font-bold text-slate-900 flex items-center gap-1.5"
+              >
+                <Zap className="h-4 w-4 text-amber-500 fill-amber-400" aria-hidden />
+                Kurs energi keluarga
+              </Label>
+              <p className="text-[10px] text-slate-500 leading-relaxed">
+                Energi adalah uang anak. Tentukan nilai rupiah untuk 1 ⚡. Kurs ini juga dipakai
+                untuk menghitung harga emas.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="shrink-0 text-sm font-bold text-slate-700">1 ⚡ = Rp</span>
+              <Input
+                id="energy-rate-idr"
+                type="number"
+                inputMode="numeric"
+                min={MIN_ENERGY_RATE_IDR}
+                max={MAX_ENERGY_RATE_IDR}
+                step={1}
+                value={energyRateInput}
+                onChange={(e) => setEnergyRateInput(e.target.value)}
+                aria-invalid={parsedRate === null}
+                className="h-10 rounded-xl tabular-nums"
+              />
+            </div>
+            {parsedRate === null ? (
+              <p className="text-[10px] font-semibold text-rose-600">
+                Isi angka bulat antara {formatRupiah(MIN_ENERGY_RATE_IDR)} dan{" "}
+                {formatRupiah(MAX_ENERGY_RATE_IDR)}.
+              </p>
+            ) : rateChanged ? (
+              <p className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-[10px] font-medium text-amber-900 text-pretty">
+                Mengubah kurs ikut mengubah nilai rupiah semua energi anak yang sudah ada. Contoh:
+                100 ⚡ kini bernilai {formatRupiah(100 * parsedRate)} (sebelumnya{" "}
+                {formatRupiah(100 * initialRate)}). Harga emas dihitung ulang saat disimpan.
+              </p>
+            ) : null}
+          </div>
+
           <div className="space-y-3 pb-4 border-b border-slate-100">
             <div className="space-y-1">
               <Label className="text-sm font-bold text-slate-900 flex items-center gap-1.5">

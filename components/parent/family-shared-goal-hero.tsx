@@ -123,7 +123,7 @@ export function FamilySharedGoalHero({
                 <span className="font-heading text-2xl font-black leading-none tabular-nums text-foreground">
                   {sharedFamilyGoal.familyEarnEnergy}
                 </span>
-                <span className="text-xs font-bold text-muted-foreground">E</span>
+                <span className="text-xs font-bold text-muted-foreground">⚡</span>
                 {isActive && sharedFamilyGoal.targetPoints != null ? (
                   <span className="text-[10px] font-medium tabular-nums text-muted-foreground">
                     / {sharedFamilyGoal.targetPoints}

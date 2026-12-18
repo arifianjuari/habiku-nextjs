@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
 import { fetchMarketGoldQuote } from "@/lib/gold/fetch-market-quote";
+import { applyGoldMarketPrice } from "@/lib/gold/apply-market-price";
 
 export const dynamic = "force-dynamic";
 
@@ -53,10 +54,10 @@ async function handleSync(request: NextRequest) {
     auth: { persistSession: false },
   });
 
+  // Konsep v2 · K7: semua keluarga dengan emas aktif mengikuti harga pasar.
   const { data: families, error: listError } = await supabase
     .from("family_settings")
     .select("family_id")
-    .eq("gold_follow_market", true)
     .eq("gold_savings_enabled", true);
 
   if (listError) {
@@ -64,37 +65,21 @@ async function handleSync(request: NextRequest) {
     return NextResponse.json({ error: listError.message }, { status: 500 });
   }
 
-  const familyIds = (families ?? []).map((row) => row.family_id);
-  if (familyIds.length === 0) {
-    return NextResponse.json({
-      ok: true,
-      updated: 0,
-      spot_energy: quote.spotEnergy,
-      sell_price_energy: quote.sellPriceEnergy,
-      buy_price_energy: quote.buyPriceEnergy,
-    });
-  }
+  const result = await applyGoldMarketPrice(supabase, {
+    familyIds: (families ?? []).map((row) => row.family_id),
+    idrPerGram: quote.idrPerGram,
+    quotedAt: quote.quotedAt,
+  });
 
-  const { error: updateError } = await supabase
-    .from("family_settings")
-    .update({
-      gold_sell_price_energy: quote.sellPriceEnergy,
-      gold_buy_price_energy: quote.buyPriceEnergy,
-    })
-    .in("family_id", familyIds)
-    .eq("gold_follow_market", true)
-    .eq("gold_savings_enabled", true);
-
-  if (updateError) {
-    console.error("[sync-gold-market-price] update", updateError);
-    return NextResponse.json({ error: updateError.message }, { status: 500 });
+  if (!result.ok) {
+    console.error("[sync-gold-market-price] update", result.error);
+    return NextResponse.json({ error: result.error }, { status: 500 });
   }
 
   return NextResponse.json({
     ok: true,
-    updated: familyIds.length,
-    spot_energy: quote.spotEnergy,
-    sell_price_energy: quote.sellPriceEnergy,
-    buy_price_energy: quote.buyPriceEnergy,
+    updated: result.updated,
+    idr_per_gram: quote.idrPerGram,
+    quoted_at: quote.quotedAt,
   });
 }

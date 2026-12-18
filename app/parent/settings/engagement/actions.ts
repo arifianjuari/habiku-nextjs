@@ -2,6 +2,9 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
+import { parseEnergyRateIdr } from "@/lib/energy";
+import { applyGoldMarketPrice } from "@/lib/gold/apply-market-price";
+import { fetchMarketGoldQuote } from "@/lib/gold/fetch-market-quote";
 
 export async function updateFamilySettingsAction(
   microAnimEnabled: boolean,
@@ -14,7 +17,13 @@ export async function updateFamilySettingsAction(
   goalSaveEnabled: boolean,
   savingsInterestEnabled: boolean,
   goldSavingsEnabled: boolean,
+  energyRateIdr: number,
 ) {
+  const rate = parseEnergyRateIdr(energyRateIdr);
+  if (rate === null) {
+    return { error: "Kurs energi harus angka bulat Rp1 sampai Rp1.000.000." };
+  }
+
   const supabase = await createClient();
 
   const {
@@ -34,6 +43,12 @@ export async function updateFamilySettingsAction(
     return { error: "Keluarga tidak ditemukan." };
   }
 
+  const { data: previous } = await supabase
+    .from("family_settings")
+    .select("energy_rate_idr, gold_savings_enabled, gold_market_idr_per_gram, gold_price_updated_at")
+    .eq("family_id", account.family_id)
+    .maybeSingle();
+
   const { error } = await supabase
     .from("family_settings")
     .update({
@@ -47,6 +62,7 @@ export async function updateFamilySettingsAction(
       goal_save_enabled: goalSaveEnabled,
       savings_interest_enabled: savingsInterestEnabled,
       gold_savings_enabled: goldSavingsEnabled,
+      energy_rate_idr: rate,
       updated_by: user.id,
     })
     .eq("family_id", account.family_id);
@@ -56,12 +72,43 @@ export async function updateFamilySettingsAction(
     return { error: error.message || "Gagal menyimpan pengaturan." };
   }
 
+  // Harga emas (energi per gram) bergantung pada kurs. Hitung ulang saat kurs berubah
+  // atau emas baru diaktifkan, agar anak tidak bertransaksi dengan harga kurs lama.
+  let warning: string | undefined;
+  const rateChanged = previous?.energy_rate_idr !== rate;
+  const goldJustEnabled = goldSavingsEnabled && !previous?.gold_savings_enabled;
+  if (goldSavingsEnabled && (rateChanged || goldJustEnabled)) {
+    let idrPerGram = previous?.gold_market_idr_per_gram ?? null;
+    let quotedAt = previous?.gold_price_updated_at ?? new Date().toISOString();
+    if (!idrPerGram || goldJustEnabled) {
+      try {
+        const quote = await fetchMarketGoldQuote();
+        idrPerGram = quote.idrPerGram;
+        quotedAt = quote.quotedAt;
+      } catch {
+        // Tetap pakai acuan tersimpan bila ada.
+      }
+    }
+
+    const result = idrPerGram
+      ? await applyGoldMarketPrice(supabase, {
+          familyIds: [account.family_id],
+          idrPerGram,
+          quotedAt,
+        })
+      : null;
+    if (!result?.ok) {
+      warning =
+        "Harga emas belum bisa dihitung ulang (harga pasar tidak tersedia). Buka Tabungan lalu tekan Perbarui harga pasar.";
+    }
+  }
+
   revalidatePath("/parent/settings/engagement");
   revalidatePath("/parent/savings");
   revalidatePath("/child/savings");
   revalidatePath("/child/home");
   revalidatePath("/child/targets");
-  return { success: true };
+  return { success: true, warning };
 }
 
 export async function savePushSubscriptionAction(token: string) {

@@ -13,15 +13,28 @@ export type MarketEnergyPrices = {
 };
 
 /**
- * Energi per 1 gram = rupiah per gram, tiga nol terakhir dibuang (floor / 1000).
- * 1 butir di Habiku diperlakukan sebagai 1 gram.
+ * Energi per 1 gram = rupiah per gram ÷ kurs keluarga (rupiah per 1 ⚡), dibulatkan ke bawah.
+ * Konsep v2 · K1: kurs ditetapkan ortu, bukan lagi "÷ 1000" yang ditanam di kode.
  */
-export function energyPerGramFromUsd(usdPerOunce: number, idrPerUsd: number): number {
-  if (!(usdPerOunce > 0) || !(idrPerUsd > 0) || !Number.isFinite(usdPerOunce) || !Number.isFinite(idrPerUsd)) {
+export function energyPerGramFromIdr(idrPerGram: number, energyRateIdr: number): number {
+  if (
+    !(idrPerGram > 0) ||
+    !(energyRateIdr > 0) ||
+    !Number.isFinite(idrPerGram) ||
+    !Number.isFinite(energyRateIdr)
+  ) {
     return 0;
   }
-  const idrPerGram = (usdPerOunce / TROY_OUNCE_GRAMS) * idrPerUsd;
-  return Math.floor(idrPerGram / 1000);
+  return Math.floor(idrPerGram / energyRateIdr);
+}
+
+/** Harga emas keluarga dari acuan rupiah per gram dan kurs keluarga. */
+export function goldEnergyPricesFromIdr(
+  idrPerGram: number,
+  energyRateIdr: number,
+): MarketEnergyPrices & { spotEnergy: number } {
+  const spotEnergy = energyPerGramFromIdr(idrPerGram, energyRateIdr);
+  return { spotEnergy, ...marketEnergyPrices(spotEnergy) };
 }
 
 /** Harga toko dari acuan spot, dengan jaminan harga beli anak lebih rendah dari harga jual. */

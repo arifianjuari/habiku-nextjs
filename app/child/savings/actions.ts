@@ -31,10 +31,10 @@ function mapRpcError(message: string): string {
     return "Saldo emas tidak cukup.";
   }
   if (message.includes("quantity_required")) {
-    return "Jumlah emas minimal 0,001 butir.";
+    return "Jumlah emas minimal 0,001 gram.";
   }
   if (message.includes("energy_too_low_for_gold")) {
-    return "Energi terlalu sedikit untuk membeli emas (pecahan minimal 0,001 butir).";
+    return "Energi terlalu sedikit untuk membeli emas (pecahan minimal 0,001 gram).";
   }
   if (message.includes("quantity_too_small")) {
     return "Jumlah emas terlalu kecil; energi hasil jual minimal 1.";

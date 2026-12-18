@@ -1,18 +1,13 @@
-import {
-  energyPerGramFromUsd,
-  marketEnergyPrices,
-  TROY_OUNCE_GRAMS,
-  type MarketEnergyPrices,
-} from "@/lib/gold/market-price";
+import { TROY_OUNCE_GRAMS } from "@/lib/gold/market-price";
 
 const GOLD_QUOTE_URL = "https://api.gold-api.com/price/XAU";
 const FX_QUOTE_URL = "https://open.er-api.com/v6/latest/USD";
 
-export type MarketGoldQuote = MarketEnergyPrices & {
+/** Acuan pasar dalam rupiah. Konversi ke energi bergantung pada kurs tiap keluarga. */
+export type MarketGoldQuote = {
   usdPerOunce: number;
   idrPerUsd: number;
   idrPerGram: number;
-  spotEnergy: number;
   quotedAt: string;
 };
 
@@ -34,7 +29,7 @@ function readPositiveNumber(value: unknown): number | null {
 }
 
 /**
- * Harga emas dunia (USD/troy oz) + kurs USD/IDR, diubah ke energi per gram.
+ * Harga emas dunia (USD/troy oz) + kurs USD/IDR, diubah ke rupiah per gram.
  * Gagal total jika salah satu sumber tidak menjawab — harga tersimpan tidak diubah.
  */
 export async function fetchMarketGoldQuote(timeoutMs = 8000): Promise<MarketGoldQuote> {
@@ -60,8 +55,6 @@ export async function fetchMarketGoldQuote(timeoutMs = 8000): Promise<MarketGold
   }
 
   const idrPerGram = Math.round((usdPerOunce / TROY_OUNCE_GRAMS) * idrPerUsd);
-  const spotEnergy = energyPerGramFromUsd(usdPerOunce, idrPerUsd);
-  const prices = marketEnergyPrices(spotEnergy);
   const quotedAt =
     (typeof goldJson.updatedAt === "string" && goldJson.updatedAt) ||
     (typeof fxJson.time_last_update_utc === "string" && fxJson.time_last_update_utc) ||
@@ -71,8 +64,6 @@ export async function fetchMarketGoldQuote(timeoutMs = 8000): Promise<MarketGold
     usdPerOunce,
     idrPerUsd,
     idrPerGram,
-    spotEnergy,
     quotedAt,
-    ...prices,
   };
 }

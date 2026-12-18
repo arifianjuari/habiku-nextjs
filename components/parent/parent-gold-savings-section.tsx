@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useTransition } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -9,14 +9,10 @@ import type { ChildProfile } from "@/types/database";
 import type { ParentGoldSavingsData } from "@/lib/gold/types";
 import { formatGoldQuantity, energyForSellMilli } from "@/lib/gold/units";
 import { MARKET_SPREAD_RATIO } from "@/lib/gold/market-price";
-import {
-  applyMarketGoldPricesAction,
-  updateGoldPricesAction,
-} from "@/app/parent/savings/actions";
+import { refreshGoldMarketPriceAction } from "@/app/parent/savings/actions";
+import { formatRupiah } from "@/lib/energy";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
 type ParentGoldSavingsSectionProps = {
@@ -40,22 +36,8 @@ export function ParentGoldSavingsSection({
   activeChildId,
 }: ParentGoldSavingsSectionProps) {
   const queryClient = useQueryClient();
-  const [isSaving, startSave] = useTransition();
-  const [isApplyingMarket, startApplyMarket] = useTransition();
-  const serverKey = `${gold.prices.sellPriceEnergy}:${gold.prices.buyPriceEnergy}:${gold.goldFollowMarket}`;
-  const [syncedKey, setSyncedKey] = useState(serverKey);
-  const [sellPrice, setSellPrice] = useState(String(gold.prices.sellPriceEnergy));
-  const [buyPrice, setBuyPrice] = useState(String(gold.prices.buyPriceEnergy));
-  const [followMarket, setFollowMarket] = useState(gold.goldFollowMarket);
-  const busy = isSaving || isApplyingMarket;
+  const [isRefreshing, startRefresh] = useTransition();
   const spreadPercent = Math.round(MARKET_SPREAD_RATIO * 100);
-
-  if (syncedKey !== serverKey) {
-    setSyncedKey(serverKey);
-    setSellPrice(String(gold.prices.sellPriceEnergy));
-    setBuyPrice(String(gold.prices.buyPriceEnergy));
-    setFollowMarket(gold.goldFollowMarket);
-  }
 
   const refreshGoldQueries = () => {
     void queryClient.invalidateQueries({ queryKey: ["parent", "savings"] });
@@ -72,48 +54,15 @@ export function ParentGoldSavingsSection({
     [gold.transactions, activeChildId],
   );
 
-  const handleSavePrices = () => {
-    const sell = Number(sellPrice);
-    const buy = Number(buyPrice);
-    if (!Number.isFinite(sell) || !Number.isFinite(buy) || sell < 1 || buy < 1) {
-      toast.error("Harga wajib diisi (minimal 1 energi).");
-      return;
-    }
-    if (buy >= sell) {
-      toast.error("Harga beli harus lebih rendah dari harga jual.");
-      return;
-    }
-
-    startSave(async () => {
-      const res = await updateGoldPricesAction(sell, buy);
+  const handleRefreshMarket = () => {
+    startRefresh(async () => {
+      const res = await refreshGoldMarketPriceAction();
       if ("error" in res && res.error) {
         toast.error(res.error);
         return;
       }
-      setFollowMarket(false);
       refreshGoldQueries();
-      toast.success(
-        followMarket
-          ? "Harga emas keluarga diperbarui. Pembaruan otomatis dimatikan."
-          : "Harga emas keluarga diperbarui.",
-      );
-    });
-  };
-
-  const handleApplyMarket = () => {
-    startApplyMarket(async () => {
-      const res = await applyMarketGoldPricesAction();
-      if ("error" in res && res.error) {
-        toast.error(res.error);
-        return;
-      }
-      setSellPrice(String(res.sellPriceEnergy));
-      setBuyPrice(String(res.buyPriceEnergy));
-      setFollowMarket(true);
-      refreshGoldQueries();
-      toast.success(
-        `Harga pasar dipakai. Jual ${res.sellPriceEnergy} · beli ${res.buyPriceEnergy} (acuan ${res.spotEnergy}).`,
-      );
+      toast.success("Harga emas diperbarui dari pasar.");
     });
   };
 
@@ -161,89 +110,64 @@ export function ParentGoldSavingsSection({
               <Coins className="size-5" aria-hidden />
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-sm font-bold text-amber-950">Harga emas keluarga</p>
+              <p className="text-sm font-bold text-amber-950">Harga emas hari ini</p>
               <p className="text-[10px] text-amber-900/70 text-pretty">
-                Beli 1 {unitLabel} = harga jual · Jual 1 {unitLabel} = harga beli · mendukung pecahan
+                Mengikuti harga emas dunia, diperbarui otomatis sekali sehari. Mendukung pecahan.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="gold-sell-price" className="text-xs font-bold">
-                Harga jual (anak beli)
-              </Label>
-              <div className="relative">
-                <TrendingUp
-                  className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-amber-600"
-                  aria-hidden
-                />
-                <Input
-                  id="gold-sell-price"
-                  type="number"
-                  min={2}
-                  value={sellPrice}
-                  onChange={(e) => setSellPrice(e.target.value)}
-                  className="h-10 pl-8 tabular-nums"
-                />
-              </div>
-              <p className="text-[10px] text-muted-foreground">Energi / {unitLabel}</p>
+          <dl className="grid grid-cols-2 gap-3">
+            <div className="space-y-1 rounded-xl bg-white/80 p-3 ring-1 ring-amber-200/60">
+              <dt className="flex items-center gap-1.5 text-[11px] font-bold text-amber-900">
+                <TrendingUp className="size-3.5 text-amber-600" aria-hidden />
+                Anak beli
+              </dt>
+              <dd className="text-lg font-black tabular-nums text-amber-950">
+                {gold.prices.sellPriceEnergy.toLocaleString("id-ID")} ⚡
+              </dd>
+              <dd className="text-[10px] text-muted-foreground">per 1 {unitLabel}</dd>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="gold-buy-price" className="text-xs font-bold">
-                Harga beli (anak jual)
-              </Label>
-              <div className="relative">
-                <TrendingDown
-                  className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-emerald-600"
-                  aria-hidden
-                />
-                <Input
-                  id="gold-buy-price"
-                  type="number"
-                  min={1}
-                  value={buyPrice}
-                  onChange={(e) => setBuyPrice(e.target.value)}
-                  className="h-10 pl-8 tabular-nums"
-                />
-              </div>
-              <p className="text-[10px] text-muted-foreground">Energi / {unitLabel}</p>
+            <div className="space-y-1 rounded-xl bg-white/80 p-3 ring-1 ring-amber-200/60">
+              <dt className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-900">
+                <TrendingDown className="size-3.5 text-emerald-600" aria-hidden />
+                Anak jual
+              </dt>
+              <dd className="text-lg font-black tabular-nums text-emerald-950">
+                {gold.prices.buyPriceEnergy.toLocaleString("id-ID")} ⚡
+              </dd>
+              <dd className="text-[10px] text-muted-foreground">per 1 {unitLabel}</dd>
             </div>
-          </div>
+          </dl>
 
           <p className="text-[10px] leading-snug text-amber-900/70 text-pretty">
-            Harga pasar memakai acuan emas dunia (bukan Antam), 1 {unitLabel} = 1 gram.
-            Energi = rupiah per gram dibagi 1.000. Harga jual {spreadPercent}% di atas acuan,
-            harga beli {spreadPercent}% di bawah.
+            {gold.marketIdrPerGram
+              ? `Acuan emas dunia ${formatRupiah(gold.marketIdrPerGram)}/gram (bukan Antam). `
+              : "Harga acuan belum pernah diambil. "}
+            Dengan kurs keluarga 1 ⚡ = {formatRupiah(gold.energyRateIdr)}; harga beli anak{" "}
+            {spreadPercent}% di atas acuan, harga jual {spreadPercent}% di bawah.
+            {gold.priceUpdatedAt ? ` Terakhir diperbarui ${formatTxDate(gold.priceUpdatedAt)}.` : ""}
           </p>
-          {followMarket ? (
-            <p className="rounded-lg bg-amber-100/80 px-2.5 py-1.5 text-[10px] font-medium text-amber-950 text-pretty">
-              Mengikuti harga pasar. Diperbarui otomatis sekali sehari (sekitar pukul 09.00 WIB).
-              Simpan harga manual untuk berhenti.
-            </p>
-          ) : null}
 
           <div className="grid gap-2">
             <Button
               type="button"
               variant="outline"
-              disabled={busy}
-              onClick={handleApplyMarket}
+              disabled={isRefreshing}
+              onClick={handleRefreshMarket}
               className="h-10 w-full rounded-xl border-amber-300 bg-white font-bold text-amber-950 hover:bg-amber-50"
             >
-              <span className={cn("inline-flex", isApplyingMarket && "animate-spin")} aria-hidden>
+              <span className={cn("inline-flex", isRefreshing && "animate-spin")} aria-hidden>
                 <RefreshCw className="size-4" />
               </span>
-              {isApplyingMarket ? "Mengambil harga…" : "Pakai harga pasar"}
+              {isRefreshing ? "Mengambil harga…" : "Perbarui harga pasar"}
             </Button>
-            <Button
-              type="button"
-              disabled={busy}
-              onClick={handleSavePrices}
-              className="h-10 w-full rounded-xl bg-amber-600 font-bold hover:bg-amber-700"
+            <Link
+              href="/parent/settings/engagement"
+              className="text-center text-[11px] font-semibold text-amber-900 underline-offset-2 hover:underline"
             >
-              {isSaving ? "Menyimpan…" : "Simpan harga emas"}
-            </Button>
+              Ubah kurs energi keluarga
+            </Link>
           </div>
         </CardContent>
       </Card>
@@ -262,7 +186,7 @@ export function ParentGoldSavingsSection({
             <p className="text-[10px] font-medium text-muted-foreground">Estimasi jual</p>
             <p className="mt-1 font-heading text-lg font-black tabular-nums text-emerald-700">
               {estimatedSell}
-              <span className="ml-1 text-xs font-bold text-muted-foreground">E</span>
+              <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
             </p>
           </div>
         </div>
