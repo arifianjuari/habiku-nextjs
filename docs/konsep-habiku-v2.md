@@ -62,6 +62,25 @@ Semua mutasi adalah salah satu dari tiga jenis:
 - Aplikasi wajib mendukung **misi berbayar** dan **misi 0 ⚡** (tetap dilacak: centang, streak, persetujuan, tapi tidak menghasilkan energi).
 - Anak bisa **mengusulkan misi beserta nilainya**; ortu menyetujui, menolak, atau menawar. Tidak perlu fitur "kontrak" yang rumit: negosiasi sungguhan terjadi di luar aplikasi.
 
+### K5 — Persetujuan lewat "gajian" berkala, auto-bayar setelah 48 jam
+
+Tombol "approve per misi" dulu menanggung tiga hal sekaligus: memastikan misi dikerjakan, mengizinkan pembayaran, dan memberi pengakuan. Dengan 2 anak × 5 misi harian, itu ±300 persetujuan per bulan. Model baru:
+
+- **Anak melapor misi selesai** → energi tampil sebagai **"akan diterima"**. Energi ini **belum** masuk dompet, jadi belum bisa dipindah ke target, tabungan, atau emas.
+- **Gajian:** pada jadwal yang disepakati keluarga (mis. tiap malam atau tiap Minggu), ortu membuka **satu ringkasan** per anak, mencoret laporan yang tidak benar, lalu membayar semuanya dengan **satu tombol**. Saat itulah energi masuk dompet (jenis mutasi *masuk*, K2).
+- **Auto-bayar:** jika ortu belum meninjau dalam **48 jam setelah jadwal gajian**, laporan yang tertunda otomatis dibayar.
+- **Bukti foto tidak jadi bawaan.** Bisa diminta per misi bila disepakati. **Verifikasi AI tidak dibangun** (risiko privasi foto anak, salah tolak, dan biaya).
+- **Hadiah insidental** dari ortu tetap langsung masuk dompet, karena ortu sendiri yang memberi.
+
+Detail yang diisi sebagai **usulan awal** (belum dikonfirmasi):
+
+1. **Auto-bayar berlaku untuk semua laporan**, tidak dibedakan per misi. Kalau nanti dibutuhkan misi "wajib dicek ortu", itu jadi tambahan, bukan bawaan.
+2. **Pembayaran bersifat final.** Laporan yang ternyata tidak benar setelah dibayar tidak ditarik otomatis dari dompet. Ortu membicarakannya dengan anak, atau mencatat koreksi manual (`adjustment`) yang terlihat oleh anak.
+3. **Coretan saat gajian wajib disertai alasan singkat** yang bisa dibaca anak, agar penolakan jadi bahan obrolan, bukan hukuman diam-diam.
+4. **Pengingat ke ortu** dikirim saat jadwal gajian tiba dan 24 jam sebelum auto-bayar.
+
+Risiko yang diterima: anak kecil menunggu pembayaran lebih lama (diimbangi perayaan kecil saat melapor), dan laporan tidak jujur bisa ikut terbayar lewat auto-bayar.
+
 ---
 
 ## 3. Kesenjangan dengan kode saat ini
@@ -76,6 +95,9 @@ Semua mutasi adalah salah satu dari tiga jenis:
 | G6 | Label "poin", "HP", "⚡" bercampur | Satu istilah: energi ⚡ (K1) |
 | G7 | View `energy_drift` dipakai untuk mendeteksi selisih | Menjadi cek invarian K2; seharusnya selalu nol |
 | G8 | Belum ada tampilan total kewajiban ortu dalam rupiah | Tambahkan ke dashboard ortu (K1) |
+| G9 | `approve_task_history` dipanggil per laporan; antrean `app/parent/queue` tanpa aksi massal | Sesi gajian per anak: satu ringkasan, coret dengan alasan, bayar sekaligus (K5) |
+| G10 | Status `pending` tidak pernah kedaluwarsa | Jadwal gajian per keluarga + job auto-bayar 48 jam (bisa memakai cron yang sudah ada) (K5) |
+| G11 | Bukti foto hanya opsional global; verifikasi AI ada di PRD tapi tidak pernah dibuat | Opsi "wajib bukti" per misi; hapus verifikasi AI dari PRD (K5) |
 
 Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan; lihat §6.
 
@@ -83,7 +105,7 @@ Cara migrasi data lama (khususnya HP target yang ada sekarang) belum diputuskan;
 
 ## 4. Yang sengaja **tidak** diputuskan di dokumen ini
 
-Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, check-in harian, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), verifikasi foto berbasis AI, sinkronisasi BigQuery.
+Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum dibahas: streak, badge, check-in harian, misi sorotan, refleksi sore, kebun energi, sistem konsekuensi (FSD), sinkronisasi BigQuery.
 
 ---
 
@@ -97,7 +119,7 @@ Fitur-fitur berikut tetap ada di kode, tapi posisinya dalam konsep baru belum di
 
 ## 6. Pertanyaan terbuka
 
-1. **Alur persetujuan ortu.** Setiap persetujuan sekarang berarti ortu berutang. Seberapa ketat (bukti foto, verifikasi AI) vs seberapa ringan agar ortu tidak lelah? *(topik berikutnya)*
+1. ~~**Alur persetujuan ortu.**~~ Diputuskan di K5; tersisa konfirmasi empat usulan awal di K5.
 2. **Bonus check-in harian.** Kalau energi = uang, apakah anak dibayar hanya karena membuka aplikasi? Dipertahankan, diubah jadi non-uang, atau dihapus?
 3. **Emas.** Siapa yang menanggung kenaikan harga: ortu sepenuhnya, dengan batas, atau mode "emas simulasi" tanpa kewajiban rupiah?
 4. **Fitur menurut usia.** Apakah bunga dan emas hanya dibuka untuk anak di atas usia tertentu (mis. 9 tahun)?
