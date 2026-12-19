@@ -387,7 +387,11 @@ revoke all on function public.move_energy (uuid, uuid, uuid, integer) from publi
 grant execute on function public.move_energy (uuid, uuid, uuid, integer) to authenticated;
 
 -- Pindah antar target oleh ortu: sekarang lewat buku besar.
-create or replace function public.transfer_goal_hp (
+-- Versi lama di production mengembalikan void; tipe kembalian tidak bisa diubah
+-- dengan create or replace, jadi fungsi di-drop dulu lalu grant dipasang ulang.
+drop function if exists public.transfer_goal_hp (uuid, uuid, uuid, integer, text);
+
+create function public.transfer_goal_hp (
   p_profile_id uuid,
   p_from_goal_id uuid,
   p_to_goal_id uuid,
@@ -440,6 +444,9 @@ begin
   return v_id;
 end;
 $$;
+
+revoke all on function public.transfer_goal_hp (uuid, uuid, uuid, integer, text) from public, anon;
+grant execute on function public.transfer_goal_hp (uuid, uuid, uuid, integer, text) to authenticated, service_role;
 
 -- ---------------------------------------------------------------------------
 -- 6. Energi masuk: selalu ke dompet (G2)
