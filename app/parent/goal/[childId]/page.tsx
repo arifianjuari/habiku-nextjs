@@ -58,6 +58,7 @@ export default async function ChildDetailPage({ params }: PageProps) {
       type,
       created_at,
       energy_purchase:energy_purchases!energy_purchases_spend_ledger_id_fkey(title, pocket_name, note),
+      savings_tx:savings_transactions!savings_transactions_ledger_id_fkey(withdraw_origin, note, pocket:savings_pockets(name)),
       task_history(
         notes,
         task:tasks(

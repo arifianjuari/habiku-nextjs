@@ -15,7 +15,34 @@ export type LedgerEntryRow = {
   } | null;
   /** Barang yang dibelikan ortu (type = purchase_spend). Objek atau array tergantung relasi PostgREST. */
   energy_purchase?: LedgerPurchaseInfo | LedgerPurchaseInfo[] | null;
+  /** Transaksi tabungan yang memakai baris ini (setor, tarik, bunga). */
+  savings_tx?: LedgerSavingsTxInfo | LedgerSavingsTxInfo[] | null;
 };
+
+type LedgerSavingsTxInfo = {
+  /** null = penarikan oleh anak. */
+  withdraw_origin: "parent_cancel_term" | "parent_delete_pocket" | "parent_purchase" | null;
+  note: string | null;
+  pocket: { name: string } | { name: string }[] | null;
+};
+
+function savingsTxInfo(entry: LedgerEntryRow): LedgerSavingsTxInfo | null {
+  const value = entry.savings_tx;
+  if (!value) return null;
+  return Array.isArray(value) ? (value[0] ?? null) : value;
+}
+
+function pocketLabel(info: LedgerSavingsTxInfo | null): string | null {
+  const pocket = info?.pocket;
+  const name = Array.isArray(pocket) ? pocket[0]?.name : pocket?.name;
+  return name ? `«${name}»` : null;
+}
+
+/** Alasan yang ditulis ortu saat membatalkan deposito ("Deposito dibatalkan ortu: <alasan>"). */
+function cancelReason(note: string | null): string | null {
+  const prefix = "Deposito dibatalkan ortu: ";
+  return note?.startsWith(prefix) ? note.slice(prefix.length) : null;
+}
 
 type LedgerPurchaseInfo = {
   title: string;
@@ -67,27 +94,65 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
     };
   }
   if (entry.type === "savings_deposit") {
+    const pocket = pocketLabel(savingsTxInfo(entry));
     return {
       title: "Setor ke Tabungan",
-      desc: "Energi dipindah ke kantong tabungan",
+      desc: pocket ? `Energi dipindah ke kantong ${pocket}` : "Energi dipindah ke kantong tabungan",
       amountSign: "-",
       color: "text-violet-600 bg-violet-50 border-violet-100",
       pointsColor: "text-violet-700",
     };
   }
   if (entry.type === "savings_withdraw") {
+    const info = savingsTxInfo(entry);
+    const pocket = pocketLabel(info);
+    if (info?.withdraw_origin === "parent_cancel_term") {
+      const reason = cancelReason(info.note);
+      return {
+        title: "Deposito Dibatalkan Ortu",
+        desc: `${pocket ?? "Deposito"} dibuka sebelum jatuh tempo; isinya kembali ke dompet${
+          reason ? ` · Alasan: ${reason}` : ""
+        }`,
+        amountSign: "+",
+        color: "text-amber-700 bg-amber-50 border-amber-200",
+        pointsColor: "text-amber-700",
+      };
+    }
+    if (info?.withdraw_origin === "parent_delete_pocket") {
+      return {
+        title: "Deposito Ditutup Ortu",
+        desc: pocket
+          ? `Kantong ${pocket} dihapus; sisa saldonya kembali ke dompet`
+          : "Kantong dihapus; sisa saldonya kembali ke dompet",
+        amountSign: "+",
+        color: "text-amber-700 bg-amber-50 border-amber-200",
+        pointsColor: "text-amber-700",
+      };
+    }
+    if (info?.withdraw_origin === "parent_purchase") {
+      return {
+        title: "Tarik untuk Dibelikan",
+        desc: pocket ? `Dari kantong ${pocket}, lalu dibelanjakan ortu` : "Lalu dibelanjakan ortu",
+        amountSign: "+",
+        color: "text-violet-600 bg-violet-50 border-violet-100",
+        pointsColor: "text-violet-700",
+      };
+    }
     return {
       title: "Tarik dari Tabungan",
-      desc: "Energi kembali ke dompet",
+      desc: pocket
+        ? `Dari kantong ${pocket} ke dompet${info?.note ? ` · ${info.note}` : ""}`
+        : "Energi kembali ke dompet",
       amountSign: "+",
       color: "text-violet-600 bg-violet-50 border-violet-100",
       pointsColor: "text-violet-700",
     };
   }
   if (entry.type === "savings_interest") {
+    const pocket = pocketLabel(savingsTxInfo(entry));
     return {
       title: "Bunga Tabungan",
-      desc: "Bunga bulanan dari kantong tabungan",
+      desc: pocket ? `Bunga kantong ${pocket}` : "Bunga dari kantong tabungan",
       amountSign: "+",
       color: "text-emerald-600 bg-emerald-50 border-emerald-100",
       pointsColor: "text-emerald-700",
