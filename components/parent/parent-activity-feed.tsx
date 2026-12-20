@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Clock,
-  Sparkles,
+  ClipboardList,
   ChevronRight,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -108,7 +108,7 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
             return (
               <li
                 key={act.id}
-                className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card/80 p-3 shadow-sm ring-1 ring-foreground/5"
+                className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3"
               >
                 <span
                   className={cn(
@@ -173,12 +173,12 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
         </ul>
       ) : (
         <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/20 py-10 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground/60">
-            <Sparkles className="size-6" aria-hidden />
+          <div className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
+            <ClipboardList className="size-6" aria-hidden />
           </div>
           <p className="text-sm font-bold text-foreground">Belum ada aktivitas</p>
           <p className="max-w-[240px] text-pretty text-xs text-muted-foreground">
-            Bukti misi yang dikirim anak akan muncul di sini secara realtime.
+            Setelah anak mengirim bukti misi, daftarnya muncul di sini.
           </p>
         </div>
       )}

@@ -230,7 +230,6 @@ export function ChildMissionCompleteView({
             throw new Error(`Upload bukti foto gagal: ${uploadError.message}`);
           }
 
-          // Get public URL
           const { data } = supabase.storage
             .from("task-evidence")
             .getPublicUrl(uploadPath);
@@ -240,7 +239,6 @@ export function ChildMissionCompleteView({
 
         toast.loading("Mengirim misi...", { id: "submit-task" });
 
-        // Submit task history record
         const res = await submitTaskEvidenceAction(
           task.id,
           profileId,

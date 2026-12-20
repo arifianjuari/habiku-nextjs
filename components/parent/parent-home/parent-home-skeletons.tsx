@@ -8,11 +8,12 @@ export function ParentHomeMainSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Memuat ringkasan dan profil anak">
       <div className="space-y-3">
-        <Pulse className="h-[168px] w-full rounded-2xl" />
-        <div className="grid grid-cols-3 gap-2.5">
-          <Pulse className="h-20 rounded-2xl" />
-          <Pulse className="h-20 rounded-2xl" />
-          <Pulse className="h-20 rounded-2xl" />
+        <Pulse className="h-[124px] w-full rounded-2xl" />
+        <div className="grid grid-cols-4 gap-2">
+          <Pulse className="h-[5.5rem] rounded-2xl" />
+          <Pulse className="h-[5.5rem] rounded-2xl" />
+          <Pulse className="h-[5.5rem] rounded-2xl" />
+          <Pulse className="h-[5.5rem] rounded-2xl" />
         </div>
       </div>
       <div className="space-y-3">
@@ -21,8 +22,8 @@ export function ParentHomeMainSkeleton() {
           <Pulse className="h-4 w-20" />
         </div>
         <div className="flex gap-2 overflow-hidden">
-          <Pulse className="h-[188px] min-w-[80%] shrink-0 rounded-2xl" />
-          <Pulse className="h-[188px] min-w-[80%] shrink-0 rounded-2xl" />
+          <Pulse className="h-[168px] min-w-[80%] shrink-0 rounded-2xl" />
+          <Pulse className="h-[168px] min-w-[80%] shrink-0 rounded-2xl" />
         </div>
       </div>
     </div>

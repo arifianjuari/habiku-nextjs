@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function SignUpPage() {
   return (
     <div className="flex min-h-full flex-col items-center justify-center gap-8 p-4">
-      <Link href="/">
+      <Link href="/" aria-label="Habiku, beranda" className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
         <HabikuLogo />
       </Link>
       <SignUpForm />

@@ -47,7 +47,7 @@ export async function ParentHomeMainSection({
             id="parent-children-heading"
             className="flex items-center gap-2 font-heading text-base font-extrabold text-foreground"
           >
-            Buah Hati Anda
+            Anak
             {childrenWithData.length > 0 && (
               <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[11px] font-bold text-primary">
                 {childrenWithData.length}
@@ -74,8 +74,7 @@ export async function ParentHomeMainSection({
               <div className="space-y-1 max-w-xs">
                 <h3 className="text-sm font-bold text-foreground">Belum ada profil anak</h3>
                 <p className="text-xs text-muted-foreground text-pretty">
-                  Tambahkan profil pertama untuk mulai menugaskan misi harian dan target
-                  hadiah — sesuai alur onboarding di PRD.
+                  Tambahkan profil pertama supaya bisa membuat misi harian dan target hadiah.
                 </p>
               </div>
               <Link

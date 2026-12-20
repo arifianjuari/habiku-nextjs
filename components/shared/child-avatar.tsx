@@ -24,6 +24,7 @@ interface ChildAvatarProps {
   className?: string;
   imgClassName?: string;
   fallbackSizeClass?: string;
+  plain?: boolean;
 }
 
 function prefersPhoto(avatarPreference: string | undefined, avatarUrl: string | null) {
@@ -42,6 +43,7 @@ export function ChildAvatar({
   className,
   imgClassName,
   fallbackSizeClass = "text-xl",
+  plain = false,
 }: ChildAvatarProps) {
   const [hasError, setHasError] = useState(false);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
@@ -110,10 +112,15 @@ export function ChildAvatar({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden font-bold text-white shadow-md select-none",
+        "relative flex items-center justify-center overflow-hidden font-bold select-none",
+        plain ? "bg-muted text-foreground shadow-none" : "text-white shadow-md",
         className,
       )}
-      style={{ backgroundColor: accentColor }}
+      style={
+        plain
+          ? { boxShadow: `inset 0 0 0 2px ${accentColor}` }
+          : { backgroundColor: accentColor }
+      }
     >
       {useNextImage ? (
         <Image

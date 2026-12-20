@@ -15,10 +15,24 @@ export async function signInWithEmail(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: error.message };
+    return { error: loginErrorMessage(error.message) };
   }
 
   redirect(next.startsWith("/") ? next : "/parent");
+}
+
+function loginErrorMessage(message: string) {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("invalid login credentials")) {
+    return "Email atau kata sandi tidak cocok.";
+  }
+  if (normalized.includes("email not confirmed")) {
+    return "Email belum dikonfirmasi. Cek kotak masuk, lalu coba lagi.";
+  }
+  if (normalized.includes("too many requests") || normalized.includes("rate limit")) {
+    return "Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.";
+  }
+  return "Tidak bisa masuk. Periksa email dan kata sandi, lalu coba lagi.";
 }
 
 export async function signUpWithEmail(formData: FormData) {
