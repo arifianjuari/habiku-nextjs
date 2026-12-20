@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useState, useTransition, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
-import { toast } from "sonner";
-import { Calendar, CheckCircle, Gift, ListTodo } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Gift, ListTodo } from "lucide-react";
 import Link from "next/link";
-import { checkInChildAction } from "@/app/child/actions";
 import { ChildBroadcastSticky } from "@/components/child/child-broadcast-sticky";
 import { ChildDailyTipStrip } from "@/components/child/child-daily-tip-strip";
 import { ChildAvatar } from "@/components/shared/child-avatar";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
-import {
-  useChildHomeData,
-  usePatchChildHomeCache,
-} from "@/lib/hooks/use-child-home-data";
+import { useChildHomeData } from "@/lib/hooks/use-child-home-data";
 import {
   buildChildAccentSoft,
   buildChildHeroGradient,
@@ -35,41 +29,11 @@ function enterStyle(delayMs: number, enabled: boolean): CSSProperties | undefine
 export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
   const { profileId, profileName } = useChildModeStore();
   const { data, isLoading, isFetching } = useChildHomeData(profileId, initialData);
-  const patchHome = usePatchChildHomeCache(profileId ?? "");
-  const [isPending, startTransition] = useTransition();
   const [hasMounted, setHasMounted] = useState(false);
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
-
-  const handleCheckIn = () => {
-    if (!profileId) return;
-
-    startTransition(async () => {
-      const res = await checkInChildAction(profileId);
-      if (res?.error) {
-        toast.error(res.error);
-        return;
-      }
-
-      if (res.already) {
-        toast.info("Kamu sudah melakukan check-in hari ini.");
-      } else {
-        toast.success(`Check-in berhasil. Kamu mendapat +${res.bonus} energi.`);
-      }
-
-      patchHome({
-        isCheckedInToday: true,
-        checkInChain:
-          typeof res.chain_length === "number"
-            ? res.chain_length
-            : (data?.checkInChain ?? 0),
-        totalPoints:
-          (data?.totalPoints ?? 0) + (res.already ? 0 : (res.bonus || 2)),
-      });
-    });
-  };
 
   if (!hasMounted || !profileId || (isLoading && !data)) {
     return <PageLoadingSkeleton variant="child" className="min-h-[50vh]" />;
@@ -89,8 +53,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
     activeGoal,
     otherActiveGoalCount,
     totalPoints,
-    checkInChain,
-    isCheckedInToday,
+    missionsDoneLast7Days,
     engagement,
   } = data;
   const {
@@ -172,11 +135,11 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             className="rounded-2xl px-3 py-3"
             style={{ backgroundColor: buildChildAccentSoft(childAccent, 28) }}
           >
-            <p className="text-xs font-medium text-foreground/80">Check-in</p>
+            <p className="text-xs font-medium text-foreground/80">Misi selesai</p>
             <p className="mt-1 font-heading text-2xl font-bold tabular-nums leading-none text-foreground">
-              {checkInChain}{" "}
-              <span className="text-sm font-semibold text-foreground/70">hari</span>
+              {missionsDoneLast7Days}
             </p>
+            <p className="mt-1 text-[11px] text-foreground/70">7 hari terakhir</p>
           </div>
         </div>
       </section>
@@ -190,51 +153,6 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
           />
         </div>
       ) : null}
-
-      <section
-        className={cn(
-          "rounded-3xl border border-amber-200/80 bg-[color-mix(in_srgb,#f59e0b_12%,white)] p-4",
-          playMotion && "motion-safe:animate-child-home-enter",
-        )}
-        style={enterStyle(90, playMotion)}
-        aria-labelledby="child-home-checkin"
-      >
-        <div className="mb-3 flex items-start gap-2.5">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-amber-400 text-amber-950">
-            <Calendar className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <h2 id="child-home-checkin" className="text-sm font-semibold text-foreground">
-              Absen harian
-            </h2>
-            <p className="text-xs text-amber-950/80">
-              {isCheckedInToday
-                ? "Sudah tercatat hari ini."
-                : "Klaim 2 energi untuk check-in hari ini."}
-            </p>
-          </div>
-        </div>
-
-        {!isCheckedInToday ? (
-          <Button
-            onClick={handleCheckIn}
-            disabled={isPending}
-            className="h-11 w-full cursor-pointer rounded-2xl bg-amber-500 text-sm font-semibold text-amber-950 hover:bg-amber-400 active:scale-[0.98] motion-reduce:active:scale-100"
-          >
-            {isPending ? "Menyimpan check-in..." : "Klaim check-in, +2 energi"}
-          </Button>
-        ) : (
-          <p
-            className={cn(
-              "flex min-h-11 items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 text-sm font-medium text-emerald-950",
-              playMotion && "motion-safe:animate-child-home-pop",
-            )}
-          >
-            <CheckCircle className="size-5 shrink-0 text-primary" aria-hidden />
-            Check-in hari ini sudah selesai.
-          </p>
-        )}
-      </section>
 
       {activeGoal ? (
         <section

@@ -16,28 +16,6 @@ import {
   parseParentFrequencyType,
 } from "@/lib/tasks/mission-frequency";
 
-export async function checkInChildAction(profileId: string) {
-  if (!profileId) {
-    return { error: "ID profil anak wajib disertakan." };
-  }
-
-  const supabase = await createClient();
-
-  // Panggil RPC award_daily_checkin_bonus(p_profile_id)
-  const { data, error } = await (supabase as any).rpc("award_daily_checkin_bonus", {
-    p_profile_id: profileId,
-  });
-
-  if (error) {
-    console.error("Error executing daily check-in RPC:", error);
-    return { error: error.message || "Gagal melakukan check-in harian." };
-  }
-
-  revalidatePath("/child/home");
-  revalidatePath("/parent");
-  return { success: true, ...data };
-}
-
 export async function submitTaskEvidenceAction(
   taskId: string,
   profileId: string,

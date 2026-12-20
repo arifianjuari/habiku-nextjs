@@ -22,16 +22,6 @@ export function useChildHomeData(
   });
 }
 
-export function usePatchChildHomeCache(profileId: string) {
-  const queryClient = useQueryClient();
-
-  return (patch: Partial<ChildHomeData>) => {
-    queryClient.setQueryData<ChildHomeData>(childQueryKeys.home(profileId), (old) =>
-      old ? { ...old, ...patch } : old,
-    );
-  };
-}
-
 export function useInvalidateChildHome(profileId: string) {
   const queryClient = useQueryClient();
   return () => {

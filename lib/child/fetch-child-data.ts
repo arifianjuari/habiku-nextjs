@@ -36,6 +36,15 @@ async function fetchWalletBalance(
   return data;
 }
 
+const MISSION_WINDOW_DAYS = 7;
+
+/** Geser tanggal YYYY-MM-DD sebanyak `days` hari kalender. */
+function shiftDateString(dateStr: string, days: number): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 export type ChildHomeData = {
   child: ChildProfile | null;
   /** Target aktif tertua; sama dengan yang tampil di kartu anak beranda ortu. */
@@ -43,8 +52,8 @@ export type ChildHomeData = {
   /** Jumlah target aktif lain selain `activeGoal`. */
   otherActiveGoalCount: number;
   totalPoints: number;
-  checkInChain: number;
-  isCheckedInToday: boolean;
+  /** Misi disetujui dengan tanggal misi dalam 7 hari terakhir (termasuk hari ini). */
+  missionsDoneLast7Days: number;
   engagement: ChildEngagementData;
 };
 
@@ -104,32 +113,31 @@ export async function fetchChildHomeData(
   const client = supabase ?? createClient();
   const todayStr = getJakartaTodayString();
 
-  const [profileResult, totalPoints, goalResult, chainResult, checkInResult] =
-    await Promise.all([
-      client.from("child_profiles").select("*").eq("id", profileId).maybeSingle(),
-      fetchWalletBalance(client, profileId),
-      // Anak boleh punya beberapa target aktif; maybeSingle() akan gagal bila ada dua.
-      client
-        .from("goals")
-        .select("*")
-        .eq("profile_id", profileId)
-        .eq("status", "active")
-        .order("created_at", { ascending: true }),
-      callProfileRpc(client, "compute_check_in_chain_length", profileId),
-      client
-        .from("daily_check_ins")
-        .select("id")
-        .eq("profile_id", profileId)
-        .eq("check_in_date", todayStr)
-        .maybeSingle(),
-    ]);
+  const weekStartStr = shiftDateString(todayStr, -(MISSION_WINDOW_DAYS - 1));
+
+  const [profileResult, totalPoints, goalResult, missionsResult] = await Promise.all([
+    client.from("child_profiles").select("*").eq("id", profileId).maybeSingle(),
+    fetchWalletBalance(client, profileId),
+    // Anak boleh punya beberapa target aktif; maybeSingle() akan gagal bila ada dua.
+    client
+      .from("goals")
+      .select("*")
+      .eq("profile_id", profileId)
+      .eq("status", "active")
+      .order("created_at", { ascending: true }),
+    // Dihitung per tanggal misi (period_date), bukan tanggal disetujui ortu.
+    client
+      .from("task_history")
+      .select("id", { count: "exact", head: true })
+      .eq("profile_id", profileId)
+      .eq("status", "approved")
+      .gte("period_date", weekStartStr)
+      .lte("period_date", todayStr),
+  ]);
 
   if (goalResult.error) throw goalResult.error;
   const activeGoals = goalResult.data ?? [];
-
-  const chainData = chainResult.data;
-  const checkInChain =
-    !chainResult.error && typeof chainData === "number" ? chainData : 0;
+  const missionsDoneLast7Days = missionsResult.error ? 0 : (missionsResult.count ?? 0);
 
   const child = profileResult.data ?? null;
   const emptyEngagement: ChildEngagementData = {
@@ -179,8 +187,7 @@ export async function fetchChildHomeData(
     activeGoal: activeGoals[0] ?? null,
     otherActiveGoalCount: Math.max(0, activeGoals.length - 1),
     totalPoints,
-    checkInChain,
-    isCheckedInToday: !!checkInResult.data,
+    missionsDoneLast7Days,
     engagement,
   };
 }
