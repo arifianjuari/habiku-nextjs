@@ -30,6 +30,7 @@ export const RPC = {
   setChildProfileAvatarPath: "set_child_profile_avatar_path",
   archiveChildProfile: "archive_child_profile",
   restoreChildProfile: "restore_child_profile",
+  reorderChildProfiles: "reorder_child_profiles",
   createFamilyInvite: "create_family_invite",
   acceptFamilyInvite: "accept_family_invite",
   createSavingsPocket: "create_savings_pocket",

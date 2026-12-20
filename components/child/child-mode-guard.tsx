@@ -31,12 +31,11 @@ export function ChildModeGuard({
   const profileId = useChildModeStore((s) => s.profileId);
   const exit = useChildModeStore((s) => s.exit);
 
-  const cookieActive = isChildModeCookieActive();
   const effectiveProfileId = profileId ?? serverProfileId;
   const isValidUuid = effectiveProfileId ? UUID_REGEX.test(effectiveProfileId) : false;
   const clientSessionReady = isActive && isValidUuid;
-  // Props server dari RSC tidak ikut berubah saat keluar di klien — hormati cookie klien.
-  const sessionReady = (serverSessionReady && cookieActive) || clientSessionReady;
+  // Layout sudah membaca cookie di server. Pakai prop itu agar SSR dan hidrasi pertama sama.
+  const sessionReady = serverSessionReady || clientSessionReady;
 
   useEffect(() => {
     if (!serverSessionReady || !serverProfileId || isActive) return;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import {
   navigateToParentDashboardAfterChildExit,
   useChildModeStore,
@@ -25,11 +25,16 @@ export function ChildHeader() {
   const profileId = useChildModeStore((s) => s.profileId);
   const profileName = useChildModeStore((s) => s.profileName);
   const exit = useChildModeStore((s) => s.exit);
+  const [hasMounted, setHasMounted] = useState(false);
 
   const [pin, setPin] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
 
   const handleExitVerification = (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,7 +61,7 @@ export function ChildHeader() {
           setError(rpcError.message || "Gagal memverifikasi PIN.");
           toast.error(rpcError.message || "Gagal memverifikasi PIN.");
         } else if (!isValid) {
-          setError("PIN salah. Silakan minta bantuan Papa atau Mama!");
+          setError("PIN salah. Silakan minta bantuan Papa atau Mama.");
         } else {
           exit();
           toast.success("Berhasil keluar dari Mode Anak.");
@@ -71,33 +76,42 @@ export function ChildHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-emerald-200/80 bg-emerald-50/90 px-4 py-3 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-border/60 bg-white px-4 py-3">
       <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
-        <div>
-          <p className="text-xs font-medium text-emerald-700">Mode Anak</p>
-          <p className="font-heading text-lg font-semibold text-emerald-900">
-            {profileName ?? "Anak"}
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-primary">Mode Anak</p>
+          <p className="truncate font-heading text-lg font-semibold text-foreground">
+            {hasMounted ? (profileName ?? "Anak") : "Anak"}
           </p>
         </div>
 
-        <Dialog open={isOpen} onOpenChange={(open) => { setIsOpen(open); setError(null); setPin(""); }}>
-          <DialogTrigger className="inline-flex items-center justify-center rounded-xl border border-emerald-200 text-emerald-800 bg-white hover:bg-emerald-50/50 cursor-pointer font-bold text-xs px-3 h-8 shadow-sm transition-all duration-200">
+        <Dialog
+          open={isOpen}
+          onOpenChange={(open) => {
+            setIsOpen(open);
+            setError(null);
+            setPin("");
+          }}
+        >
+          <DialogTrigger className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-primary/20 bg-white px-3 text-xs font-semibold text-foreground transition-colors hover:bg-primary/5 active:bg-primary/10">
             Keluar
           </DialogTrigger>
-          <DialogContent className="max-w-xs rounded-3xl border border-violet-100 bg-white/95 backdrop-blur-md">
+          <DialogContent className="max-w-xs rounded-2xl border border-border bg-card">
             <DialogHeader>
-              <DialogTitle className="font-heading text-lg font-bold text-center flex items-center justify-center gap-2 text-slate-900">
-                <Lock className="h-5 w-5 text-violet-700" />
+              <DialogTitle className="flex items-center justify-center gap-2 text-center font-heading text-lg font-bold text-foreground">
+                <Lock className="h-5 w-5 text-primary" aria-hidden />
                 Keluar Mode Anak
               </DialogTitle>
-              <DialogDescription className="text-center text-xs text-slate-500">
-                Masukkan PIN anak milik <strong>{profileName}</strong> untuk kembali ke Dasbor Orang Tua.
+              <DialogDescription className="text-center text-xs text-muted-foreground">
+                Masukkan PIN anak milik <strong>{hasMounted ? profileName : "Anak"}</strong> untuk kembali ke dasbor orang tua.
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleExitVerification} className="space-y-4 pt-2">
               <div className="space-y-2">
-                <Label htmlFor="exit-pin" className="text-xs font-bold text-slate-800 text-center block">PIN Pengaman Anak</Label>
+                <Label htmlFor="exit-pin" className="block text-center text-xs font-bold text-foreground">
+                  PIN Pengaman Anak
+                </Label>
                 <Input
                   id="exit-pin"
                   type="password"
@@ -107,21 +121,24 @@ export function ChildHeader() {
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
                   placeholder="••••"
-                  className="border-violet-200 focus-visible:ring-violet-700 h-12 tracking-widest text-center text-xl font-bold rounded-xl bg-white"
+                  className="h-12 rounded-xl border-border bg-card text-center text-xl font-bold tracking-widest"
                   autoFocus
                 />
               </div>
 
-              {error && (
-                <p className="text-xs font-semibold text-red-650 text-center bg-red-50 p-2.5 rounded-lg border border-red-100" role="alert">
+              {error ? (
+                <p
+                  className="rounded-lg border border-red-200 bg-red-50 p-2.5 text-center text-xs font-semibold text-red-800"
+                  role="alert"
+                >
                   {error}
                 </p>
-              )}
+              ) : null}
 
               <Button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold h-11 rounded-xl shadow-md cursor-pointer"
+                className="h-11 w-full cursor-pointer rounded-xl font-bold"
               >
                 {isPending ? "Memverifikasi PIN..." : "Konfirmasi Keluar"}
               </Button>

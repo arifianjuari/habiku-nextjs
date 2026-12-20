@@ -16,15 +16,15 @@ export function ChildrenCarousel({ items }: ChildrenCarouselProps) {
     <div className={cn(showPeek && "-mr-4 pr-4")}>
       <ul
         className={cn(
-          "m-0 flex list-none snap-x snap-mandatory gap-2 overflow-x-auto p-0 scrollbar-none",
-          "overscroll-x-contain",
+          "m-0 flex list-none snap-x snap-mandatory gap-2 overflow-x-auto px-0.5 py-4 scrollbar-none",
+          "overscroll-x-contain -my-2",
         )}
         aria-label="Daftar profil anak"
       >
         {items.map((item) => (
           <li
             key={item.child.id}
-            className={cn("flex shrink-0 snap-start py-1", slideWidth)}
+            className={cn("flex shrink-0 snap-start", slideWidth)}
           >
             <ChildCard
               compact

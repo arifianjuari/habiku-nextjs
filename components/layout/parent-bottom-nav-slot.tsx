@@ -18,12 +18,12 @@ async function ParentBottomNavWithFamily() {
 function ParentBottomNavFallback() {
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-background/80"
+      className="relative z-40 shrink-0 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-1.5"
       aria-hidden
     >
-      <div className="mx-auto flex h-[3.25rem] max-w-lg animate-pulse items-center justify-around px-4">
+      <div className="mx-auto flex h-[4.25rem] max-w-lg animate-pulse items-center justify-around rounded-full border border-border/70 bg-card px-3 shadow-[0_10px_28px_rgba(15,40,30,0.10)]">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="size-8 rounded-lg bg-muted/80" />
+          <div key={i} className="size-8 rounded-full bg-muted/80" />
         ))}
       </div>
     </nav>

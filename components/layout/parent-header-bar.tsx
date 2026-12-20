@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Settings } from "lucide-react";
-import { HabikuLogo } from "@/components/shared/habiku-logo";
+import { ArrowLeft } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ParentSignOutButton } from "@/components/layout/parent-sign-out-button";
+import { ParentProfileMenu } from "@/components/layout/parent-profile-menu";
 import { useParentPageHeader } from "@/components/layout/parent-page-header-context";
 
 export function ParentHeaderBar() {
@@ -13,14 +12,14 @@ export function ParentHeaderBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b bg-background/95 px-4 py-2.5 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-white px-4 py-3">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           {pageHeader?.timeGreeting ? (
             <div className="min-w-0 flex-1 pr-2">
-              <p className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">
+              <p className="text-xs font-semibold text-primary">
                 {pageHeader.timeGreeting}
               </p>
-              <h1 className="truncate font-heading text-base font-black leading-tight text-foreground sm:text-lg">
+              <h1 className="truncate font-heading text-xl font-bold leading-tight text-foreground">
                 {pageHeader.title}
               </h1>
             </div>
@@ -45,24 +44,15 @@ export function ParentHeaderBar() {
               </div>
             </div>
           ) : (
-            <HabikuLogo showWordmark={false} />
+            <div className="min-w-0 flex-1" aria-hidden />
           )}
 
-          <div className="flex shrink-0 items-center gap-1">
-            <Link
-              href="/parent/settings"
-              aria-label="Pengaturan"
-              className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}
-            >
-              <Settings className="size-5" />
-            </Link>
-            <ParentSignOutButton />
-          </div>
+          <ParentProfileMenu />
         </div>
       </header>
 
       {pageHeader?.description ? (
-        <div className="border-b bg-background px-4 pb-2.5 pt-1">
+        <div className="border-b border-border/60 bg-white px-4 pb-2.5 pt-1">
           <div className="mx-auto flex max-w-lg items-start gap-2">
             {pageHeader.backHref ? (
               <div

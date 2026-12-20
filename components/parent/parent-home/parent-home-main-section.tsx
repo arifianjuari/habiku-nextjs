@@ -1,24 +1,19 @@
 import Link from "next/link";
-import { PlusCircle, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { getFamilyAggregates } from "@/lib/parent/parent-home-data";
 import { ParentHomeHero } from "@/components/parent/parent-home-hero";
 import { ParentQuickActions } from "@/components/parent/parent-quick-actions";
 import { ChildrenCarousel } from "@/components/parent/children-carousel";
 import { Card, CardContent } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
-import { getParentTimeGreeting } from "@/lib/parent/parent-greeting";
 import { cn } from "@/lib/utils";
 
 type ParentHomeMainSectionProps = {
   familyId: string;
-  isPrimaryParent: boolean;
-  displayName: string;
 };
 
 export async function ParentHomeMainSection({
   familyId,
-  isPrimaryParent,
-  displayName,
 }: ParentHomeMainSectionProps) {
   const {
     activeGoalsCount,
@@ -34,39 +29,35 @@ export async function ParentHomeMainSection({
           childrenCount={childrenWithData.length}
           activeGoalsCount={activeGoalsCount}
           totalTasksCount={totalTasksCount}
-          isPrimaryParent={isPrimaryParent}
-          displayName={displayName}
-          timeGreeting={getParentTimeGreeting()}
         />
         <ParentQuickActions pendingCount={pendingCount} />
       </div>
 
-      <section aria-labelledby="parent-children-heading" className="space-y-3">
+      <section aria-labelledby="parent-children-heading" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h2
             id="parent-children-heading"
-            className="flex items-center gap-2 font-heading text-base font-extrabold text-foreground"
+            className="font-heading text-lg font-bold text-foreground"
           >
             Anak
-            {childrenWithData.length > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary/10 px-1.5 text-[11px] font-bold text-primary">
+            {childrenWithData.length > 0 ? (
+              <span className="ml-1.5 text-sm font-semibold text-primary">
                 {childrenWithData.length}
               </span>
-            )}
+            ) : null}
           </h2>
           <Link
             href="/parent/profil-anak"
-            className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-primary hover:text-primary/80"
+            className="inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-primary hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <PlusCircle className="h-4 w-4" aria-hidden />
-            Tambah profil
+            {childrenWithData.length > 1 ? "Atur urutan" : "Tambah profil"}
           </Link>
         </div>
 
         {childrenWithData.length > 0 ? (
           <ChildrenCarousel items={childrenWithData} />
         ) : (
-          <Card className="rounded-3xl border border-dashed border-border bg-muted/30">
+          <Card className="rounded-3xl border border-dashed border-border bg-muted/30 shadow-[0_8px_18px_-6px_rgba(15,23,20,0.14)]">
             <CardContent className="flex flex-col items-center justify-center p-8 text-center space-y-4">
               <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
                 <UserPlus className="h-7 w-7" aria-hidden />

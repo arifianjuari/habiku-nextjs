@@ -30,3 +30,7 @@ Full parent→child flows need a Supabase project with migrations applied and se
 ### Performance / responsiveness
 
 Before adding parent/child routes, tabs, data fetching, server actions, or PWA changes, read and follow `.agents/skills/habiku-performance/SKILL.md`. Verify with `docs/performance-verification.md` when touching navigation or submit flows.
+
+### Parent UI
+
+Before restyling or adding `/parent` pages, tabs, cards, header, or bottom nav, read and follow `.agents/skills/habiku-parent-ui/SKILL.md`.

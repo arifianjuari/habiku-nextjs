@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  History,
   CheckCircle2,
   AlertCircle,
   Clock,
@@ -76,15 +75,14 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
       <div className="flex items-center justify-between gap-2">
         <h2
           id="parent-activity-heading"
-          className="flex items-center gap-2 font-heading text-base font-extrabold text-foreground"
+          className="font-heading text-lg font-bold text-foreground"
         >
-          <History className="size-[18px] text-muted-foreground" aria-hidden />
           Aktivitas Terkini
         </h2>
         {activities.length > 0 && (
           <Link
             href="/parent/queue"
-            className="inline-flex min-h-11 items-center gap-0.5 text-xs font-bold text-primary hover:text-primary/80"
+            className="inline-flex min-h-11 items-center gap-0.5 rounded-lg text-sm font-semibold text-primary hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
             Lihat semua
             <ChevronRight className="size-3.5" aria-hidden />
@@ -108,7 +106,7 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
             return (
               <li
                 key={act.id}
-                className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3"
+                className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4"
               >
                 <span
                   className={cn(
@@ -172,12 +170,12 @@ export function ParentActivityFeed({ activities }: ParentActivityFeedProps) {
           )}
         </ul>
       ) : (
-        <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border bg-muted/20 py-10 text-center">
-          <div className="flex size-12 items-center justify-center rounded-2xl bg-muted text-muted-foreground">
-            <ClipboardList className="size-6" aria-hidden />
+        <div className="rounded-2xl border border-border bg-card px-4 py-8 text-center">
+          <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+            <ClipboardList className="size-5" aria-hidden />
           </div>
-          <p className="text-sm font-bold text-foreground">Belum ada aktivitas</p>
-          <p className="max-w-[240px] text-pretty text-xs text-muted-foreground">
+          <p className="text-sm font-semibold text-foreground">Belum ada aktivitas</p>
+          <p className="mx-auto mt-1 max-w-[240px] text-pretty text-xs text-muted-foreground">
             Setelah anak mengirim bukti misi, daftarnya muncul di sini.
           </p>
         </div>

@@ -57,10 +57,16 @@ export function hexToRgbString(hex: string): string {
   return `rgb(${r} ${g} ${b})`;
 }
 
-/** Gradien hero beranda anak — hanya memakai hex yang sudah divalidasi. */
+/** Wash hero anak: aksen profil dicampur putih agar teks gelap tetap lolos kontras. */
 export function buildChildHeroGradient(accent: string): string {
   const rgb = hexToRgbString(accent);
-  return `linear-gradient(135deg, ${rgb} 0%, rgb(14 165 233) 52%, rgb(124 58 237) 100%)`;
+  return `linear-gradient(165deg, color-mix(in srgb, ${rgb} 34%, white) 0%, color-mix(in srgb, ${rgb} 12%, white) 58%, white 100%)`;
+}
+
+/** Latar chip atau well memakai aksen anak, tetap cukup muda untuk teks gelap. */
+export function buildChildAccentSoft(accent: string, amount = 22): string {
+  const rgb = hexToRgbString(accent);
+  return `color-mix(in srgb, ${rgb} ${amount}%, white)`;
 }
 
 /** Wash header kartu profil anak di dashboard orang tua. */

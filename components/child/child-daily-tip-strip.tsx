@@ -1,8 +1,3 @@
-"use client";
-
-import { m } from "@/lib/motion";
-import { Lightbulb } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import type { DailyTip } from "@/lib/child/engagement-types";
 
 type ChildDailyTipStripProps = {
@@ -10,34 +5,17 @@ type ChildDailyTipStripProps = {
   microAnimEnabled: boolean;
 };
 
-export function ChildDailyTipStrip({ tip, microAnimEnabled }: ChildDailyTipStripProps) {
-  const Wrapper = microAnimEnabled ? m.div : "div";
-  const wrapperProps = microAnimEnabled
-    ? { initial: { opacity: 0, x: -6 }, animate: { opacity: 1, x: 0 }, transition: { delay: 0.05 } }
-    : {};
-
+export function ChildDailyTipStrip({ tip }: ChildDailyTipStripProps) {
   return (
-    <Wrapper {...wrapperProps}>
-      <Card
-        size="sm"
-        className="gap-0 rounded-3xl border border-sky-200/70 bg-sky-50/40 py-0 shadow-sm"
-      >
-        <CardContent className="flex gap-2.5 p-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-xl">
-            {tip.emoji || "💡"}
-          </div>
-          <div className="min-w-0 space-y-1">
-            <div className="flex items-center gap-1.5">
-              <Lightbulb className="h-3.5 w-3.5 text-sky-600" aria-hidden />
-              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-700">
-                Tahukah Kamu?
-              </span>
-            </div>
-            <h4 className="text-xs font-black text-slate-900 leading-tight">{tip.title}</h4>
-            <p className="text-[11px] text-slate-600 leading-relaxed text-pretty">{tip.body}</p>
-          </div>
-        </CardContent>
-      </Card>
-    </Wrapper>
+    <section
+      className="rounded-3xl border border-amber-200/80 bg-[color-mix(in_srgb,#f59e0b_10%,white)] p-4"
+      aria-labelledby="child-home-tip"
+    >
+      <p id="child-home-tip" className="text-xs font-medium text-amber-900">
+        Tahukah kamu
+      </p>
+      <h2 className="mt-1 text-sm font-semibold text-foreground">{tip.title}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-foreground/80 text-pretty">{tip.body}</p>
+    </section>
   );
 }
