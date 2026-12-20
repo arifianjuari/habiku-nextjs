@@ -78,4 +78,16 @@ export type ChildSavingsData = {
   savingsEnabled: boolean;
   goalSaveEnabled: boolean;
   gold: ChildGoldSavingsData;
+  /** Barang yang dibelikan ortu dari energi anak, terbaru dulu. */
+  purchases: ChildPurchase[];
+};
+
+export type ChildPurchase = {
+  id: string;
+  title: string;
+  note: string | null;
+  amount: number;
+  /** null = dibayar dari dompet. */
+  pocket_name: string | null;
+  created_at: string;
 };

@@ -39,6 +39,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
 import { DynamicChildGoldSavingsSection } from "@/components/parent/parent-dynamic-views";
+import { ChildPurchaseHistory } from "@/components/child/child-purchase-history";
 import { cn } from "@/lib/utils";
 
 function formatLockDate(iso: string): string {
@@ -188,6 +189,7 @@ export function ChildSavingsView() {
             </div>
           </CardContent>
         </Card>
+        <ChildPurchaseHistory purchases={data.purchases} />
         <DynamicChildGoldSavingsSection
           profileId={profileId}
           gold={data.gold}
@@ -220,6 +222,7 @@ export function ChildSavingsView() {
       <div className="relative space-y-6 pb-4" data-fetching={isFetching ? "" : undefined}>
         <ChildFetchingIndicator isFetching={isFetching && !!data} />
         {savingsDisabledCard}
+        <ChildPurchaseHistory purchases={data.purchases} />
         <DynamicChildGoldSavingsSection
           profileId={profileId}
           gold={data.gold}
@@ -617,6 +620,8 @@ export function ChildSavingsView() {
           ) : null}
         </>
       )}
+
+      <ChildPurchaseHistory purchases={data.purchases} />
 
       <DynamicChildGoldSavingsSection
         profileId={profileId}

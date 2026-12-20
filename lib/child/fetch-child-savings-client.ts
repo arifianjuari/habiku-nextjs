@@ -5,7 +5,9 @@ import {
   fetchChildGoldSavingsData,
   type FamilyGoldSettingsRow,
 } from "@/lib/gold/fetch-gold";
-import type { ChildSavingsData, SavingsPocketRow } from "@/lib/savings/types";
+import type { ChildPurchase, ChildSavingsData, SavingsPocketRow } from "@/lib/savings/types";
+
+const CHILD_PURCHASE_LIMIT = 20;
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 
 async function rpcNumber(
@@ -58,7 +60,7 @@ export async function fetchChildSavingsDataClient(
       .maybeSingle(),
   );
 
-  const [settingsResult, savableBalance, walletBalance, gold, enriched] = await Promise.all([
+  const [settingsResult, savableBalance, walletBalance, gold, enriched, purchasesResult] = await Promise.all([
     settingsPromise,
     rpcNumber(client, RPC.computeSavableGoalEnergy, { p_profile_id: profileId }),
     rpcNumber(client, RPC.computeWalletBalance, { p_profile_id: profileId }),
@@ -71,6 +73,12 @@ export async function fetchChildSavingsDataClient(
       ),
     ),
     enrichPockets(client, pockets),
+    client
+      .from("energy_purchases")
+      .select("id, title, note, amount, pocket_name, created_at")
+      .eq("profile_id", profileId)
+      .order("created_at", { ascending: false })
+      .limit(CHILD_PURCHASE_LIMIT),
   ]);
 
   return {
@@ -80,5 +88,6 @@ export async function fetchChildSavingsDataClient(
     savingsEnabled: settingsResult.data?.savings_enabled ?? true,
     goalSaveEnabled: settingsResult.data?.goal_save_enabled ?? true,
     gold,
+    purchases: (purchasesResult.data ?? []) as ChildPurchase[],
   };
 }
