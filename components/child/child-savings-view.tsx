@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import {
   formatInterestBps,
-  effectiveMonthlyBps,
+  effectiveAnnualBps,
   interestProjectionLabel,
 } from "@/lib/savings/interest";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
@@ -421,10 +421,10 @@ export function ChildSavingsView() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {activePocket.monthly_interest_bps > 0 ? (
+                    {effectiveAnnualBps(activePocket) > 0 ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-bold backdrop-blur-sm">
                         <Sparkles className="size-3" aria-hidden />
-                        Bunga {formatInterestBps(effectiveMonthlyBps(activePocket))}/bln
+                        Bunga {formatInterestBps(effectiveAnnualBps(activePocket))}/thn
                       </span>
                     ) : null}
                     {activePocket.projected_interest > 0 ? (
@@ -433,9 +433,9 @@ export function ChildSavingsView() {
                         {interestProjectionLabel(activePocket.projected_interest_months)}
                       </span>
                     ) : null}
-                    {activePocket.monthly_interest_bps > 0 ? (
+                    {effectiveAnnualBps(activePocket) > 0 ? (
                       <span className="inline-flex items-center rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-medium backdrop-blur-sm">
-                        Bunga otomatis setiap tanggal 1 (bulan sebelumnya)
+                        Bunga dari saldo harian, masuk tiap tanggal 1
                       </span>
                     ) : null}
                     {activePocket.interest_accrued > 0 ? (

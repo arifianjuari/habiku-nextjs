@@ -12,7 +12,10 @@ export type SavingsPocketRow = {
   is_active: boolean;
   created_at: string;
   pocket_type: SavingsPocketType;
-  monthly_interest_bps: number;
+  /** Bunga per tahun dalam basis poin (100 = 1%/tahun). */
+  annual_interest_bps: number;
+  interest_carry_milli: number;
+  interest_accrued_through: string | null;
   lock_months: number | null;
   lock_bonus_coefficient: number;
   default_for_goal_save: boolean;
@@ -61,7 +64,8 @@ export type ParentSavingsData = {
   savingsEnabled: boolean;
   goalSaveEnabled: boolean;
   savingsInterestEnabled: boolean;
-  maxMonthlyInterestBps: number;
+  /** Batas bunga keluarga per tahun (basis poin). */
+  maxAnnualInterestBps: number;
   gold: ParentGoldSavingsData;
 };
 

@@ -17,6 +17,13 @@ import {
   parseEnergyRateIdr,
 } from "@/lib/energy";
 import { updateFamilySettingsAction } from "@/app/parent/settings/engagement/actions";
+import {
+  ANNUAL_INTEREST_ABS_MAX_BPS,
+  DEFAULT_FAMILY_MAX_ANNUAL_INTEREST_BPS,
+  bpsToPercentInputValue,
+  parseInterestPercentInput,
+  sanitizeInterestPercentInput,
+} from "@/lib/savings/interest";
 import { WebPushSubscriber } from "@/components/shared/web-push-subscriber";
 
 interface EngagementSettingsViewProps {
@@ -28,6 +35,7 @@ interface EngagementSettingsViewProps {
     savings_enabled: boolean;
     goal_save_enabled?: boolean;
     savings_interest_enabled?: boolean;
+    max_annual_interest_bps?: number;
     gold_savings_enabled?: boolean;
     energy_rate_idr?: number;
   };
@@ -78,6 +86,12 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
   const [savingsInterestEnabled, setSavingsInterestEnabled] = useState(
     initialSettings.savings_interest_enabled ?? true,
   );
+  const initialMaxInterestBps =
+    initialSettings.max_annual_interest_bps ?? DEFAULT_FAMILY_MAX_ANNUAL_INTEREST_BPS;
+  const [maxInterestPct, setMaxInterestPct] = useState(
+    bpsToPercentInputValue(initialMaxInterestBps) || "0",
+  );
+  const parsedMaxInterest = parseInterestPercentInput(maxInterestPct, ANNUAL_INTEREST_ABS_MAX_BPS);
   const [goldSavingsEnabled, setGoldSavingsEnabled] = useState(
     initialSettings.gold_savings_enabled ?? false,
   );
@@ -94,6 +108,11 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
       );
       return;
     }
+    if (!parsedMaxInterest.ok) {
+      toast.error(parsedMaxInterest.error);
+      return;
+    }
+    const maxAnnualInterestBps = parsedMaxInterest.bps;
     startTransition(async () => {
       const res = await updateFamilySettingsAction({
         microAnimEnabled: microAnim,
@@ -102,6 +121,7 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
         savingsEnabled,
         goalSaveEnabled,
         savingsInterestEnabled,
+        maxAnnualInterestBps,
         goldSavingsEnabled,
         energyRateIdr: parsedRate,
       });
@@ -256,6 +276,34 @@ export function EngagementSettingsView({ initialSettings }: EngagementSettingsVi
               accent="violet"
             />
           </div>
+
+          {savingsInterestEnabled ? (
+            <div className="space-y-1.5 py-2 border-b border-slate-100">
+              <Label htmlFor="max-annual-interest" className="text-xs font-bold text-slate-900">
+                Batas bunga kantong (%/tahun)
+              </Label>
+              <Input
+                id="max-annual-interest"
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                value={maxInterestPct}
+                onChange={(e) =>
+                  setMaxInterestPct((prev) => sanitizeInterestPercentInput(e.target.value, prev))
+                }
+                aria-invalid={!parsedMaxInterest.ok}
+                className="h-10 rounded-xl tabular-nums"
+              />
+              <p className="text-[10px] text-slate-500 leading-relaxed text-pretty">
+                Bank di Indonesia: tabungan ±1–3%/tahun, deposito ±3,5–5%/tahun. Maksimal{" "}
+                {ANNUAL_INTEREST_ABS_MAX_BPS / 100}%. Kantong yang bunganya di atas batas ikut
+                diturunkan saat disimpan.
+              </p>
+              {!parsedMaxInterest.ok ? (
+                <p className="text-[10px] font-semibold text-rose-600">{parsedMaxInterest.error}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="flex items-start justify-between gap-4 py-2">
             <div className="space-y-0.5 max-w-[80%]">

@@ -27,7 +27,7 @@ function mapRpcError(message: string): string {
     return "Fitur tabungan dinonaktifkan di pengaturan keluarga.";
   }
   if (message.includes("interest_rate_too_high")) {
-    return "Bunga melebihi batas maksimum 20% per bulan.";
+    return "Bunga melebihi batas bunga keluarga per tahun (atur di Pengaturan → Keterlibatan).";
   }
   if (message.includes("lock_months_required")) {
     return "Deposito membutuhkan durasi kunci (bulan).";
@@ -85,10 +85,9 @@ export async function createSavingsPocketAction(formData: FormData) {
   const targetRaw = String(formData.get("targetAmount") ?? "");
   const targetAmount = targetRaw ? Number(targetRaw) : null;
   const pocketType = String(formData.get("pocketType") ?? "flexible");
-  const monthlyInterestBps = Number(formData.get("monthlyInterestBps") ?? 0);
+  const annualInterestBps = Number(formData.get("annualInterestBps") ?? 0);
   const lockMonthsRaw = String(formData.get("lockMonths") ?? "");
   const lockMonths = lockMonthsRaw ? Number(lockMonthsRaw) : null;
-  const lockBonusCoefficient = Number(formData.get("lockBonusCoefficient") ?? 1);
   const defaultForGoalSave = formData.get("defaultForGoalSave") === "on";
 
   const supabase = await createClient();
@@ -97,16 +96,15 @@ export async function createSavingsPocketAction(formData: FormData) {
       n: string,
       a: Record<string, unknown>,
     ) => Promise<{ data: string | null; error: { message: string } | null }>;
-  }).rpc(RPC.createSavingsPocketV2, {
+  }).rpc(RPC.createSavingsPocketV3, {
     p_profile_id: profileId,
     p_name: name,
     p_pocket_type: pocketType,
     p_emoji: emoji,
     p_accent_color: accentColor,
     p_target_amount: targetAmount,
-    p_monthly_interest_bps: monthlyInterestBps,
+    p_annual_interest_bps: annualInterestBps,
     p_lock_months: lockMonths,
-    p_lock_bonus_coefficient: lockBonusCoefficient,
     p_default_for_goal_save: defaultForGoalSave,
   });
 
@@ -127,10 +125,9 @@ export async function updateSavingsPocketAction(formData: FormData) {
   const targetRaw = String(formData.get("targetAmount") ?? "");
   const targetAmount = targetRaw ? Number(targetRaw) : null;
   const pocketType = String(formData.get("pocketType") ?? "flexible");
-  const monthlyInterestBps = Number(formData.get("monthlyInterestBps") ?? 0);
+  const annualInterestBps = Number(formData.get("annualInterestBps") ?? 0);
   const lockMonthsRaw = String(formData.get("lockMonths") ?? "");
   const lockMonths = lockMonthsRaw ? Number(lockMonthsRaw) : null;
-  const lockBonusCoefficient = Number(formData.get("lockBonusCoefficient") ?? 1);
   const defaultForGoalSave = formData.get("defaultForGoalSave") === "on";
 
   const supabase = await createClient();
@@ -139,16 +136,15 @@ export async function updateSavingsPocketAction(formData: FormData) {
       n: string,
       a: Record<string, unknown>,
     ) => Promise<{ error: { message: string } | null }>;
-  }).rpc(RPC.updateSavingsPocketV2, {
+  }).rpc(RPC.updateSavingsPocketV3, {
     p_pocket_id: pocketId,
     p_name: name,
     p_pocket_type: pocketType,
     p_emoji: emoji,
     p_accent_color: accentColor,
     p_target_amount: targetAmount,
-    p_monthly_interest_bps: monthlyInterestBps,
+    p_annual_interest_bps: annualInterestBps,
     p_lock_months: lockMonths,
-    p_lock_bonus_coefficient: lockBonusCoefficient,
     p_default_for_goal_save: defaultForGoalSave,
   });
 

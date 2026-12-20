@@ -2,6 +2,8 @@
 
 Perluasan [W7 tabungan digital](./w7-tabungan-digital.md): kantong berbunga, deposito terkunci, dan jembatan **Target Hadiah → tabung/cair**.
 
+> **Pembaruan Desember 2026 — bunga mengikuti bank.** Bunga kini diatur dalam **%/tahun** (`annual_interest_bps`), bukan %/bulan. Bunga dihitung dari **saldo akhir hari ÷ 365**, dikreditkan tiap tanggal 1 untuk bulan sebelumnya, dan pecahan di bawah 1 ⚡ dibawa ke bulan berikutnya (`interest_carry_milli`). Deposito hanya berbunga selama masih terkunci. Batas keluarga `family_settings.max_annual_interest_bps` (bawaan 6%/tahun, maksimal 10%/tahun) dicek di RPC `create_savings_pocket_v3` / `update_savings_pocket_v3` dan bisa diubah di Pengaturan → Keterlibatan; menurunkan batas ikut menurunkan kantong yang di atasnya. Koefisien bonus kunci tidak dipakai lagi. Bagian di bawah yang menyebut %/bulan, koefisien, atau RPC v2 adalah riwayat. Lihat `supabase/migrations/20261220100000_realistic_savings_interest.sql`.
+
 ## Rute
 
 | Peran | Path | Keterangan |

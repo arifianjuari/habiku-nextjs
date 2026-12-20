@@ -56,12 +56,13 @@ import {
 import { DynamicParentGoldSavingsSection } from "@/components/parent/parent-dynamic-views";
 import {
   bpsToPercentInputValue,
-  effectiveMonthlyBps,
+  effectiveAnnualBps,
   formatInterestBps,
   interestProjectionLabel,
-  MONTHLY_INTEREST_ABS_MAX_BPS,
   parseInterestPercentInput,
   sanitizeInterestPercentInput,
+  SUGGESTED_FLEXIBLE_ANNUAL_BPS,
+  SUGGESTED_TERM_ANNUAL_BPS,
 } from "@/lib/savings/interest";
 import { cn } from "@/lib/utils";
 
@@ -157,11 +158,11 @@ function SavingsPocketCard({
     pocket.target_amount && pocket.target_amount > 0
       ? Math.min(100, Math.round((pocket.balance / pocket.target_amount) * 100))
       : null;
-  const effectiveBps = effectiveMonthlyBps(pocket);
+  const effectiveBps = effectiveAnnualBps(pocket);
 
   const metaParts: string[] = [];
-  if (pocket.monthly_interest_bps > 0) {
-    let interest = `Bunga ${formatInterestBps(effectiveBps)}/bln`;
+  if (effectiveBps > 0) {
+    let interest = `Bunga ${formatInterestBps(effectiveBps)}/thn`;
     if (pocket.projected_interest > 0) {
       interest += ` · +${pocket.projected_interest} ⚡ (${interestProjectionLabel(pocket.projected_interest_months)})`;
     }
@@ -300,7 +301,7 @@ export function ParentSavingsView({
   pendingGoalClaims,
   savingsEnabled,
   savingsInterestEnabled,
-  maxMonthlyInterestBps,
+  maxAnnualInterestBps,
   gold,
 }: ParentSavingsViewProps) {
   const [activeChildId, setActiveChildId] = useState(children[0]?.id ?? "");
@@ -332,9 +333,11 @@ export function ParentSavingsView({
 
   useEffect(() => {
     if (createPocketOpen && savingsInterestEnabled && createInterestPct === "") {
-      setCreateInterestPct(bpsToPercentInputValue(maxMonthlyInterestBps));
+      const suggested =
+        pocketType === "term" ? SUGGESTED_TERM_ANNUAL_BPS : SUGGESTED_FLEXIBLE_ANNUAL_BPS;
+      setCreateInterestPct(bpsToPercentInputValue(Math.min(suggested, maxAnnualInterestBps)));
     }
-  }, [createPocketOpen, savingsInterestEnabled, maxMonthlyInterestBps, createInterestPct]);
+  }, [createPocketOpen, savingsInterestEnabled, maxAnnualInterestBps, createInterestPct, pocketType]);
 
   useEffect(() => {
     setPocketsByProfile(initialPocketsByProfile);
@@ -358,7 +361,7 @@ export function ParentSavingsView({
   const openEditPocket = (pocket: SavingsPocketWithBalance) => {
     setEditingPocket(pocket);
     setEditPocketType(pocket.pocket_type);
-    setEditInterestPct(bpsToPercentInputValue(pocket.monthly_interest_bps));
+    setEditInterestPct(bpsToPercentInputValue(pocket.annual_interest_bps));
     setEditPocketEmoji(resolveSavingsPocketEmoji(pocket.emoji));
   };
 
@@ -366,12 +369,12 @@ export function ParentSavingsView({
     if (!editingPocket) return;
     formData.set("pocketId", editingPocket.id);
     formData.set("pocketType", editPocketType);
-    const parsedInterest = parseInterestPercentInput(editInterestPct);
+    const parsedInterest = parseInterestPercentInput(editInterestPct, maxAnnualInterestBps);
     if (!parsedInterest.ok) {
       toast.error(parsedInterest.error);
       return;
     }
-    formData.set("monthlyInterestBps", String(parsedInterest.bps));
+    formData.set("annualInterestBps", String(parsedInterest.bps));
     const pocketId = editingPocket.id;
     const nextName = String(formData.get("name") ?? editingPocket.name);
     const nextEmoji = String(formData.get("emoji") ?? editingPocket.emoji);
@@ -380,9 +383,6 @@ export function ParentSavingsView({
     const nextTarget = targetRaw ? Number(targetRaw) : null;
     const lockMonthsRaw = String(formData.get("lockMonths") ?? "");
     const nextLockMonths = lockMonthsRaw ? Number(lockMonthsRaw) : editingPocket.lock_months;
-    const nextLockBonusCoefficient = Number(
-      formData.get("lockBonusCoefficient") ?? editingPocket.lock_bonus_coefficient,
-    );
     const previousPockets = pocketsByProfile;
 
     setPocketsByProfile((prev) => ({
@@ -396,11 +396,10 @@ export function ParentSavingsView({
               accent_color: nextAccent,
               target_amount: nextTarget,
               pocket_type: canEditPocketStructure ? editPocketType : pocket.pocket_type,
-              monthly_interest_bps: parsedInterest.bps,
+              annual_interest_bps: parsedInterest.bps,
               lock_months:
                 editPocketType === "term" ? nextLockMonths : pocket.lock_months,
-              lock_bonus_coefficient:
-                editPocketType === "term" ? nextLockBonusCoefficient : pocket.lock_bonus_coefficient,
+              lock_bonus_coefficient: 1,
             }
           : pocket,
       ),
@@ -445,7 +444,7 @@ export function ParentSavingsView({
   const handleCreatePocket = (formData: FormData) => {
     formData.set("profileId", activeChildId);
     formData.set("pocketType", pocketType);
-    const parsedInterest = parseInterestPercentInput(createInterestPct, maxMonthlyInterestBps);
+    const parsedInterest = parseInterestPercentInput(createInterestPct, maxAnnualInterestBps);
     if (!parsedInterest.ok) {
       toast.error(parsedInterest.error);
       return;
@@ -456,7 +455,7 @@ export function ParentSavingsView({
       );
       if (!ok) return;
     }
-    formData.set("monthlyInterestBps", String(parsedInterest.bps));
+    formData.set("annualInterestBps", String(parsedInterest.bps));
     const optimisticId = `optimistic-${Date.now()}`;
     const nextName = String(formData.get("name") ?? "");
     const nextEmoji = String(formData.get("emoji") ?? createPocketEmoji);
@@ -476,9 +475,11 @@ export function ParentSavingsView({
       is_active: true,
       created_at: new Date().toISOString(),
       pocket_type: pocketType,
-      monthly_interest_bps: parsedInterest.bps,
+      annual_interest_bps: parsedInterest.bps,
+      interest_carry_milli: 0,
+      interest_accrued_through: null,
       lock_months: lockMonths,
-      lock_bonus_coefficient: Number(formData.get("lockBonusCoefficient") ?? 1),
+      lock_bonus_coefficient: 1,
       default_for_goal_save: formData.get("defaultForGoalSave") === "on",
       balance: 0,
       reserved: 0,
@@ -1108,11 +1109,11 @@ export function ParentSavingsView({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="monthly-interest" className="text-xs font-bold">
-                  Bunga (%/bulan)
+                <Label htmlFor="annual-interest" className="text-xs font-bold">
+                  Bunga (%/tahun)
                 </Label>
                 <Input
-                  id="monthly-interest"
+                  id="annual-interest"
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
@@ -1126,8 +1127,8 @@ export function ParentSavingsView({
                   className="h-10 tabular-nums"
                 />
                 <p className="text-[10px] text-muted-foreground">
-                  Min. 0% · maks. {maxMonthlyInterestBps / 100}% · 2 desimal · akrual tiap
-                  tanggal 1 untuk bulan kalender sebelumnya
+                  Maks. {maxAnnualInterestBps / 100}%/tahun. Bank di Indonesia: tabungan
+                  ±1–3%, deposito ±3,5–5%. Dihitung dari saldo harian, masuk tiap tanggal 1.
                 </p>
               </div>
               {pocketType === "term" ? (
@@ -1148,29 +1149,6 @@ export function ParentSavingsView({
                 </div>
               ) : null}
             </div>
-
-            {pocketType === "term" ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="lock-coefficient" className="text-xs font-bold">
-                  Koefisien bonus kunci
-                </Label>
-                <Input
-                  id="lock-coefficient"
-                  name="lockBonusCoefficient"
-                  type="number"
-                  min={0.1}
-                  max={5}
-                  step={0.1}
-                  defaultValue={1}
-                  className="h-10"
-                />
-                <p className="text-[10px] text-muted-foreground text-pretty">
-                  Semakin tinggi, bunga efektif lebih besar selama masa kunci.
-                </p>
-              </div>
-            ) : (
-              <input type="hidden" name="lockBonusCoefficient" value="1" />
-            )}
 
             <label className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5 text-xs">
               <input type="checkbox" name="defaultForGoalSave" className="rounded border-input" />
@@ -1295,11 +1273,11 @@ export function ParentSavingsView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="edit-monthly-interest" className="text-xs font-bold">
-                      Bunga (%/bulan)
+                    <Label htmlFor="edit-annual-interest" className="text-xs font-bold">
+                      Bunga (%/tahun)
                     </Label>
                     <Input
-                      id="edit-monthly-interest"
+                      id="edit-annual-interest"
                       type="text"
                       inputMode="decimal"
                       autoComplete="off"
@@ -1314,7 +1292,7 @@ export function ParentSavingsView({
                       className="h-10 tabular-nums"
                     />
                     <p className="text-[10px] text-muted-foreground">
-                      Min. 0% · maks. {MONTHLY_INTEREST_ABS_MAX_BPS / 100}% · 2 desimal
+                      Maks. {maxAnnualInterestBps / 100}%/tahun · 2 desimal
                       {canCorrectInterest ? " · bunga lama tidak berubah" : ""}
                     </p>
                   </div>
@@ -1341,31 +1319,6 @@ export function ParentSavingsView({
                     </div>
                   ) : null}
                 </div>
-
-                {editPocketType === "term" ? (
-                  <div className="space-y-1.5">
-                    <Label htmlFor="edit-lock-coefficient" className="text-xs font-bold">
-                      Koefisien bonus kunci
-                    </Label>
-                    <Input
-                      id="edit-lock-coefficient"
-                      name="lockBonusCoefficient"
-                      type="number"
-                      min={0.1}
-                      max={5}
-                      step={0.1}
-                      defaultValue={editingPocket.lock_bonus_coefficient}
-                      className="h-10"
-                    />
-                    <p className="text-[10px] text-muted-foreground text-pretty">
-                      {canCorrectInterest
-                        ? "Koreksi berlaku untuk akrual bunga berikutnya."
-                        : "Semakin tinggi, bunga efektif lebih besar selama masa kunci."}
-                    </p>
-                  </div>
-                ) : (
-                  <input type="hidden" name="lockBonusCoefficient" value="1" />
-                )}
 
                 <label className="flex items-center gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5 text-xs">
                   <input

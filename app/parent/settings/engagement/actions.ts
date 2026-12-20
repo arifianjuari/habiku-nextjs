@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { parseEnergyRateIdr } from "@/lib/energy";
 import { applyGoldMarketPrice } from "@/lib/gold/apply-market-price";
 import { fetchMarketGoldQuote } from "@/lib/gold/fetch-market-quote";
+import { ANNUAL_INTEREST_ABS_MAX_BPS } from "@/lib/savings/interest";
 
 export type FamilySettingsInput = {
   microAnimEnabled: boolean;
@@ -13,6 +14,8 @@ export type FamilySettingsInput = {
   savingsEnabled: boolean;
   goalSaveEnabled: boolean;
   savingsInterestEnabled: boolean;
+  /** Batas bunga kantong per tahun (basis poin, 0–1000). */
+  maxAnnualInterestBps: number;
   goldSavingsEnabled: boolean;
   energyRateIdr: number;
 };
@@ -24,12 +27,23 @@ export async function updateFamilySettingsAction({
   savingsEnabled,
   goalSaveEnabled,
   savingsInterestEnabled,
+  maxAnnualInterestBps,
   goldSavingsEnabled,
   energyRateIdr,
 }: FamilySettingsInput) {
   const rate = parseEnergyRateIdr(energyRateIdr);
   if (rate === null) {
     return { error: "Kurs energi harus angka bulat Rp1 sampai Rp1.000.000." };
+  }
+
+  if (
+    !Number.isInteger(maxAnnualInterestBps) ||
+    maxAnnualInterestBps < 0 ||
+    maxAnnualInterestBps > ANNUAL_INTEREST_ABS_MAX_BPS
+  ) {
+    return {
+      error: `Batas bunga harus 0–${ANNUAL_INTEREST_ABS_MAX_BPS / 100}% per tahun.`,
+    };
   }
 
   const supabase = await createClient();
@@ -66,6 +80,7 @@ export async function updateFamilySettingsAction({
       savings_enabled: savingsEnabled,
       goal_save_enabled: goalSaveEnabled,
       savings_interest_enabled: savingsInterestEnabled,
+      max_annual_interest_bps: maxAnnualInterestBps,
       gold_savings_enabled: goldSavingsEnabled,
       energy_rate_idr: rate,
       updated_by: user.id,

@@ -310,7 +310,9 @@ export type Database = {
           created_by_account_id: string | null;
           created_at: string;
           pocket_type: "flexible" | "term";
-          monthly_interest_bps: number;
+          annual_interest_bps: number;
+          interest_carry_milli: number;
+          interest_accrued_through: string | null;
           lock_months: number | null;
           lock_bonus_coefficient: number;
           default_for_goal_save: boolean;
@@ -358,7 +360,7 @@ export type Database = {
           savings_enabled: boolean;
           goal_save_enabled: boolean;
           savings_interest_enabled: boolean;
-          max_monthly_interest_bps: number;
+          max_annual_interest_bps: number;
           gold_savings_enabled: boolean;
           gold_sell_price_energy: number;
           gold_buy_price_energy: number;

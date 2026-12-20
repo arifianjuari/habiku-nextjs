@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { fetchFamilyChildren } from "@/lib/parent/fetch-family-page-data";
 import { enrichPockets } from "@/lib/savings/enrich-pockets";
+import { DEFAULT_FAMILY_MAX_ANNUAL_INTEREST_BPS } from "@/lib/savings/interest";
 import {
   emptyParentGoldSavingsData,
   fetchParentGoldSavingsData,
@@ -58,7 +59,7 @@ export async function fetchParentSavingsData(
     fetchFamilyChildren(familyId),
     supabase
       .from("family_settings")
-      .select("savings_enabled, goal_save_enabled, savings_interest_enabled, max_monthly_interest_bps, gold_savings_enabled, gold_sell_price_energy, gold_buy_price_energy, gold_unit_label, gold_follow_market, energy_rate_idr, gold_market_idr_per_gram, gold_price_updated_at")
+      .select("savings_enabled, goal_save_enabled, savings_interest_enabled, max_annual_interest_bps, gold_savings_enabled, gold_sell_price_energy, gold_buy_price_energy, gold_unit_label, gold_follow_market, energy_rate_idr, gold_market_idr_per_gram, gold_price_updated_at")
       .eq("family_id", familyId)
       .maybeSingle(),
   ]);
@@ -68,7 +69,7 @@ export async function fetchParentSavingsData(
   const savingsEnabled = settingsRow?.savings_enabled ?? true;
   const goalSaveEnabled = settingsRow?.goal_save_enabled ?? true;
   const savingsInterestEnabled = settingsRow?.savings_interest_enabled ?? true;
-  const maxMonthlyInterestBps = settingsRow?.max_monthly_interest_bps ?? 500;
+  const maxAnnualInterestBps = settingsRow?.max_annual_interest_bps ?? DEFAULT_FAMILY_MAX_ANNUAL_INTEREST_BPS;
   const goldEnabled = settingsRow?.gold_savings_enabled ?? false;
 
   const emptyGold = emptyParentGoldSavingsData(settingsRow, profileIds);
@@ -82,7 +83,7 @@ export async function fetchParentSavingsData(
     savingsEnabled,
     goalSaveEnabled,
     savingsInterestEnabled,
-    maxMonthlyInterestBps,
+    maxAnnualInterestBps,
     gold: emptyGold,
   };
 
@@ -202,7 +203,7 @@ export async function fetchParentSavingsData(
     savingsEnabled,
     goalSaveEnabled,
     savingsInterestEnabled,
-    maxMonthlyInterestBps,
+    maxAnnualInterestBps,
     gold,
   };
 }
