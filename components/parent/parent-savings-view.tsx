@@ -409,8 +409,11 @@ export function ParentSavingsView({
   const canEditPocketStructure = (editingPocket?.balance ?? 0) === 0;
   const canCorrectInterest = (editingPocket?.balance ?? 0) > 0;
 
+  // Deposito yang sudah terbuka boleh dihapus walau berisi: saldonya kembali ke dompet.
   const canDeletePocket = (pocket: SavingsPocketWithBalance) =>
-    pocket.balance === 0 && pocket.reserved === 0 && !pocket.is_locked;
+    (pocket.balance === 0 || pocket.pocket_type === "term") &&
+    pocket.reserved === 0 &&
+    !pocket.is_locked;
 
   const openEditPocket = (pocket: SavingsPocketWithBalance) => {
     setEditingPocket(pocket);
@@ -506,6 +509,7 @@ export function ParentSavingsView({
     if (!deletePocketTarget) return;
     const pocketId = deletePocketTarget.id;
     const profileId = deletePocketTarget.profile_id;
+    const returnedToWallet = deletePocketTarget.balance;
     const previousPockets = pocketsByProfile;
 
     setPocketsByProfile((prev) => ({
@@ -521,7 +525,14 @@ export function ParentSavingsView({
         toast.error(res.error);
         setPocketsByProfile(previousPockets);
       } else {
-        toast.success("Kantong tabungan dihapus.");
+        toast.success(
+          returnedToWallet > 0
+            ? `Kantong dihapus. ${returnedToWallet} ⚡ kembali ke dompet.`
+            : "Kantong tabungan dihapus.",
+        );
+        if (returnedToWallet > 0) {
+          void queryClient.invalidateQueries({ queryKey: parentQueryKeys.all });
+        }
       }
     });
   };
@@ -1550,8 +1561,15 @@ export function ParentSavingsView({
                 <>
                   Kantong <strong>{deletePocketTarget.emoji} {deletePocketTarget.name}</strong>{" "}
                   ({deletePocketTarget.pocket_type === "term" ? "deposito" : "akumulatif"}) akan
-                  dihapus permanen. Hanya kantong kosong tanpa penarikan tertunda yang bisa
-                  dihapus.
+                  dihapus permanen.{" "}
+                  {deletePocketTarget.balance > 0 ? (
+                    <>
+                      Sisa <strong>{deletePocketTarget.balance} ⚡</strong> kembali ke dompet{" "}
+                      {activeChild?.name}, dan {activeChild?.name} diberi tahu.
+                    </>
+                  ) : (
+                    "Kantongnya sudah kosong."
+                  )}
                 </>
               ) : null}
             </DialogDescription>
