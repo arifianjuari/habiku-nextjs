@@ -87,6 +87,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
   const {
     child,
     activeGoal,
+    otherActiveGoalCount,
     totalPoints,
     checkInChain,
     isCheckedInToday,
@@ -162,7 +163,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             className="rounded-2xl bg-white/80 px-3 py-3"
             style={{ backgroundColor: "color-mix(in srgb, white 78%, #f59e0b)" }}
           >
-            <p className="text-xs font-medium text-amber-900">Energi</p>
+            <p className="text-xs font-medium text-amber-900">Dompet ⚡</p>
             <p className="mt-1 font-heading text-2xl font-bold tabular-nums leading-none text-amber-800">
               {totalPoints}
             </p>
@@ -287,7 +288,11 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             <p className="text-sm text-muted-foreground">
               {goalReady
                 ? "Energi sudah cukup. Buka Target untuk klaim hadiah ke Papa atau Mama."
-                : `Masih kurang ${remainingEnergy} energi. Kerjakan misi untuk menambahnya.`}
+                : totalPoints >= remainingEnergy
+                  ? `Masih kurang ${remainingEnergy} energi. Dompetmu cukup, pindahkan energinya di halaman Target.`
+                  : totalPoints > 0
+                    ? `Masih kurang ${remainingEnergy} energi. Pindahkan energi dari dompet di halaman Target, lalu kerjakan misi untuk menambah isi dompet.`
+                    : `Masih kurang ${remainingEnergy} energi. Kerjakan misi untuk mengisi dompet, lalu pindahkan ke target ini.`}
             </p>
           </div>
 
@@ -295,7 +300,9 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             href="/child/targets"
             className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-2xl border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted active:bg-muted"
           >
-            Lihat target
+            {otherActiveGoalCount > 0
+              ? `Lihat semua target (${otherActiveGoalCount + 1})`
+              : "Lihat target"}
           </Link>
         </section>
       ) : (
@@ -308,7 +315,7 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
         >
           <h2 className="text-sm font-semibold text-foreground">Belum ada target hadiah</h2>
           <p className="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
-            Minta Papa atau Mama mengaktifkan target pertamamu. Setelah itu, energi dari misi akan mengisi progres.
+            Minta Papa atau Mama membuatkan target pertamamu. Setelah itu, pindahkan energi dari dompet untuk mengisinya.
           </p>
           <Link
             href="/child/missions"

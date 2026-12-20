@@ -4,15 +4,6 @@ export type DailyTip = {
   body: string;
 };
 
-export type GoalCountdownRow = {
-  goalId: string;
-  title: string;
-  currentHp: number;
-  targetHp: number;
-  daysLeft: number;
-  nearDeadline: boolean;
-};
-
 export type ChildEngagementSettings = {
   microAnimEnabled: boolean;
   dailyTipEnabled: boolean;
@@ -27,7 +18,6 @@ export type ChildEngagementData = {
   /** Pesan efektif (pribadi > keluarga) untuk aksi terima kasih. */
   stickyMessage: string | null;
   dailyTip: DailyTip | null;
-  goalCountdowns: GoalCountdownRow[];
   settings: ChildEngagementSettings;
 };
 

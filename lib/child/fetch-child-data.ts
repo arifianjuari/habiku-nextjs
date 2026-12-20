@@ -38,7 +38,10 @@ async function fetchWalletBalance(
 
 export type ChildHomeData = {
   child: ChildProfile | null;
+  /** Target aktif tertua; sama dengan yang tampil di kartu anak beranda ortu. */
   activeGoal: Goal | null;
+  /** Jumlah target aktif lain selain `activeGoal`. */
+  otherActiveGoalCount: number;
   totalPoints: number;
   checkInChain: number;
   isCheckedInToday: boolean;
@@ -105,12 +108,13 @@ export async function fetchChildHomeData(
     await Promise.all([
       client.from("child_profiles").select("*").eq("id", profileId).maybeSingle(),
       fetchWalletBalance(client, profileId),
+      // Anak boleh punya beberapa target aktif; maybeSingle() akan gagal bila ada dua.
       client
         .from("goals")
         .select("*")
         .eq("profile_id", profileId)
         .eq("status", "active")
-        .maybeSingle(),
+        .order("created_at", { ascending: true }),
       callProfileRpc(client, "compute_check_in_chain_length", profileId),
       client
         .from("daily_check_ins")
@@ -119,6 +123,9 @@ export async function fetchChildHomeData(
         .eq("check_in_date", todayStr)
         .maybeSingle(),
     ]);
+
+  if (goalResult.error) throw goalResult.error;
+  const activeGoals = goalResult.data ?? [];
 
   const chainData = chainResult.data;
   const checkInChain =
@@ -130,7 +137,6 @@ export async function fetchChildHomeData(
     familyBroadcastMessage: null,
     stickyMessage: null,
     dailyTip: null,
-    goalCountdowns: [],
     settings: { ...DEFAULT_CHILD_ENGAGEMENT_SETTINGS },
   };
 
@@ -170,7 +176,8 @@ export async function fetchChildHomeData(
 
   return {
     child,
-    activeGoal: goalResult.data ?? null,
+    activeGoal: activeGoals[0] ?? null,
+    otherActiveGoalCount: Math.max(0, activeGoals.length - 1),
     totalPoints,
     checkInChain,
     isCheckedInToday: !!checkInResult.data,

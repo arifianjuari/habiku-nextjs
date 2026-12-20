@@ -5,7 +5,6 @@ import {
   type ChildEngagementData,
   type ChildEngagementSettings,
   type DailyTip,
-  type GoalCountdownRow,
 } from "@/lib/child/engagement-types";
 
 type FamilyEngagementSettingsRow = {
@@ -36,14 +35,13 @@ export async function fetchChildEngagement(
       familyBroadcastMessage: null,
       stickyMessage: null,
       dailyTip: null,
-      goalCountdowns: [],
       settings: { ...DEFAULT_CHILD_ENGAGEMENT_SETTINGS },
     };
   }
 
   const client = supabase ?? createClient();
 
-  const [settingsResult, tipResult, countdownResult] = await Promise.all([
+  const [settingsResult, tipResult] = await Promise.all([
     options?.settingsRow !== undefined
       ? Promise.resolve({ data: options.settingsRow, error: null })
       : client
@@ -54,7 +52,6 @@ export async function fetchChildEngagement(
           .eq("family_id", familyId)
           .maybeSingle(),
     callProfileRpc(client, "pick_daily_tip", profileId),
-    callProfileRpc(client, "compute_goal_countdown", profileId),
   ]);
 
   const settingsRow = settingsResult.data as {
@@ -81,33 +78,11 @@ export async function fetchChildEngagement(
     }
   }
 
-  const goalCountdowns: GoalCountdownRow[] = [];
-  if (!countdownResult.error && Array.isArray(countdownResult.data)) {
-    for (const row of countdownResult.data as {
-      goal_id: string;
-      title: string;
-      current_hp: number;
-      target_hp: number;
-      days_left: number;
-      near_deadline: boolean;
-    }[]) {
-      goalCountdowns.push({
-        goalId: row.goal_id,
-        title: row.title,
-        currentHp: row.current_hp,
-        targetHp: row.target_hp,
-        daysLeft: row.days_left,
-        nearDeadline: row.near_deadline,
-      });
-    }
-  }
-
   return {
     personalStickyMessage: null,
     familyBroadcastMessage: null,
     stickyMessage: null,
     dailyTip,
-    goalCountdowns,
     settings,
   };
 }

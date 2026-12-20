@@ -12,7 +12,6 @@ export const RPC = {
   profileFullDailyMissionStreak: "profile_full_daily_mission_streak",
   transferGoalHp: "transfer_goal_hp",
   awardDailyCheckinBonus: "award_daily_checkin_bonus",
-  computeGoalCountdown: "compute_goal_countdown",
   computeFeaturedTask: "compute_featured_task",
   pickDailyTip: "pick_daily_tip",
   pickSiblingHighlight: "pick_sibling_highlight",

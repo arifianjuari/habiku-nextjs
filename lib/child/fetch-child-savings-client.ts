@@ -6,9 +6,9 @@ import {
   type FamilyGoldSettingsRow,
 } from "@/lib/gold/fetch-gold";
 import type { ChildPurchase, ChildSavingsData, SavingsPocketRow } from "@/lib/savings/types";
+import type { AppSupabaseClient } from "@/lib/supabase/types";
 
 const CHILD_PURCHASE_LIMIT = 20;
-import type { AppSupabaseClient } from "@/lib/supabase/types";
 
 async function rpcNumber(
   supabase: AppSupabaseClient,
