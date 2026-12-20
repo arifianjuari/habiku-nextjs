@@ -1,6 +1,7 @@
 "use client";
 
 import { DynamicTasksClientView } from "@/components/parent/parent-dynamic-views";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { useParentTasksData } from "@/lib/hooks/use-parent-tasks-data";
 
@@ -9,10 +10,20 @@ type ParentTasksPageClientProps = {
 };
 
 export function ParentTasksPageClient({ familyId }: ParentTasksPageClientProps) {
-  const { data, isLoading } = useParentTasksData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentTasksData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="data Misi"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data || data.children.length === 0) {

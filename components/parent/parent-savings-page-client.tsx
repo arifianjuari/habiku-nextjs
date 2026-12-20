@@ -2,6 +2,7 @@
 
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { DynamicParentSavingsView } from "@/components/parent/parent-dynamic-views";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { useParentSavingsData } from "@/lib/hooks/use-parent-savings-data";
 
@@ -10,10 +11,20 @@ type ParentSavingsPageClientProps = {
 };
 
 export function ParentSavingsPageClient({ familyId }: ParentSavingsPageClientProps) {
-  const { data, isLoading } = useParentSavingsData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentSavingsData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="data Tabungan"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data) {

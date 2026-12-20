@@ -6,6 +6,7 @@ import {
   type FamilySharedGoal,
 } from "@/lib/parent/family-shared-goal";
 import type { ChildProfile, Goal } from "@/types/database";
+import { childListError } from "@/lib/parent/child-list-error";
 
 export type ParentDashboardChild = {
   child: ChildProfile;
@@ -67,7 +68,7 @@ function mapActivityRows(rows: ActivityRow[]): ParentDashboardActivity[] {
 /** Daftar anak keluarga — deduplikasi per-request. */
 export const getFamilyChildren = cache(async (familyId: string): Promise<ChildProfile[]> => {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("child_profiles")
     .select("*")
     .eq("family_id", familyId)
@@ -75,6 +76,7 @@ export const getFamilyChildren = cache(async (familyId: string): Promise<ChildPr
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
+  if (error) throw childListError(error);
   return data ?? [];
 });
 

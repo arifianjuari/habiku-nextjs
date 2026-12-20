@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { DynamicChildProfilesList } from "@/components/parent/parent-dynamic-views";
 import { FamilyBroadcastEditor } from "@/components/parent/family-broadcast-editor";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { buttonVariants } from "@/components/ui/button";
 import { useParentProfilesData } from "@/lib/hooks/use-parent-profiles-data";
@@ -14,10 +15,20 @@ type ParentProfilesPageClientProps = {
 };
 
 export function ParentProfilesPageClient({ familyId }: ParentProfilesPageClientProps) {
-  const { data, isLoading } = useParentProfilesData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentProfilesData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="profil anak"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data) {

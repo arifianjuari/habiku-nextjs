@@ -2,6 +2,7 @@
 
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { DynamicQueueClientView } from "@/components/parent/parent-dynamic-views";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { useParentQueueData } from "@/lib/hooks/use-parent-queue-data";
 
@@ -10,10 +11,20 @@ type ParentQueuePageClientProps = {
 };
 
 export function ParentQueuePageClient({ familyId }: ParentQueuePageClientProps) {
-  const { data, isLoading } = useParentQueueData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentQueueData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="antrian persetujuan"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data) {

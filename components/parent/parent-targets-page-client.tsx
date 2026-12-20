@@ -1,6 +1,7 @@
 "use client";
 
 import { TargetsPageRoot } from "@/components/parent/targets-page-root";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { useParentTargetsData } from "@/lib/hooks/use-parent-targets-data";
 
@@ -9,10 +10,20 @@ type ParentTargetsPageClientProps = {
 };
 
 export function ParentTargetsPageClient({ familyId }: ParentTargetsPageClientProps) {
-  const { data, isLoading } = useParentTargetsData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentTargetsData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="data Target"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data || data.children.length === 0) {

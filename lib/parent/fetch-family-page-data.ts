@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getFamilyChildren } from "@/lib/parent/parent-home-data";
 import type { ChildProfile, Goal, Task, TaskRequest } from "@/types/database";
+import { childListError } from "@/lib/parent/child-list-error";
 
 export async function fetchFamilyChildren(familyId: string): Promise<ChildProfile[]> {
   return getFamilyChildren(familyId);
@@ -10,13 +11,14 @@ export async function fetchArchivedFamilyChildren(
   familyId: string,
 ): Promise<ChildProfile[]> {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("child_profiles")
     .select("*")
     .eq("family_id", familyId)
     .not("archived_at", "is", null)
     .order("archived_at", { ascending: false });
 
+  if (error) throw childListError(error);
   return data ?? [];
 }
 

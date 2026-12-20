@@ -2,6 +2,7 @@
 
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 import { IncidentalPageRoot } from "@/components/parent/incidental-page-root";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { useParentIncidentalData } from "@/lib/hooks/use-parent-incidental-data";
 
@@ -10,10 +11,20 @@ type ParentIncidentalPageClientProps = {
 };
 
 export function ParentIncidentalPageClient({ familyId }: ParentIncidentalPageClientProps) {
-  const { data, isLoading } = useParentIncidentalData(familyId);
+  const { data, isLoading, isError, isFetching, refetch } = useParentIncidentalData(familyId);
 
   if (isLoading && !data) {
     return <PageLoadingSkeleton variant="parent" />;
+  }
+
+  if (isError && !data) {
+    return (
+      <LoadErrorState
+        what="data tugas insidental"
+        onRetry={() => void refetch()}
+        isRetrying={isFetching}
+      />
+    );
   }
 
   if (!data) {

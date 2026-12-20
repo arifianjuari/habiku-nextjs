@@ -16,13 +16,14 @@ import type {
   SavingsWithdrawPending,
 } from "@/lib/savings/types";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
+import { childListError } from "@/lib/parent/child-list-error";
 
 export async function fetchFamilyChildrenClient(
   familyId: string,
   supabase?: AppSupabaseClient,
 ): Promise<ChildProfile[]> {
   const client = supabase ?? createClient();
-  const { data } = await client
+  const { data, error } = await client
     .from("child_profiles")
     .select("*")
     .eq("family_id", familyId)
@@ -30,6 +31,7 @@ export async function fetchFamilyChildrenClient(
     .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
+  if (error) throw childListError(error);
   return data ?? [];
 }
 
@@ -38,13 +40,14 @@ export async function fetchArchivedFamilyChildrenClient(
   supabase?: AppSupabaseClient,
 ): Promise<ChildProfile[]> {
   const client = supabase ?? createClient();
-  const { data } = await client
+  const { data, error } = await client
     .from("child_profiles")
     .select("*")
     .eq("family_id", familyId)
     .not("archived_at", "is", null)
     .order("archived_at", { ascending: false });
 
+  if (error) throw childListError(error);
   return data ?? [];
 }
 
