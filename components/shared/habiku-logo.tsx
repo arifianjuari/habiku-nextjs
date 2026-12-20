@@ -1,4 +1,4 @@
-import { Sprout } from "lucide-react";
+import { HabikuMark } from "@/components/shared/habiku-mark";
 import { cn } from "@/lib/utils";
 
 type HabikuLogoProps = {
@@ -8,15 +8,17 @@ type HabikuLogoProps = {
 
 export function HabikuLogo({ className, showWordmark = true }: HabikuLogoProps) {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
-        <Sprout className="size-5" aria-hidden />
+    <div className={cn("flex items-center gap-2.5", className)}>
+      <span className="flex size-10 items-center justify-center rounded-[0.9rem] bg-[linear-gradient(165deg,#10b981_0%,#047857_100%)] text-white shadow-[0_8px_18px_-10px_rgba(4,120,87,0.85)]">
+        <HabikuMark size={26} />
       </span>
       {showWordmark ? (
-        <span className="font-heading text-xl font-semibold tracking-tight">
+        <span className="font-heading text-[1.35rem] font-semibold tracking-tight text-foreground">
           Habiku
         </span>
-      ) : null}
+      ) : (
+        <span className="sr-only">Habiku</span>
+      )}
     </div>
   );
 }

@@ -76,7 +76,6 @@ export function ChildProfilesList({
   );
   usePrefetchChildAvatarUrls(avatarPaths);
 
-  // Create Form States
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [dob, setDob] = useState("");
@@ -84,7 +83,6 @@ export function ChildProfilesList({
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
 
-  // Edit Form States
   const [editingChild, setEditingChild] = useState<ChildProfile | null>(null);
   const [editName, setEditName] = useState("");
   const [editPin, setEditPin] = useState("");
