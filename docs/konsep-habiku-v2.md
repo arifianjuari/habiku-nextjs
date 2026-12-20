@@ -135,6 +135,8 @@ Sebelumnya satu-satunya jalan energi keluar adalah klaim hadiah target; tidak ad
 - **Deposito yang masih terkunci tidak bisa dipakai.**
 - Dicatat di `energy_purchases` dan buku besar sebagai `purchase_spend`, dengan nilai rupiah saat itu (G18). RPC: `record_parent_purchase`.
 
+**Ortu boleh membatalkan deposito yang masih terkunci** (tombol gembok di kartu kantong, halaman Tabungan). Seluruh saldo kantong (pokok + bunga yang sudah masuk) kembali ke dompet anak; **bunga bulan berjalan hangus** (bulan kalender pembatalan tidak dihitung saat akrual). Anak diberi tahu, alasan opsional. Kantong bisa disetor lagi. RPC: `cancel_term_deposit`. Anak sendiri tetap harus menunggu jatuh tempo.
+
 Ini sengaja melunakkan K3 lebih jauh: ortu bisa mengurangi energi anak tanpa diminta. Penyeimbangnya adalah keterbukaan (notifikasi + riwayat), bukan persetujuan.
 
 **Konsekuensi yang diterima:** energi adalah *uang anak yang dikelola bersama ortu*, bukan uang yang sepenuhnya milik anak. Ini melunakkan K1 dan K3 untuk jalur keluar; alokasi di dalam aplikasi (dompet ↔ kantong ↔ emas) tetap keputusan anak.

@@ -19,6 +19,7 @@ import {
   Pencil,
   Trash2,
   Coins,
+  LockOpen,
   ShoppingBag,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -54,6 +55,7 @@ import {
   rejectGoalClaimAction,
   approveGoldTransactionAction,
   rejectGoldTransactionAction,
+  cancelTermDepositAction,
 } from "@/app/parent/savings/actions";
 import { DynamicParentGoldSavingsSection } from "@/components/parent/parent-dynamic-views";
 import { ParentPurchaseDialog } from "@/components/parent/parent-purchase-dialog";
@@ -152,11 +154,14 @@ function SavingsPocketCard({
   onEdit,
   onDelete,
   canDelete,
+  onCancelLock,
 }: {
   pocket: SavingsPocketWithBalance;
   onEdit: () => void;
   onDelete: () => void;
   canDelete: boolean;
+  /** Ortu membatalkan deposito yang masih terkunci. */
+  onCancelLock: () => void;
 }) {
   const progress =
     pocket.target_amount && pocket.target_amount > 0
@@ -232,6 +237,18 @@ function SavingsPocketCard({
               >
                 <Pencil className="size-3.5" aria-hidden />
               </button>
+              {pocket.is_locked && pocket.balance > 0 ? (
+                <button
+                  type="button"
+                  data-compact
+                  onClick={onCancelLock}
+                  aria-label={`Batalkan deposito ${pocket.name}`}
+                  title="Batalkan deposito"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 text-amber-700 transition-colors hover:bg-amber-50"
+                >
+                  <LockOpen className="size-3.5" aria-hidden />
+                </button>
+              ) : null}
               {canDelete ? (
                 <button
                   type="button"
@@ -330,6 +347,8 @@ export function ParentSavingsView({
   const [createPocketOpen, setCreatePocketOpen] = useState(false);
   const [pocketType, setPocketType] = useState<"flexible" | "term">("flexible");
   const [editingPocket, setEditingPocket] = useState<SavingsPocketWithBalance | null>(null);
+  const [cancelLockTarget, setCancelLockTarget] = useState<SavingsPocketWithBalance | null>(null);
+  const [cancelLockReason, setCancelLockReason] = useState("");
   const [deletePocketTarget, setDeletePocketTarget] = useState<SavingsPocketWithBalance | null>(
     null,
   );
@@ -449,6 +468,37 @@ export function ParentSavingsView({
         toast.success("Kantong tabungan diperbarui.");
         setEditingPocket(null);
       }
+    });
+  };
+
+  const handleCancelLock = () => {
+    if (!cancelLockTarget) return;
+    const target = cancelLockTarget;
+    const reason = cancelLockReason;
+    const previousPockets = pocketsByProfile;
+
+    setPocketsByProfile((prev) => ({
+      ...prev,
+      [target.profile_id]: (prev[target.profile_id] ?? []).map((pocket) =>
+        pocket.id === target.id
+          ? { ...pocket, balance: 0, is_locked: false, locked_until: null }
+          : pocket,
+      ),
+    }));
+    setCancelLockTarget(null);
+    setCancelLockReason("");
+
+    startTransition(async () => {
+      const res = await cancelTermDepositAction(target.id, reason);
+      if ("error" in res && res.error) {
+        toast.error(res.error);
+        setPocketsByProfile(previousPockets);
+        return;
+      }
+      toast.success(
+        `Deposito «${target.name}» dibatalkan. ${"amount" in res ? res.amount : target.balance} ⚡ kembali ke dompet.`,
+      );
+      void queryClient.invalidateQueries({ queryKey: parentQueryKeys.all });
     });
   };
 
@@ -1038,6 +1088,10 @@ export function ParentSavingsView({
                 onEdit={() => openEditPocket(pocket)}
                 onDelete={() => setDeletePocketTarget(pocket)}
                 canDelete={canDeletePocket(pocket)}
+                onCancelLock={() => {
+                  setCancelLockReason("");
+                  setCancelLockTarget(pocket);
+                }}
               />
             ))}
           </div>
@@ -1419,6 +1473,66 @@ export function ParentSavingsView({
               </form>
             </>
           ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!cancelLockTarget}
+        onOpenChange={(open) => {
+          if (!open) setCancelLockTarget(null);
+        }}
+      >
+        <DialogContent className="rounded-3xl sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-base">Batalkan deposito?</DialogTitle>
+            <DialogDescription className="text-xs text-pretty">
+              {cancelLockTarget ? (
+                <>
+                  <strong>
+                    {cancelLockTarget.balance} ⚡
+                  </strong>{" "}
+                  dari <strong>{cancelLockTarget.emoji} {cancelLockTarget.name}</strong> (pokok + bunga
+                  yang sudah masuk) kembali ke dompet {activeChild?.name}
+                  {cancelLockTarget.locked_until
+                    ? `, padahal baru jatuh tempo ${new Date(cancelLockTarget.locked_until).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`
+                    : ""}
+                  . <strong>Bunga bulan ini hangus.</strong> {activeChild?.name} akan diberi tahu.
+                </>
+              ) : null}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5">
+            <Label htmlFor="cancel-lock-reason" className="text-xs font-bold">
+              Alasan untuk anak <span className="font-normal text-muted-foreground">(opsional)</span>
+            </Label>
+            <Input
+              id="cancel-lock-reason"
+              value={cancelLockReason}
+              onChange={(e) => setCancelLockReason(e.target.value)}
+              maxLength={160}
+              placeholder="Mis. untuk beli seragam sekolah"
+              className="h-10"
+            />
+          </div>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isPending}
+              onClick={() => setCancelLockTarget(null)}
+              className="h-10 w-full rounded-xl"
+            >
+              Jangan batalkan
+            </Button>
+            <Button
+              type="button"
+              disabled={isPending}
+              onClick={handleCancelLock}
+              className="h-10 w-full rounded-xl bg-amber-600 font-bold hover:bg-amber-700"
+            >
+              Ya, kembalikan ke dompet
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 

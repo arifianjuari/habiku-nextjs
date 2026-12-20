@@ -280,7 +280,7 @@ function PurchaseForm({
           </div>
           {pockets.some((p) => p.is_locked) ? (
             <p className="text-[11px] text-muted-foreground">
-              Deposito yang masih terkunci tidak bisa dipakai.
+              Deposito yang masih terkunci tidak bisa dipakai. Batalkan dulu lewat tombol gembok di kartu kantongnya; saldonya kembali ke dompet.
             </p>
           ) : null}
         </div>

@@ -367,3 +367,40 @@ export async function recordParentPurchaseAction(input: {
   revalidatePath("/parent");
   return { ok: true as const };
 }
+
+/**
+ * Ortu membatalkan deposito yang masih terkunci. Seluruh saldo kantong (pokok +
+ * bunga yang sudah masuk) kembali ke dompet; bunga bulan berjalan hangus.
+ */
+export async function cancelTermDepositAction(pocketId: string, reason?: string) {
+  const context = await getSessionContext();
+  if (!context) return { error: "Sesi tidak valid." };
+
+  const supabase = await createClient();
+  const { data, error } = await (supabase as unknown as {
+    rpc: (
+      n: string,
+      a: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  }).rpc(RPC.cancelTermDeposit, {
+    p_pocket_id: pocketId,
+    p_reason: reason?.trim() || null,
+  });
+
+  if (error) {
+    console.error("cancel_term_deposit:", error.message);
+    if (error.message.includes("pocket_not_locked")) {
+      return { error: "Deposito ini sudah tidak terkunci; anak bisa menariknya sendiri." };
+    }
+    if (error.message.includes("pocket_empty")) return { error: "Deposito ini kosong." };
+    if (error.message.includes("forbidden")) {
+      return { error: "Hanya orang tua di keluarga ini yang bisa membatalkan deposito." };
+    }
+    return { error: "Deposito gagal dibatalkan. Coba lagi." };
+  }
+
+  revalidatePath("/parent/savings");
+  revalidatePath("/parent/ledger");
+  revalidatePath("/parent");
+  return { ok: true as const, amount: typeof data === "number" ? data : 0 };
+}
