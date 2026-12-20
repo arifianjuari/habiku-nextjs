@@ -128,6 +128,15 @@ Sebelumnya satu-satunya jalan energi keluar adalah klaim hadiah target; tidak ad
 - **Diproses di sesi gajian** (K5) bersama laporan misi, tapi boleh juga diproses kapan saja.
 - **Aplikasi tidak memindahkan uang sungguhan.** Tidak ada integrasi bank atau dompet digital; aplikasi hanya mencatat.
 
+**Tambahan Desember 2026: jalur keluar ketiga, "Dibelikan ortu".** Ortu sering membelikan sesuatu dari tabungan anak. Ortu bisa mencatatnya langsung (aksi cepat Beranda → *Dibelikan*, atau tombol di halaman Tabungan):
+
+- **Sumber:** satu kantong tabungan **atau** dompet per pembelian. Pengecualian dari aturan "hanya dari dompet": energi kantong ditarik ke dompet lalu keluar dalam satu langkah, dan keduanya tercatat.
+- **Tanpa persetujuan anak.** Langsung tercatat; anak mendapat notifikasi dengan nama barang dan sumbernya.
+- **Deposito yang masih terkunci tidak bisa dipakai.**
+- Dicatat di `energy_purchases` dan buku besar sebagai `purchase_spend`, dengan nilai rupiah saat itu (G18). RPC: `record_parent_purchase`.
+
+Ini sengaja melunakkan K3 lebih jauh: ortu bisa mengurangi energi anak tanpa diminta. Penyeimbangnya adalah keterbukaan (notifikasi + riwayat), bukan persetujuan.
+
 **Konsekuensi yang diterima:** energi adalah *uang anak yang dikelola bersama ortu*, bukan uang yang sepenuhnya milik anak. Ini melunakkan K1 dan K3 untuk jalur keluar; alokasi di dalam aplikasi (dompet ↔ kantong ↔ emas) tetap keputusan anak.
 
 Detail (dikonfirmasi):

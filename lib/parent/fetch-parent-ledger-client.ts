@@ -28,6 +28,7 @@ async function fetchFamilyLedgerEntriesClient(
       amount,
       type,
       created_at,
+      energy_purchase:energy_purchases!energy_purchases_spend_ledger_id_fkey(title, pocket_name, note),
       task_history(
         notes,
         task:tasks(

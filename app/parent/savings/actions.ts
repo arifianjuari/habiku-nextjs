@@ -310,3 +310,60 @@ export async function rejectGoldTransactionAction(transactionId: string, reason:
   revalidatePath("/child/savings");
   return { ok: true as const };
 }
+
+function mapPurchaseError(message: string): string {
+  if (message.includes("pocket_locked")) {
+    return "Deposito masih terkunci; pilih kantong lain atau dompet.";
+  }
+  if (message.includes("insufficient_pocket")) return "Saldo kantong tidak cukup.";
+  if (message.includes("insufficient_wallet")) return "Energi di dompet tidak cukup.";
+  if (message.includes("title_required")) return "Isi nama barang yang dibelikan.";
+  if (message.includes("amount_required")) return "Isi jumlah energi minimal 1.";
+  if (message.includes("pocket_not_found")) return "Kantong tidak ditemukan.";
+  if (message.includes("forbidden")) return "Hanya orang tua di keluarga ini yang bisa mencatat.";
+  return "Pembelian gagal dicatat. Coba lagi.";
+}
+
+/**
+ * Ortu mencatat barang yang dibelikan untuk anak, dibayar dari satu kantong
+ * tabungan (`pocketId`) atau dari dompet (`pocketId` null). Langsung tercatat;
+ * anak mendapat notifikasi.
+ */
+export async function recordParentPurchaseAction(input: {
+  profileId: string;
+  title: string;
+  amount: number;
+  pocketId: string | null;
+  note?: string;
+}) {
+  const context = await getSessionContext();
+  if (!context) return { error: "Sesi tidak valid." };
+
+  const title = input.title.trim();
+  if (!input.profileId) return { error: "Pilih anak dulu." };
+  if (!title) return { error: "Isi nama barang yang dibelikan." };
+  if (!Number.isInteger(input.amount) || input.amount < 1) {
+    return { error: "Isi jumlah energi minimal 1." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await (supabase as unknown as {
+    rpc: (n: string, a: Record<string, unknown>) => Promise<{ error: { message: string } | null }>;
+  }).rpc(RPC.recordParentPurchase, {
+    p_profile_id: input.profileId,
+    p_title: title,
+    p_amount: input.amount,
+    p_pocket_id: input.pocketId,
+    p_note: input.note?.trim() || null,
+  });
+
+  if (error) {
+    console.error("record_parent_purchase:", error.message);
+    return { error: mapPurchaseError(error.message) };
+  }
+
+  revalidatePath("/parent/savings");
+  revalidatePath("/parent/ledger");
+  revalidatePath("/parent");
+  return { ok: true as const };
+}

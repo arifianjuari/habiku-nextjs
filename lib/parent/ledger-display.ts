@@ -13,7 +13,21 @@ export type LedgerEntryRow = {
       category: string;
     };
   } | null;
+  /** Barang yang dibelikan ortu (type = purchase_spend). Objek atau array tergantung relasi PostgREST. */
+  energy_purchase?: LedgerPurchaseInfo | LedgerPurchaseInfo[] | null;
 };
+
+type LedgerPurchaseInfo = {
+  title: string;
+  pocket_name: string | null;
+  note: string | null;
+};
+
+function purchaseInfo(entry: LedgerEntryRow): LedgerPurchaseInfo | null {
+  const value = entry.energy_purchase;
+  if (!value) return null;
+  return Array.isArray(value) ? (value[0] ?? null) : value;
+}
 
 export type LedgerDisplayDetail = {
   title: string;
@@ -83,6 +97,18 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
     return {
       title: "Klaim Hadiah Target",
       desc: "Energi keluar: hadiah diberikan ortu",
+      amountSign: "-",
+      color: "text-rose-600 bg-rose-50 border-rose-100",
+      pointsColor: "text-rose-700",
+    };
+  }
+  if (entry.type === "purchase_spend") {
+    const info = purchaseInfo(entry);
+    return {
+      title: info ? `Dibelikan: ${info.title}` : "Dibelikan Ortu",
+      desc: info?.pocket_name
+        ? `Dari kantong «${info.pocket_name}»${info.note ? ` · ${info.note}` : ""}`
+        : `Dari dompet${info?.note ? ` · ${info.note}` : ""}`,
       amountSign: "-",
       color: "text-rose-600 bg-rose-50 border-rose-100",
       pointsColor: "text-rose-700",

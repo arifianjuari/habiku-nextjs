@@ -19,7 +19,9 @@ import {
   Pencil,
   Trash2,
   Coins,
+  ShoppingBag,
 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import type { ParentSavingsData, SavingsPocketWithBalance } from "@/lib/savings/types";
 import type { GoldTradePending } from "@/lib/gold/types";
 import { formatGoldQuantity } from "@/lib/gold/units";
@@ -54,6 +56,8 @@ import {
   rejectGoldTransactionAction,
 } from "@/app/parent/savings/actions";
 import { DynamicParentGoldSavingsSection } from "@/components/parent/parent-dynamic-views";
+import { ParentPurchaseDialog } from "@/components/parent/parent-purchase-dialog";
+import { parentQueryKeys } from "@/lib/parent/query-keys";
 import {
   bpsToPercentInputValue,
   effectiveAnnualBps,
@@ -304,8 +308,16 @@ export function ParentSavingsView({
   maxAnnualInterestBps,
   gold,
 }: ParentSavingsViewProps) {
+  const queryClient = useQueryClient();
   const [activeChildId, setActiveChildId] = useState(children[0]?.id ?? "");
   const [pocketsByProfile, setPocketsByProfile] = useState(initialPocketsByProfile);
+  // Aksi cepat Beranda membuka dialog lewat /parent/savings?belanja=1.
+  // View ini baru dirender di klien setelah data dimuat, jadi URL bisa dibaca langsung.
+  const [purchaseOpen, setPurchaseOpen] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("belanja") === "1",
+  );
   const [isPending, startTransition] = useTransition();
   const [pendingActionId, setPendingActionId] = useState<string | null>(null);
   const [withdrawals, setWithdrawals] = useState(pendingWithdrawals);
@@ -339,6 +351,15 @@ export function ParentSavingsView({
     }
   }, [createPocketOpen, savingsInterestEnabled, maxAnnualInterestBps, createInterestPct, pocketType]);
 
+  // Bersihkan ?belanja=1 agar dialog tidak terbuka lagi saat halaman dimuat ulang.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("belanja") !== "1") return;
+    params.delete("belanja");
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
+  }, []);
+
   useEffect(() => {
     setPocketsByProfile(initialPocketsByProfile);
     setWithdrawals(pendingWithdrawals);
@@ -349,6 +370,20 @@ export function ParentSavingsView({
   const activeChild = children.find((c) => c.id === activeChildId);
   const pockets = pocketsByProfile[activeChildId] ?? [];
   const savable = savableByProfile[activeChildId] ?? 0;
+
+  const handlePurchaseRecorded = (pocketId: string | null, amount: number) => {
+    const profileId = activeChildId;
+    if (pocketId) {
+      setPocketsByProfile((prev) => ({
+        ...prev,
+        [profileId]: (prev[profileId] ?? []).map((pocket) =>
+          pocket.id === pocketId ? { ...pocket, balance: pocket.balance - amount } : pocket,
+        ),
+      }));
+    }
+    // Saldo dompet dan kantong yang benar dimuat ulang dari server.
+    void queryClient.invalidateQueries({ queryKey: parentQueryKeys.all });
+  };
   const totalPocketBalance = pockets.reduce((sum, pocket) => sum + pocket.balance, 0);
   const pendingCount = claims.length + withdrawals.length + goldTrades.length;
 
@@ -935,6 +970,32 @@ export function ParentSavingsView({
             tone="slate"
           />
         </section>
+      ) : null}
+
+      {activeChild ? (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setPurchaseOpen(true)}
+          className="h-10 w-full gap-1.5 rounded-xl border-rose-200 bg-rose-50/60 text-xs font-bold text-rose-800 hover:bg-rose-100"
+        >
+          <ShoppingBag className="size-4" aria-hidden />
+          Dibelikan dari tabungan / dompet
+        </Button>
+      ) : null}
+
+      {activeChild ? (
+        <ParentPurchaseDialog
+          open={purchaseOpen}
+          onOpenChange={setPurchaseOpen}
+          profileId={activeChild.id}
+          childName={activeChild.name}
+          childOptions={children.map((child) => ({ id: child.id, name: child.name }))}
+          onProfileChange={setActiveChildId}
+          walletBalance={savable}
+          pockets={pockets}
+          onRecorded={handlePurchaseRecorded}
+        />
       ) : null}
 
       <section className="space-y-2" aria-label="Daftar kantong tabungan">

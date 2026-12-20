@@ -48,6 +48,7 @@ export const RPC = {
   computeWalletBalance: "compute_wallet_balance",
   computeWalletAvailable: "compute_wallet_available",
   energySummaryByProfile: "energy_summary_by_profile",
+  recordParentPurchase: "record_parent_purchase",
   moveEnergy: "move_energy",
   computeSavableGoalEnergy: "compute_savable_goal_energy",
   computeSavingsPocketBalance: "compute_savings_pocket_balance",

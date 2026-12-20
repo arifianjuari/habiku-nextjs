@@ -33,6 +33,7 @@ export const LEDGER_TYPES = [
   "savings_withdraw",
   "savings_interest",
   "goal_redeem_spend",
+  "purchase_spend",
   "gold_buy",
   "gold_sell",
   "transfer",

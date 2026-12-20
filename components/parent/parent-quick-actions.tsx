@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardCheck, Gift, ReceiptText, type LucideIcon } from "lucide-react";
+import { ClipboardCheck, Gift, ReceiptText, ShoppingBag, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type QuickAction = {
@@ -30,6 +30,12 @@ export function ParentQuickActions({ pendingCount }: ParentQuickActionsProps) {
       iconClassName: "bg-rose-100 text-rose-700",
     },
     {
+      href: "/parent/savings?belanja=1",
+      label: "Dibelikan",
+      icon: ShoppingBag,
+      iconClassName: "bg-violet-100 text-violet-700",
+    },
+    {
       href: "/parent/ledger",
       label: "Riwayat",
       icon: ReceiptText,
@@ -38,7 +44,7 @@ export function ParentQuickActions({ pendingCount }: ParentQuickActionsProps) {
   ];
 
   return (
-    <nav aria-label="Aksi cepat" className="grid grid-cols-3 gap-2.5">
+    <nav aria-label="Aksi cepat" className="grid grid-cols-4 gap-2">
       {actions.map(({ href, label, icon: Icon, iconClassName, badge }) => (
         <Link
           key={href}
