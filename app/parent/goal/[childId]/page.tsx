@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth/get-session-context";
 import { createClient } from "@/lib/supabase/server";
+import { fetchEnergySummaryByProfile } from "@/lib/energy/energy-summary";
 import { ChildDetailView } from "@/components/parent/child-detail-view";
 
 type PageProps = {
@@ -47,7 +48,7 @@ export default async function ChildDetailPage({ params }: PageProps) {
     redirect("/parent");
   }
 
-  const [ledgerResult, streaksResult, goalsResult] = await Promise.all([
+  const [ledgerResult, streaksResult, goalsResult, energyByProfile] = await Promise.all([
     supabase
       .from("point_ledger")
       .select(`
@@ -74,14 +75,16 @@ export default async function ChildDetailPage({ params }: PageProps) {
       .select("*")
       .eq("profile_id", childId)
       .order("created_at", { ascending: false }),
+    fetchEnergySummaryByProfile(supabase, [childId]),
   ]);
 
   const ledgerEntries = (ledgerResult.data || []) as any[];
   const streaks = streaksResult.data || [];
   const goals = goalsResult.data || [];
 
-  // Calculate sum of points ledger for total energy
-  const totalPoints = ledgerEntries.reduce((sum, entry) => sum + entry.amount, 0);
+  // Total energi (dompet + kantong target) dijumlah di DB; daftar riwayat di atas
+  // bisa terpotong di max_rows (1000), jadi jangan dijumlah di sini.
+  const totalPoints = energyByProfile.get(childId)?.total ?? 0;
 
   return (
     <div className="space-y-4">

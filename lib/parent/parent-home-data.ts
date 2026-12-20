@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { fetchEnergySummaryByProfile } from "@/lib/energy/energy-summary";
 import {
-  computeFamilyEarnEnergy,
   EMPTY_FAMILY_SHARED_GOAL,
   type FamilySharedGoal,
 } from "@/lib/parent/family-shared-goal";
@@ -31,16 +31,6 @@ export type ParentHomeAggregates = {
   activeGoalsCount: number;
   sharedFamilyGoal: FamilySharedGoal;
 };
-
-function sumPointsByProfile(
-  ledger: { profile_id: string; amount: number; type: string }[] | null,
-): Map<string, number> {
-  const map = new Map<string, number>();
-  for (const entry of ledger ?? []) {
-    map.set(entry.profile_id, (map.get(entry.profile_id) ?? 0) + entry.amount);
-  }
-  return map;
-}
 
 type ActivityRow = {
   id: string;
@@ -111,7 +101,7 @@ export const getFamilyAggregates = cache(
 
     const supabase = await createClient();
 
-    const [activeGoalsResult, ledgerResult, pendingResult, tasksResult, settingsResult] =
+    const [activeGoalsResult, energyByProfile, pendingResult, tasksResult, settingsResult] =
       await Promise.all([
         supabase
           .from("goals")
@@ -119,10 +109,8 @@ export const getFamilyAggregates = cache(
           .in("profile_id", childIds)
           .eq("status", "active")
           .order("created_at", { ascending: true }),
-        supabase
-          .from("point_ledger")
-          .select("profile_id, amount, type")
-          .in("profile_id", childIds),
+        // Dijumlah di DB: menarik baris ledger terpotong di max_rows (1000).
+        fetchEnergySummaryByProfile(supabase, childIds),
         supabase
           .from("task_history")
           .select("*", { count: "exact", head: true })
@@ -151,16 +139,17 @@ export const getFamilyAggregates = cache(
       }
     }
 
-    const pointsByProfile = sumPointsByProfile(ledgerResult.data);
-
     const childrenWithData: ParentDashboardChild[] = children.map((child) => ({
       child,
       activeGoal: activeGoalsByProfile.get(child.id) ?? null,
-      points: pointsByProfile.get(child.id) ?? 0,
+      points: energyByProfile.get(child.id)?.total ?? 0,
     }));
 
     const familyEnergy = childrenWithData.reduce((sum, item) => sum + item.points, 0);
-    const familyEarnEnergy = computeFamilyEarnEnergy(ledgerResult.data);
+    const familyEarnEnergy = childIds.reduce(
+      (sum, id) => sum + (energyByProfile.get(id)?.earn ?? 0),
+      0,
+    );
 
     if (settingsResult.error) {
       console.error("getFamilyAggregates family_settings:", settingsResult.error);

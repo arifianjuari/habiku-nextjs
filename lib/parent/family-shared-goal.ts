@@ -1,4 +1,5 @@
 import type { AppSupabaseClient } from "@/lib/supabase/types";
+import { fetchEnergySummaryByProfile } from "@/lib/energy/energy-summary";
 
 export const SHARED_FAMILY_GOAL_MIN_TARGET = 10;
 export const SHARED_FAMILY_GOAL_MAX_TARGET = 999_999;
@@ -41,24 +42,11 @@ export function shouldCelebrateSharedFamilyGoal(goal: FamilySharedGoal): boolean
   return goal.familyEarnEnergy >= goal.targetPoints && !goal.celebrationDismissed;
 }
 
-export function computeFamilyEarnEnergy(
-  ledger: { amount: number; type: string }[] | null | undefined,
-): number {
-  let total = 0;
-  for (const entry of ledger ?? []) {
-    if (entry.type === "earn") total += entry.amount;
-  }
-  return total;
-}
-
-type LedgerEarnRow = { amount: number; type: string };
-
-/** Muat milestone keluarga; pass `ledger` bila sudah di-fetch (hemat query di beranda ortu). */
+/** Muat milestone keluarga. Total earn dijumlah di DB (bukan baris ledger yang bisa terpotong). */
 export async function fetchFamilySharedGoal(
   familyId: string,
   supabase: AppSupabaseClient,
   options?: {
-    ledger?: LedgerEarnRow[] | null;
     childIds?: string[];
     settingsRow?: {
       shared_family_goal_title?: string | null;
@@ -83,13 +71,8 @@ export async function fetchFamilySharedGoal(
     return EMPTY_FAMILY_SHARED_GOAL;
   }
 
-  const [ledgerResult, settingsResult] = await Promise.all([
-    options?.ledger != null
-      ? Promise.resolve({ data: options.ledger, error: null })
-      : supabase
-          .from("point_ledger")
-          .select("amount, type")
-          .in("profile_id", childIds),
+  const [energyByProfile, settingsResult] = await Promise.all([
+    fetchEnergySummaryByProfile(supabase, childIds),
     options?.settingsRow !== undefined
       ? Promise.resolve({ data: options.settingsRow, error: null })
       : supabase
@@ -117,6 +100,9 @@ export async function fetchFamilySharedGoal(
     title: settings?.shared_family_goal_title ?? null,
     targetPoints: settings?.shared_family_goal_target_points ?? null,
     celebrationDismissed: settings?.shared_family_goal_celebration_dismissed ?? false,
-    familyEarnEnergy: computeFamilyEarnEnergy(ledgerResult.data),
+    familyEarnEnergy: childIds.reduce(
+      (sum, id) => sum + (energyByProfile.get(id)?.earn ?? 0),
+      0,
+    ),
   };
 }
