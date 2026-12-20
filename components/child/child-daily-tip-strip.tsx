@@ -8,14 +8,14 @@ type ChildDailyTipStripProps = {
 export function ChildDailyTipStrip({ tip }: ChildDailyTipStripProps) {
   return (
     <section
-      className="rounded-3xl border border-amber-200/80 bg-[color-mix(in_srgb,#f59e0b_10%,white)] p-4"
+      className="rounded-[1.75rem] border-2 border-amber-200 bg-amber-50 p-4 shadow-[0_4px_0_#fde68a]"
       aria-labelledby="child-home-tip"
     >
-      <p id="child-home-tip" className="text-xs font-medium text-amber-900">
-        Tahukah kamu
+      <p id="child-home-tip" className="font-kid text-sm font-semibold text-amber-900">
+        <span aria-hidden>{tip.emoji || "💡"}</span> Tahukah kamu?
       </p>
-      <h2 className="mt-1 text-sm font-semibold text-foreground">{tip.title}</h2>
-      <p className="mt-1 text-sm leading-relaxed text-foreground/80 text-pretty">{tip.body}</p>
+      <h2 className="mt-1 font-kid text-lg font-semibold text-stone-900">{tip.title}</h2>
+      <p className="mt-1 text-base leading-relaxed text-stone-700 text-pretty">{tip.body}</p>
     </section>
   );
 }

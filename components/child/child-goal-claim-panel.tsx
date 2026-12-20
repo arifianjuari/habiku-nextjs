@@ -1,10 +1,10 @@
 "use client";
 
+import { kidButtonClass } from "@/components/child/ui/kid-ui";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Gift, PiggyBank, Sparkles } from "lucide-react";
 import type { Goal } from "@/types/database";
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,7 @@ export function ChildGoalClaimPanel({ goal, goalSaveEnabled }: ChildGoalClaimPan
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: childQueryKeys.targets(goal.profile_id) });
     void queryClient.invalidateQueries({ queryKey: childQueryKeys.savings(goal.profile_id) });
+    void queryClient.invalidateQueries({ queryKey: childQueryKeys.home(goal.profile_id) });
   };
 
   const handleRedeem = () => {
@@ -61,22 +62,22 @@ export function ChildGoalClaimPanel({ goal, goalSaveEnabled }: ChildGoalClaimPan
 
   return (
     <>
-      <Button
-        size="sm"
-        className="w-full gap-1 rounded-xl bg-emerald-600 font-bold hover:bg-emerald-700"
+      <button
+        type="button"
+        className={kidButtonClass("green", { block: true, size: "lg" })}
         onClick={() => setOpen(true)}
       >
-        <Sparkles className="size-4" aria-hidden />
-        Pilih: Cair atau Tabung
-      </Button>
+        <Sparkles className="size-5" aria-hidden />
+        Klaim hadiahku
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-sm rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-center font-heading">
+            <DialogTitle className="text-center font-kid text-2xl">
               Target tercapai! 🎉
             </DialogTitle>
-            <DialogDescription className="text-center text-xs">
+            <DialogDescription className="text-center text-sm">
               Kamu sudah mengumpulkan {goal.current_hp} energi untuk «{goal.title}».
               Mau dicairkan jadi hadiah, atau ditabung dulu?
             </DialogDescription>
@@ -87,12 +88,12 @@ export function ChildGoalClaimPanel({ goal, goalSaveEnabled }: ChildGoalClaimPan
               type="button"
               disabled={isPending}
               onClick={handleRedeem}
-              className="flex w-full items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 text-left transition-colors hover:bg-emerald-100 disabled:opacity-50"
+              className="flex min-h-20 w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-4 text-left transition-colors hover:bg-emerald-100 disabled:opacity-50"
             >
               <Gift className="size-8 shrink-0 text-emerald-700" aria-hidden />
               <div>
-                <p className="text-sm font-bold text-emerald-900">Cairkan hadiah</p>
-                <p className="text-[10px] text-emerald-700/80">
+                <p className="font-kid text-lg font-semibold text-emerald-900">Cairkan hadiah</p>
+                <p className="text-sm text-emerald-800">
                   Papa/Mama akan menyetujui hadiah fisikmu.
                 </p>
               </div>
@@ -103,12 +104,12 @@ export function ChildGoalClaimPanel({ goal, goalSaveEnabled }: ChildGoalClaimPan
                 type="button"
                 disabled={isPending}
                 onClick={handleSave}
-                className="flex w-full items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50/80 p-4 text-left transition-colors hover:bg-violet-100 disabled:opacity-50"
+                className="flex min-h-20 w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-violet-200 bg-violet-50 p-4 text-left transition-colors hover:bg-violet-100 disabled:opacity-50"
               >
                 <PiggyBank className="size-8 shrink-0 text-violet-700" aria-hidden />
                 <div>
-                  <p className="text-sm font-bold text-violet-900">Tabung energi</p>
-                  <p className="text-[10px] text-violet-700/80">
+                  <p className="font-kid text-lg font-semibold text-violet-900">Tabung energi</p>
+                  <p className="text-sm text-violet-800">
                     Energi masuk kantong tabungan (bisa dapat bunga!).
                   </p>
                 </div>
@@ -117,9 +118,9 @@ export function ChildGoalClaimPanel({ goal, goalSaveEnabled }: ChildGoalClaimPan
           </div>
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)} className="w-full">
+            <button type="button" onClick={() => setOpen(false)} className={kidButtonClass("plain", { block: true })}>
               Nanti dulu
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

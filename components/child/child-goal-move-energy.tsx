@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { Goal } from "@/types/database";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -17,6 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import { moveEnergyAction } from "@/app/child/targets/actions";
 import { childQueryKeys } from "@/lib/child/query-keys";
+import { kidButtonClass } from "@/components/child/ui/kid-ui";
+import { formatEnergy } from "@/lib/child/format-energy";
+import { cn } from "@/lib/utils";
 
 type Direction = "fill" | "take";
 
@@ -89,48 +91,46 @@ export function ChildGoalMoveEnergy({
     <>
       <div className="flex gap-2">
         {canFill ? (
-          <Button
+          <button
             type="button"
-            size="sm"
-            className="flex-1 gap-1 rounded-xl bg-rose-600 text-xs font-bold hover:bg-rose-700"
+            className={cn(kidButtonClass("rose"), "flex-1 px-3 text-base")}
             onClick={() => open("fill")}
           >
-            <ArrowDownToLine className="size-3.5" aria-hidden />
-            Isi dari dompet
-          </Button>
+            <ArrowDownToLine className="size-5" aria-hidden />
+            Isi energi
+          </button>
         ) : null}
         {canTake ? (
-          <Button
+          <button
             type="button"
-            size="sm"
-            variant="outline"
-            className="flex-1 gap-1 rounded-xl text-xs font-bold"
+            className={cn(kidButtonClass("plain"), "flex-1 px-3 text-base")}
             onClick={() => open("take")}
           >
-            <ArrowUpFromLine className="size-3.5" aria-hidden />
-            Ambil ke dompet
-          </Button>
+            <ArrowUpFromLine className="size-5" aria-hidden />
+            Ambil
+          </button>
         ) : null}
       </div>
 
       <Dialog open={direction !== null} onOpenChange={(next) => (!next ? close() : null)}>
         <DialogContent className="max-w-sm rounded-3xl">
           <DialogHeader>
-            <DialogTitle className="text-center font-heading">
+            <DialogTitle className="text-center font-kid text-xl">
               {direction === "fill" ? `Isi «${goal.title}»` : `Ambil dari «${goal.title}»`}
             </DialogTitle>
-            <DialogDescription className="text-center text-xs">
+            <DialogDescription className="text-center text-sm">
               {direction === "fill"
-                ? `Dompet: ${walletBalance} ⚡ · butuh ${room} ⚡ lagi.`
-                : `Di target ini ada ${goal.current_hp} ⚡.`}
+                ? `Dompet: ${formatEnergy(walletBalance)} ⚡ · butuh ${formatEnergy(room)} ⚡ lagi.`
+                : `Di target ini ada ${formatEnergy(goal.current_hp)} ⚡. Energinya kembali ke dompet.`}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-1.5 py-2">
-            <label htmlFor={`move-${goal.id}`} className="text-xs font-semibold text-slate-700">
+            <label htmlFor={`move-${goal.id}`} className="text-sm font-semibold text-stone-700">
               Jumlah energi ⚡
             </label>
             <Input
+              className="h-14 rounded-2xl text-center font-kid text-2xl font-semibold"
               id={`move-${goal.id}`}
               type="number"
               inputMode="numeric"
@@ -139,16 +139,38 @@ export function ChildGoalMoveEnergy({
               value={amountText}
               onChange={(e) => setAmountText(e.target.value)}
             />
-            <p className="text-[10px] text-muted-foreground">Maksimal {maxAmount} ⚡.</p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {[
+                { label: "¼", value: Math.floor(maxAmount / 4) },
+                { label: "½", value: Math.floor(maxAmount / 2) },
+                { label: "Semua", value: maxAmount },
+              ]
+                .filter((option) => option.value >= 1)
+                .map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    onClick={() => setAmountText(String(option.value))}
+                    className="min-h-11 flex-1 cursor-pointer rounded-xl border-2 border-[#F0E4D3] bg-white px-3 text-sm font-semibold text-stone-700 hover:bg-stone-50"
+                  >
+                    {option.label} · {formatEnergy(option.value)}
+                  </button>
+                ))}
+            </div>
           </div>
 
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={close} className="flex-1" disabled={isPending}>
+            <button type="button" onClick={close} className={cn(kidButtonClass("plain"), "flex-1")} disabled={isPending}>
               Batal
-            </Button>
-            <Button onClick={submit} className="flex-1" disabled={isPending || !amountValid}>
+            </button>
+            <button
+              type="button"
+              onClick={submit}
+              className={cn(kidButtonClass(direction === "take" ? "amber" : "rose"), "flex-1")}
+              disabled={isPending || !amountValid}
+            >
               {isPending ? "Memindahkan..." : "Pindahkan"}
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

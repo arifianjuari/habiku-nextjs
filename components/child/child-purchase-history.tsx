@@ -32,7 +32,7 @@ export function ChildPurchaseHistory({ purchases }: { purchases: ChildPurchase[]
         <ShoppingBag className="size-4 text-rose-500" aria-hidden />
         <h3
           id="child-purchase-history-title"
-          className="font-heading text-sm font-bold text-slate-900"
+          className="font-kid text-lg font-semibold text-stone-900"
         >
           Dibelikan Papa/Mama
         </h3>
@@ -41,7 +41,7 @@ export function ChildPurchaseHistory({ purchases }: { purchases: ChildPurchase[]
         Barang yang dibeli pakai energimu. Energinya sudah dipotong.
       </p>
 
-      <Card className="overflow-hidden border-rose-100 bg-white/80">
+      <Card className="overflow-hidden rounded-[1.75rem] border-2 border-[#F0E4D3] bg-white shadow-[0_4px_0_#F0E4D3]">
         <CardContent className="p-0">
           <ul className="divide-y divide-rose-50">
             {visible.map((p) => (
@@ -51,18 +51,18 @@ export function ChildPurchaseHistory({ purchases }: { purchases: ChildPurchase[]
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-slate-900">{p.title}</p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {p.pocket_name ? `Dari kantong «${p.pocket_name}»` : "Dari dompet"}
                     {" · "}
                     {formatPurchaseDate(p.created_at)}
                   </p>
                   {p.note ? (
-                    <p className="mt-0.5 text-[11px] italic text-slate-500 text-pretty">
+                    <p className="mt-0.5 text-sm italic text-slate-500 text-pretty">
                       “{p.note}”
                     </p>
                   ) : null}
                 </div>
-                <p className="shrink-0 font-heading text-sm font-black text-rose-600 tabular-nums">
+                <p className="shrink-0 font-kid text-base font-semibold text-rose-600 tabular-nums">
                   −{p.amount}
                   <span className="ml-0.5 text-xs">⚡</span>
                 </p>

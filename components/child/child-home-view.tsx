@@ -1,21 +1,30 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { useChildModeStore } from "@/lib/stores/child-mode-store";
-import { Gift, ListTodo } from "lucide-react";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { useChildModeStore } from "@/lib/stores/child-mode-store";
 import { ChildBroadcastSticky } from "@/components/child/child-broadcast-sticky";
 import { ChildDailyTipStrip } from "@/components/child/child-daily-tip-strip";
 import { ChildAvatar } from "@/components/shared/child-avatar";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
+import {
+  KID_TONES,
+  KidCard,
+  KidEmptyState,
+  KidLinkButton,
+  KidRing,
+  KidSectionTitle,
+} from "@/components/child/ui/kid-ui";
 import { useChildHomeData } from "@/lib/hooks/use-child-home-data";
 import {
-  buildChildAccentSoft,
   buildChildHeroGradient,
   resolveHomeCardAccent,
 } from "@/lib/child/resolve-home-card-accent";
 import type { ChildHomeData } from "@/lib/child/fetch-child-data";
+import { formatEnergy } from "@/lib/child/format-energy";
+import { MONEY_KINDS, type MoneyKind } from "@/lib/child/money-kinds";
 import { cn } from "@/lib/utils";
 
 type ChildHomeViewProps = {
@@ -24,6 +33,22 @@ type ChildHomeViewProps = {
 
 function enterStyle(delayMs: number, enabled: boolean): CSSProperties | undefined {
   return enabled ? { animationDelay: `${delayMs}ms` } : undefined;
+}
+
+function greetingForHour(hour: number): string {
+  if (hour < 11) return "Selamat pagi";
+  if (hour < 15) return "Selamat siang";
+  if (hour < 18) return "Selamat sore";
+  return "Selamat malam";
+}
+
+function jakartaHour(): number {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    hour: "numeric",
+    hourCycle: "h23",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date());
+  return Number(hour);
 }
 
 export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
@@ -41,10 +66,9 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
 
   if (!data) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
-        <p className="text-sm font-semibold text-foreground">Beranda gagal dimuat.</p>
-        <p className="text-xs text-muted-foreground">Muat ulang halaman, lalu coba lagi.</p>
-      </div>
+      <KidEmptyState emoji="🙈" title="Beranda gagal dimuat" className="mt-6">
+        Muat ulang halaman, lalu coba lagi.
+      </KidEmptyState>
     );
   }
 
@@ -54,25 +78,34 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
     otherActiveGoalCount,
     totalPoints,
     missionsDoneLast7Days,
-    engagement,
+    missionsToday,
+    savingsBalance,
+    goalsBalance,
+    goldValueEnergy,
+    savingsEnabled,
+    goldEnabled,
   } = data;
-  const {
-    personalStickyMessage,
-    familyBroadcastMessage,
-    dailyTip,
-    settings,
-  } = engagement;
-  const heroSubtitle =
-    familyBroadcastMessage ??
-    "Kumpulkan energi dari misi, lalu klaim hadiah yang kamu kejar.";
+  const { personalStickyMessage, familyBroadcastMessage, dailyTip, settings } = data.engagement;
   const childAccent = resolveHomeCardAccent(child?.home_card_accent, {
     gender: child?.gender,
     fallback: "#10B981",
   });
   const firstName = (profileName || "Petualang").split(" ")[0];
   const playMotion = settings.microAnimEnabled;
+  const enter = playMotion ? "motion-safe:animate-child-home-enter" : undefined;
 
-  const goalPercent = activeGoal
+  // Hartaku: semua energi anak, di mana pun tempatnya.
+  const parts: { kind: MoneyKind; amount: number; approx?: boolean }[] = [
+    { kind: "wallet", amount: Math.max(0, totalPoints) },
+    { kind: "goals", amount: goalsBalance },
+  ];
+  if (savingsEnabled || savingsBalance > 0) parts.push({ kind: "savings", amount: savingsBalance });
+  if (goldEnabled || goldValueEnergy > 0) {
+    parts.push({ kind: "gold", amount: goldValueEnergy, approx: true });
+  }
+  const totalEnergy = parts.reduce((sum, part) => sum + part.amount, 0);
+
+  const goalPercent = activeGoal && activeGoal.target_hp > 0
     ? Math.min(100, (activeGoal.current_hp / activeGoal.target_hp) * 100)
     : 0;
   const remainingEnergy = activeGoal
@@ -80,23 +113,28 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
     : 0;
   const goalReady = Boolean(activeGoal && activeGoal.current_hp >= activeGoal.target_hp);
 
+  const missionPercent =
+    missionsToday.total > 0 ? (missionsToday.done / missionsToday.total) * 100 : 0;
+  const missionsLeft = Math.max(
+    0,
+    missionsToday.total - missionsToday.done - missionsToday.pending,
+  );
+  const allMissionsDone = missionsToday.total > 0 && missionsLeft === 0;
+
   return (
-    <div className="relative space-y-4 pb-2" data-fetching={isFetching ? "" : undefined}>
+    <div className="relative space-y-4" data-fetching={isFetching ? "" : undefined}>
       <ChildFetchingIndicator isFetching={isFetching && !!data} />
 
-      {/* Kartu sapaan: titik fokus beranda. Wash aksen anak menandai identitas, bayangan hanya di kartu ini. */}
+      {/* Sapaan + Hartaku: titik fokus beranda. */}
       <section
         className={cn(
-          "overflow-hidden rounded-3xl border border-white/70 p-4 shadow-[0_10px_22px_-8px_rgba(15,23,20,0.16)]",
-          playMotion && "motion-safe:animate-child-home-enter",
+          "overflow-hidden rounded-[2rem] border-2 border-white p-4 shadow-[0_6px_0_rgba(120,90,50,0.12)]",
+          enter,
         )}
-        style={{
-          backgroundImage: buildChildHeroGradient(childAccent),
-          ...enterStyle(0, playMotion),
-        }}
+        style={{ backgroundImage: buildChildHeroGradient(childAccent), ...enterStyle(0, playMotion) }}
         aria-labelledby="child-home-greeting"
       >
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           <ChildAvatar
             name={profileName || "Anak"}
             avatarUrl={child?.avatar_url || null}
@@ -105,47 +143,91 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
             accentColor={childAccent}
             plain
             className={cn(
-              "h-16 w-16 shrink-0 rounded-2xl bg-white text-xl font-bold",
+              "size-16 shrink-0 rounded-[1.25rem] border-2 border-white bg-white text-xl font-bold shadow-[0_3px_0_rgba(0,0,0,0.08)]",
               playMotion && "motion-safe:animate-child-home-pop",
             )}
-            fallbackSizeClass="text-2xl"
+            fallbackSizeClass="text-3xl"
           />
-          <div className="min-w-0 flex-1 space-y-1">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-stone-700">{greetingForHour(jakartaHour())},</p>
             <h1
               id="child-home-greeting"
-              className="font-heading text-2xl font-bold leading-tight tracking-tight text-foreground"
+              className="truncate font-kid text-3xl font-bold leading-tight text-stone-900"
             >
-              Hai, {firstName}
+              {firstName}! <span aria-hidden>👋</span>
             </h1>
-            <p className="text-sm leading-relaxed text-foreground/80">{heroSubtitle}</p>
           </div>
         </div>
+        {familyBroadcastMessage ? (
+          <p className="mt-3 rounded-2xl bg-white/70 px-3 py-2 text-sm leading-relaxed text-stone-800">
+            📣 {familyBroadcastMessage}
+          </p>
+        ) : null}
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <div
-            className="rounded-2xl bg-white/80 px-3 py-3"
-            style={{ backgroundColor: "color-mix(in srgb, white 78%, #f59e0b)" }}
-          >
-            <p className="text-xs font-medium text-amber-900">Dompet ⚡</p>
-            <p className="mt-1 font-heading text-2xl font-bold tabular-nums leading-none text-amber-800">
-              {totalPoints}
+        <div className="mt-4 rounded-[1.5rem] bg-white p-4 shadow-[0_3px_0_rgba(0,0,0,0.06)]">
+          <p className="text-sm font-semibold text-stone-600">Semua energimu</p>
+          <p className="mt-0.5 flex items-baseline gap-1.5 font-kid font-bold text-stone-900">
+            <span aria-hidden className="text-2xl">⚡</span>
+            <span className="text-4xl tabular-nums leading-none">{formatEnergy(totalEnergy)}</span>
+          </p>
+
+          {totalEnergy > 0 ? (
+            <div
+              className="mt-3 flex h-3.5 w-full gap-1 overflow-hidden rounded-full"
+              role="img"
+              aria-label={parts
+                .map((p) => `${MONEY_KINDS[p.kind].label} ${formatEnergy(p.amount)}`)
+                .join(", ")}
+            >
+              {parts
+                .filter((p) => p.amount > 0)
+                .map((p) => (
+                  <span
+                    key={p.kind}
+                    className={cn("h-full rounded-full", KID_TONES[MONEY_KINDS[p.kind].tone].fill)}
+                    style={{ flexGrow: p.amount, flexBasis: 0, minWidth: 8 }}
+                  />
+                ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-stone-600">
+              Selesaikan misi pertamamu untuk mulai mengumpulkan energi.
             </p>
-          </div>
-          <div
-            className="rounded-2xl px-3 py-3"
-            style={{ backgroundColor: buildChildAccentSoft(childAccent, 28) }}
-          >
-            <p className="text-xs font-medium text-foreground/80">Misi selesai</p>
-            <p className="mt-1 font-heading text-2xl font-bold tabular-nums leading-none text-foreground">
-              {missionsDoneLast7Days}
-            </p>
-            <p className="mt-1 text-[11px] text-foreground/70">7 hari terakhir</p>
-          </div>
+          )}
+
+          <ul className="mt-3 grid grid-cols-2 gap-2">
+            {parts.map((p) => {
+              const kind = MONEY_KINDS[p.kind];
+              const tone = KID_TONES[kind.tone];
+              return (
+                <li key={p.kind}>
+                  <Link
+                    href={kind.href}
+                    className={cn(
+                      "flex min-h-14 items-center gap-2 rounded-2xl px-3 py-2 transition-colors hover:brightness-[0.98]",
+                      tone.soft,
+                    )}
+                  >
+                    <span aria-hidden className="text-xl leading-none">
+                      {kind.emoji}
+                    </span>
+                    <span className="min-w-0">
+                      <span className={cn("block text-xs font-semibold", tone.text)}>{kind.label}</span>
+                      <span className="block font-kid text-lg font-semibold tabular-nums leading-tight text-stone-900">
+                        {p.approx && p.amount > 0 ? "≈" : ""}
+                        {formatEnergy(p.amount)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {personalStickyMessage && profileId ? (
-        <div className={cn(playMotion && "motion-safe:animate-child-home-enter")} style={enterStyle(60, playMotion)}>
+      {personalStickyMessage ? (
+        <div className={enter} style={enterStyle(60, playMotion)}>
           <ChildBroadcastSticky
             profileId={profileId}
             message={personalStickyMessage}
@@ -154,120 +236,116 @@ export function ChildHomeView({ initialData }: ChildHomeViewProps = {}) {
         </div>
       ) : null}
 
-      {activeGoal ? (
-        <section
-          className={cn(
-            "rounded-3xl border border-white/80 bg-white p-4",
-            playMotion && "motion-safe:animate-child-home-enter",
-          )}
-          style={enterStyle(140, playMotion)}
-          aria-labelledby="child-home-goal"
-        >
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-start gap-2.5">
-              <span
-                className="flex size-11 shrink-0 items-center justify-center rounded-2xl text-foreground"
-                style={{ backgroundColor: buildChildAccentSoft(childAccent, 30) }}
-              >
-                <Gift className="size-5" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <h2 id="child-home-goal" className="text-sm font-semibold text-foreground">
-                  Target hadiah
-                </h2>
-                <p className="truncate text-sm font-medium text-foreground">{activeGoal.title}</p>
-              </div>
-            </div>
-            <p className="shrink-0 text-sm font-semibold tabular-nums text-primary">
-              {Math.round(goalPercent)}%
-            </p>
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-baseline justify-between gap-2 text-sm">
-              <span className="text-muted-foreground">Energi terkumpul</span>
-              <span className="font-semibold tabular-nums text-foreground">
-                {activeGoal.current_hp}/{activeGoal.target_hp}
-              </span>
-            </div>
-            <div
-              className="h-3 overflow-hidden rounded-full bg-muted"
-              role="progressbar"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(goalPercent)}
-              aria-label={`Progres target ${activeGoal.title}`}
-            >
-              <div
-                className="h-full rounded-full transition-[width] duration-700 ease-out motion-reduce:transition-none"
-                style={{ width: `${goalPercent}%`, backgroundColor: childAccent }}
-              />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              {goalReady
-                ? "Energi sudah cukup. Buka Target untuk klaim hadiah ke Papa atau Mama."
-                : totalPoints >= remainingEnergy
-                  ? `Masih kurang ${remainingEnergy} energi. Dompetmu cukup, pindahkan energinya di halaman Target.`
-                  : totalPoints > 0
-                    ? `Masih kurang ${remainingEnergy} energi. Pindahkan energi dari dompet di halaman Target, lalu kerjakan misi untuk menambah isi dompet.`
-                    : `Masih kurang ${remainingEnergy} energi. Kerjakan misi untuk mengisi dompet, lalu pindahkan ke target ini.`}
-            </p>
-          </div>
-
-          <Link
-            href="/child/targets"
-            className="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-2xl border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted active:bg-muted"
-          >
-            {otherActiveGoalCount > 0
-              ? `Lihat semua target (${otherActiveGoalCount + 1})`
-              : "Lihat target"}
-          </Link>
-        </section>
-      ) : (
-        <section
-          className={cn(
-            "rounded-3xl border border-dashed border-primary/30 bg-white p-5 text-center",
-            playMotion && "motion-safe:animate-child-home-enter",
-          )}
-          style={enterStyle(140, playMotion)}
-        >
-          <h2 className="text-sm font-semibold text-foreground">Belum ada target hadiah</h2>
-          <p className="mx-auto mt-2 max-w-[16rem] text-sm leading-relaxed text-muted-foreground">
-            Minta Papa atau Mama membuatkan target pertamamu. Setelah itu, pindahkan energi dari dompet untuk mengisinya.
+      {/* Misi hari ini: kemajuan nyata, tanpa hitungan beruntun yang bikin cemas. */}
+      <KidCard className={enter} style={enterStyle(120, playMotion)} aria-labelledby="child-home-missions">
+        <KidSectionTitle id="child-home-missions" emoji="✅">
+          Misi hari ini
+        </KidSectionTitle>
+        {missionsToday.total === 0 ? (
+          <p className="text-base text-stone-600">
+            Belum ada misi. Ajak Papa/Mama membuat misi, atau ajukan misi sendiri.
           </p>
-          <Link
-            href="/child/missions"
-            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:bg-primary/80"
+        ) : (
+          <div className="flex items-center gap-4">
+            <KidRing value={missionPercent} tone="green" label="Misi hari ini selesai" size={84} stroke={10}>
+              <span className="font-kid text-xl font-bold tabular-nums text-stone-900">
+                {missionsToday.done}
+                <span className="text-sm text-stone-500">/{missionsToday.total}</span>
+              </span>
+            </KidRing>
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="font-kid text-lg font-semibold leading-snug text-stone-900">
+                {allMissionsDone
+                  ? missionsToday.pending > 0
+                    ? "Semua sudah dikirim! 🙌"
+                    : "Semua misi beres! 🎉"
+                  : missionsLeft === 1
+                    ? "Tinggal 1 misi lagi"
+                    : `Ada ${missionsLeft} misi menunggumu`}
+              </p>
+              {missionsToday.pending > 0 ? (
+                <p className="text-sm text-stone-600">
+                  ⏳ {missionsToday.pending} sedang dicek Papa/Mama
+                </p>
+              ) : null}
+              {missionsDoneLast7Days > 0 ? (
+                <p className="text-sm text-stone-600">
+                  ⭐ {missionsDoneLast7Days} misi selesai minggu ini
+                </p>
+              ) : null}
+            </div>
+          </div>
+        )}
+        <KidLinkButton href="/child/missions" tone="green" block className="mt-4">
+          {missionsToday.total === 0 ? "Buka misi" : allMissionsDone ? "Lihat misi" : "Kerjakan misi"}
+          <ChevronRight className="size-5" aria-hidden />
+        </KidLinkButton>
+      </KidCard>
+
+      {activeGoal ? (
+        <KidCard className={enter} style={enterStyle(180, playMotion)} aria-labelledby="child-home-goal">
+          <KidSectionTitle id="child-home-goal" emoji="🎯">
+            {goalReady ? "Hadiahmu siap!" : "Target utamaku"}
+          </KidSectionTitle>
+          <div className="flex items-center gap-4">
+            <KidRing value={goalPercent} tone="rose" label={`Progres ${activeGoal.title}`} size={84} stroke={10}>
+              <span className="font-kid text-lg font-bold tabular-nums text-stone-900">
+                {goalReady ? "🎁" : `${Math.floor(goalPercent)}%`}
+              </span>
+            </KidRing>
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 font-kid text-lg font-semibold leading-snug text-stone-900">
+                {activeGoal.title}
+              </p>
+              <p className="mt-0.5 text-sm tabular-nums text-stone-600">
+                ⚡ {formatEnergy(activeGoal.current_hp)} / {formatEnergy(activeGoal.target_hp)}
+              </p>
+            </div>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-stone-700">
+            {goalReady
+              ? "Energinya sudah cukup. Buka Target untuk klaim hadiah ke Papa atau Mama."
+              : totalPoints >= remainingEnergy
+                ? `Kurang ${formatEnergy(remainingEnergy)} ⚡ lagi. Isi dompetmu sudah cukup, pindahkan di halaman Target!`
+                : totalPoints > 0
+                  ? `Kurang ${formatEnergy(remainingEnergy)} ⚡ lagi. Pindahkan isi dompet ke target, lalu kerjakan misi untuk menambahnya.`
+                  : `Kurang ${formatEnergy(remainingEnergy)} ⚡ lagi. Kerjakan misi untuk mengisi dompet, lalu pindahkan ke target ini.`}
+          </p>
+          <KidLinkButton
+            href="/child/targets"
+            tone={goalReady ? "rose" : "plain"}
+            block
+            className="mt-4"
           >
-            Buka misi
-          </Link>
-        </section>
+            {goalReady
+              ? "Klaim hadiah"
+              : otherActiveGoalCount > 0
+                ? `Lihat semua target (${otherActiveGoalCount + 1})`
+                : "Buka target"}
+            <ChevronRight className="size-5" aria-hidden />
+          </KidLinkButton>
+        </KidCard>
+      ) : (
+        <div className={enter} style={enterStyle(180, playMotion)}>
+          <KidEmptyState
+            emoji="🎯"
+            title="Belum ada target hadiah"
+            action={
+              <KidLinkButton href="/child/targets" tone="rose">
+                Buka target
+              </KidLinkButton>
+            }
+          >
+            Pilih hadiah impianmu bersama Papa atau Mama, lalu isi pelan-pelan dengan energi dari dompet.
+          </KidEmptyState>
+        </div>
       )}
 
       {settings.dailyTipEnabled && dailyTip ? (
-        <div className={cn(playMotion && "motion-safe:animate-child-home-enter")} style={enterStyle(180, playMotion)}>
+        <div className={enter} style={enterStyle(240, playMotion)}>
           <ChildDailyTipStrip tip={dailyTip} microAnimEnabled={settings.microAnimEnabled} />
         </div>
       ) : null}
-
-      <Link
-        href="/child/missions"
-        className={cn(
-          "flex min-h-14 cursor-pointer items-center gap-3 rounded-3xl bg-primary p-4 text-primary-foreground shadow-[0_10px_22px_-8px_rgba(0,104,61,0.35)] transition-transform hover:bg-primary/95 active:scale-[0.99] motion-reduce:active:scale-100",
-          playMotion && "motion-safe:animate-child-home-enter",
-        )}
-        style={enterStyle(220, playMotion)}
-      >
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-          <ListTodo className="size-5" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold">Kerjakan misi hari ini</span>
-          <span className="block text-xs text-primary-foreground/85">
-            Setiap misi yang disetujui menambah energi di dompetmu.
-          </span>
-        </span>
-      </Link>
     </div>
   );
 }

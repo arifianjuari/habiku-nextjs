@@ -250,6 +250,9 @@ export function ChildMissionCompleteView({
           toast.error(res.error, { id: "submit-task" });
         } else {
           toast.success("Misi berhasil dikirim! 🚀", { id: "submit-task" });
+          // Daftar misi dan ringkasan "Misi hari ini" di beranda ikut berubah.
+          void queryClient.invalidateQueries({ queryKey: childQueryKeys.missions(profileId) });
+          void queryClient.invalidateQueries({ queryKey: childQueryKeys.home(profileId) });
           setIsSuccess(true);
           setTimeout(() => {
             router.push("/child/missions");
@@ -284,7 +287,7 @@ export function ChildMissionCompleteView({
       <button
         onClick={() => router.back()}
         disabled={isPending || isSuccess}
-        className="flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-800 disabled:opacity-50 cursor-pointer"
+        className="flex min-h-11 items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-stone-900 disabled:opacity-50 cursor-pointer"
       >
         <ArrowLeft className="h-4 w-4" />
         Kembali ke Misi
@@ -309,15 +312,15 @@ export function ChildMissionCompleteView({
             </m.div>
             
             <div className="space-y-2">
-              <h3 className="font-heading text-lg font-black text-slate-900">Misi Terkirim! 🚀</h3>
+              <h3 className="font-kid text-2xl font-bold text-stone-900">Misi Terkirim! 🚀</h3>
               <p className="text-xs font-semibold text-slate-500 max-w-[280px]">
                 Hebat sekali! Bukti misimu sudah dikirim ke Papa/Mama untuk ditinjau.
               </p>
             </div>
 
             {/* Micro Sparkles */}
-            <div className="flex gap-1.5 items-center bg-amber-50 border border-amber-200/50 rounded-full px-3 py-1 text-[10px] font-black text-amber-800">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500 animate-pulse" />
+            <div className="flex gap-1.5 items-center bg-amber-50 border border-amber-200/50 rounded-full px-3 py-1 text-sm font-black text-amber-800">
+              <Sparkles className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
               <span>
                 {isUnpaidReward(task.reward_points)
                   ? "Papa/Mama akan melihat laporanmu."
@@ -333,17 +336,17 @@ export function ChildMissionCompleteView({
             className="space-y-4"
           >
             {/* Mission Info Card */}
-            <Card className="overflow-hidden border border-slate-100 bg-white/80 backdrop-blur-md rounded-3xl shadow-sm">
+            <Card className="overflow-hidden rounded-[1.75rem] border-2 border-[#F0E4D3] bg-white shadow-[0_4px_0_#F0E4D3]">
               <CardContent className="p-4 flex justify-between items-start gap-4">
                 <div className="space-y-1">
-                  <span className="text-[9px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">
+                  <span className="text-sm font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2 py-0.5">
                     {task.category}
                   </span>
-                  <h3 className="font-heading text-base font-black text-slate-900 leading-tight">
+                  <h3 className="font-kid text-xl font-semibold text-stone-900 leading-snug">
                     {task.title}
                   </h3>
                   {task.frequency_type && (
-                    <p className="text-[10px] font-semibold text-slate-400">
+                    <p className="text-sm font-semibold text-slate-400">
                       Rutinitas: {getFrequencyDisplayLabel(task.frequency_type)} •{" "}
                       {formatMaxSubmissionsLabel(
                         task.max_submissions_per_period,
@@ -359,8 +362,8 @@ export function ChildMissionCompleteView({
                   </div>
                 ) : (
                   <div className="flex shrink-0 items-center gap-1 bg-amber-50 border border-amber-200/50 rounded-2xl p-2 px-3 shadow-inner">
-                    <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-bounce" aria-hidden />
-                    <span className="text-sm font-black text-amber-950">+{task.reward_points}</span>
+                    <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500" aria-hidden />
+                    <span className="font-kid text-lg font-semibold text-amber-950">+{task.reward_points}</span>
                   </div>
                 )}
               </CardContent>
@@ -369,9 +372,9 @@ export function ChildMissionCompleteView({
             {/* Submission Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Photo Evidence Uploader */}
-              <Card className="overflow-hidden border border-slate-150 bg-white rounded-3xl shadow-sm">
+              <Card className="overflow-hidden rounded-[1.75rem] border-2 border-[#F0E4D3] bg-white shadow-[0_4px_0_#F0E4D3]">
                 <CardContent className="p-5 space-y-3">
-                  <label className="text-xs font-bold text-slate-800 block">
+                  <label className="font-kid text-base font-semibold text-stone-900 block">
                     Unggah Bukti Foto 📸 <span className="text-slate-400 font-medium">(Opsional tapi direkomendasikan)</span>
                   </label>
 
@@ -421,8 +424,8 @@ export function ChildMissionCompleteView({
                           <Camera className="h-5 w-5" />
                         </div>
                         <div className="space-y-1">
-                          <p className="text-xs font-bold text-slate-800 leading-none">Ambil Foto atau Upload</p>
-                          <p className="text-[9px] text-slate-400 leading-normal">
+                          <p className="text-base font-semibold text-stone-800 leading-none">Ambil Foto atau Upload</p>
+                          <p className="text-sm text-slate-400 leading-normal">
                             Tap untuk buka Kamera / Drag & drop berkas foto bukti disini
                           </p>
                         </div>
@@ -433,9 +436,9 @@ export function ChildMissionCompleteView({
               </Card>
 
               {/* Child Notes */}
-              <Card className="overflow-hidden border border-slate-150 bg-white rounded-3xl shadow-sm">
+              <Card className="overflow-hidden rounded-[1.75rem] border-2 border-[#F0E4D3] bg-white shadow-[0_4px_0_#F0E4D3]">
                 <CardContent className="p-5 space-y-2.5">
-                  <label htmlFor="notes" className="text-xs font-bold text-slate-800 flex items-center gap-1.5 leading-none">
+                  <label htmlFor="notes" className="font-kid text-base font-semibold text-stone-900 flex items-center gap-1.5 leading-none">
                     <FileText className="h-4.5 w-4.5 text-slate-500" />
                     Kirim Catatan Ke Papa & Mama:
                   </label>
@@ -445,7 +448,7 @@ export function ChildMissionCompleteView({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Contoh: Aku sudah cuci piring makan siangku ya Pa! / Sudah salat Zuhur tepat waktu Ma."
-                    className="w-full text-xs p-3.5 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 bg-slate-50/20 text-slate-800 placeholder-slate-400 font-medium leading-relaxed resize-none"
+                    className="w-full text-base p-3.5 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 bg-slate-50/20 text-slate-800 placeholder-slate-400 font-medium leading-relaxed resize-none"
                     disabled={isPending}
                   />
                 </CardContent>
@@ -455,7 +458,7 @@ export function ChildMissionCompleteView({
               <Button
                 type="submit"
                 disabled={isPending || isCompressing}
-                className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold h-12 rounded-2xl shadow-md shadow-emerald-700/10 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-85"
+                className="kid-press w-full bg-emerald-600 hover:bg-emerald-600/95 text-white font-kid text-lg font-semibold h-14 rounded-2xl shadow-[0_4px_0_#047857] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-85"
               >
                 {isPending || isCompressing ? (
                   <>

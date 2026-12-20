@@ -26,7 +26,7 @@ const CHART_HEIGHT = 72;
 
 function PnlPanelSkeleton() {
   return (
-    <Card className="border-dashed border-amber-200/80 bg-amber-50/30 shadow-sm">
+    <Card className="border-dashed border-amber-200/80 bg-amber-50/30 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
       <CardContent className="space-y-2 p-4">
         <div className="h-3 w-32 animate-pulse rounded bg-amber-100" />
         <div className="h-16 animate-pulse rounded-xl bg-amber-100/60" />
@@ -74,10 +74,10 @@ function PnlPanelContent({
 
   if (!hasHoldings && pnl.history.length === 0) {
     return (
-      <Card className="border-dashed border-amber-200/80 bg-amber-50/30 shadow-sm">
+      <Card className="border-dashed border-amber-200/80 bg-amber-50/30 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
         <CardContent className="space-y-2 p-4 text-center">
           <p className="text-xs font-bold text-amber-950">Grafik untung/rugi</p>
-          <p className="text-[11px] text-muted-foreground text-pretty">
+          <p className="text-sm text-muted-foreground text-pretty">
             Setelah emasmu disetujui ortu, grafik perkembangan nilai emas akan muncul di sini.
           </p>
         </CardContent>
@@ -86,18 +86,18 @@ function PnlPanelContent({
   }
 
   return (
-    <Card className="overflow-hidden border-amber-200/70 bg-gradient-to-br from-white via-amber-50/40 to-orange-50/30 shadow-sm">
+    <Card className="overflow-hidden border-amber-200/70 bg-gradient-to-br from-white via-amber-50/40 to-orange-50/30 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
       <CardContent className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
             <p className="text-xs font-bold text-amber-950">Perkembangan emasku</p>
-            <p className="text-[10px] text-muted-foreground text-pretty">
+            <p className="text-xs text-muted-foreground text-pretty">
               Nilai jual ortu sekarang vs modal belimu
             </p>
           </div>
           <div
             className={cn(
-              "flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums",
+              "flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-sm font-bold tabular-nums",
               isFlat
                 ? "bg-slate-100 text-slate-700"
                 : isProfit
@@ -115,7 +115,7 @@ function PnlPanelContent({
         </div>
 
         {pnl.holdingsDriftDetected ? (
-          <p className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-[10px] text-amber-900 text-pretty">
+          <p className="rounded-lg border border-amber-200 bg-amber-50/80 px-2.5 py-1.5 text-xs text-amber-900 text-pretty">
             Catatan: riwayat transaksi ({pnl.holdingsReplayMilli} milli) tidak cocok dengan
             saldo tersimpan ({pnl.holdingsReplayMilli - pnl.holdingsDriftMilli} milli).
           </p>
@@ -164,7 +164,7 @@ function PnlPanelContent({
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 px-2 pt-1 text-[9px] font-medium text-muted-foreground">
+            <div className="flex flex-wrap gap-x-3 gap-y-1 px-2 pt-1 text-xs font-medium text-muted-foreground">
               <span className="inline-flex items-center gap-1">
                 <span className="inline-block h-0.5 w-3 border-t-2 border-dashed border-amber-600" />
                 Modal
@@ -183,14 +183,14 @@ function PnlPanelContent({
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl border border-amber-100 bg-white/80 px-3 py-2">
-              <p className="text-[10px] text-muted-foreground">Modal</p>
+              <p className="text-xs text-muted-foreground">Modal</p>
               <p className="font-heading text-lg font-black tabular-nums text-amber-800">
                 {pnl.costBasisEnergy}
                 <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
               </p>
             </div>
             <div className="rounded-xl border border-emerald-100 bg-white/80 px-3 py-2">
-              <p className="text-[10px] text-muted-foreground">Nilai jual</p>
+              <p className="text-xs text-muted-foreground">Nilai jual</p>
               <p className="font-heading text-lg font-black tabular-nums text-emerald-700">
                 {pnl.marketValueEnergy}
                 <span className="ml-1 text-xs font-bold text-muted-foreground">⚡</span>
@@ -199,14 +199,14 @@ function PnlPanelContent({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-2 text-[10px]">
+        <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="rounded-lg bg-white/60 px-2.5 py-2">
             <p className="text-muted-foreground">Harga beli ortu</p>
             <p className="mt-0.5 font-bold tabular-nums text-foreground">
               {pnl.currentBuyPriceEnergy} ⚡ / {unitLabel}
             </p>
             {pnl.avgBuyPricePerUnit !== null ? (
-              <p className="mt-0.5 text-[9px] text-muted-foreground">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Modal rata-rata: {pnl.avgBuyPricePerUnit} ⚡ / {unitLabel}
               </p>
             ) : null}
@@ -219,7 +219,7 @@ function PnlPanelContent({
             {pnl.priceVsAvgPercent !== null ? (
               <p
                 className={cn(
-                  "mt-0.5 text-[9px] font-semibold",
+                  "mt-0.5 text-xs font-semibold",
                   pnl.priceVsAvgPercent >= 0 ? "text-emerald-700" : "text-rose-700",
                 )}
               >

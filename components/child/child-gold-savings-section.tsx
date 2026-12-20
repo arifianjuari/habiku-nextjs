@@ -285,7 +285,7 @@ export function ChildGoldSavingsSection({
 
       <section className="space-y-2" aria-label="Tabung Emas">
 
-        <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <h3 className="px-1 font-kid text-lg font-semibold text-stone-900">
 
           Tabung Emas
 
@@ -303,7 +303,7 @@ export function ChildGoldSavingsSection({
 
             <div>
 
-              <p className="font-heading text-sm font-bold text-slate-900">Tabung Emas belum aktif</p>
+              <p className="font-kid text-lg font-semibold text-stone-900">Tabung Emas belum aktif</p>
 
               <p className="mt-1 text-xs text-muted-foreground text-pretty">
 
@@ -329,7 +329,7 @@ export function ChildGoldSavingsSection({
 
     <section className="space-y-3" aria-label="Tabung Emas">
 
-      <h3 className="px-1 text-xs font-bold uppercase tracking-wider text-amber-600/80">
+      <h3 className="px-1 font-kid text-lg font-semibold text-stone-900">
 
         Tabung Emas 🪙
 
@@ -339,7 +339,7 @@ export function ChildGoldSavingsSection({
 
       {gold.pendingTrades.length > 0 ? (
 
-        <Card className="border-amber-200/80 bg-amber-50/60 shadow-sm">
+        <Card className="border-amber-200/80 bg-amber-50/60 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
 
           <CardContent className="space-y-2 p-3">
 
@@ -359,7 +359,7 @@ export function ChildGoldSavingsSection({
 
                   key={trade.id}
 
-                  className="rounded-lg border border-amber-100 bg-white/80 px-2.5 py-1.5 text-[11px] text-amber-950"
+                  className="rounded-lg border border-amber-100 bg-white/80 px-2.5 py-1.5 text-sm text-amber-950"
 
                 >
 
@@ -381,7 +381,7 @@ export function ChildGoldSavingsSection({
 
 
 
-      <Card className="overflow-hidden border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-50/50 shadow-sm">
+      <Card className="overflow-hidden border-amber-200/80 bg-gradient-to-br from-amber-50 via-white to-yellow-50/50 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
 
         <CardContent className="space-y-3 p-4">
 
@@ -397,7 +397,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-sm font-bold text-amber-950">Emasku</p>
 
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
 
                 Beli {sellPrice} ⚡ · Jual {buyPrice} ⚡ per 1 {unitLabel} · butuh OK ortu
 
@@ -413,9 +413,9 @@ export function ChildGoldSavingsSection({
 
             <div className="rounded-xl border border-amber-100 bg-white/80 px-3 py-2">
 
-              <p className="text-[10px] text-muted-foreground">Saldo emas</p>
+              <p className="text-xs text-muted-foreground">Saldo emas</p>
 
-              <p className="font-heading text-xl font-black tabular-nums text-amber-800">
+              <p className="font-kid text-2xl font-bold tabular-nums text-amber-800">
 
                 {milliToDisplayQuantity(gold.quantityMilli).toLocaleString("id-ID", {
 
@@ -429,7 +429,7 @@ export function ChildGoldSavingsSection({
 
               {gold.reservedSellMilli > 0 ? (
 
-                <p className="mt-0.5 text-[9px] text-amber-800/80">
+                <p className="mt-0.5 text-xs text-amber-800/80">
 
                   Tersedia jual: {formatGoldQuantity(availableMilli, unitLabel)}
 
@@ -441,9 +441,9 @@ export function ChildGoldSavingsSection({
 
             <div className="rounded-xl border border-emerald-100 bg-white/80 px-3 py-2">
 
-              <p className="text-[10px] text-muted-foreground">Estimasi jual</p>
+              <p className="text-xs text-muted-foreground">Estimasi jual</p>
 
-              <p className="font-heading text-xl font-black tabular-nums text-emerald-700">
+              <p className="font-kid text-2xl font-bold tabular-nums text-emerald-700">
 
                 {gold.estimatedSellEnergy}
 
@@ -473,7 +473,7 @@ export function ChildGoldSavingsSection({
 
 
 
-      <Card className="border-amber-100 bg-white/80 shadow-sm">
+      <Card className="border-amber-100 bg-white/80 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
 
         <CardContent className="space-y-3 p-4">
 
@@ -489,7 +489,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-sm font-bold text-amber-950">Ajukan beli emas</p>
 
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
 
                 Maks. {formatGoldQuantity(maxBuyMilli, unitLabel)} · tersedia {spendableEnergy} ⚡
 
@@ -563,7 +563,7 @@ export function ChildGoldSavingsSection({
 
             {buyMilliPreview > 0 ? (
 
-              <p className="text-[10px] font-medium text-amber-800">
+              <p className="text-xs font-medium text-amber-800">
 
                 Dapat ± {formatGoldQuantity(buyMilliPreview, unitLabel)} emas setelah disetujui
 
@@ -571,7 +571,7 @@ export function ChildGoldSavingsSection({
 
             ) : (
 
-              <p className="text-[10px] text-amber-800 text-pretty">
+              <p className="text-xs text-amber-800 text-pretty">
 
                 Butuh minimal {minBuyEnergy} ⚡ untuk pecahan emas terkecil.
 
@@ -587,7 +587,7 @@ export function ChildGoldSavingsSection({
 
 
 
-      <Card className="border-emerald-100 bg-white/80 shadow-sm">
+      <Card className="border-emerald-100 bg-white/80 rounded-[1.75rem] border-2 shadow-[0_4px_0_#F0E4D3]">
 
         <CardContent className="space-y-3 p-4">
 
@@ -603,7 +603,7 @@ export function ChildGoldSavingsSection({
 
               <p className="text-sm font-bold text-emerald-950">Ajukan jual emas</p>
 
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
 
                 Setelah disetujui · +{sellEnergyGain || "—"} ⚡
 
@@ -673,7 +673,7 @@ export function ChildGoldSavingsSection({
 
         <div className="space-y-1.5">
 
-          <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+          <p className="px-1 font-kid text-lg font-semibold text-stone-900">
 
             Riwayat
 
@@ -705,7 +705,7 @@ export function ChildGoldSavingsSection({
 
                       {statusNote ? (
 
-                        <span className="ml-1 text-[10px] font-medium text-amber-700">
+                        <span className="ml-1 text-xs font-medium text-amber-700">
 
                           · {statusNote}
 
@@ -715,7 +715,7 @@ export function ChildGoldSavingsSection({
 
                     </p>
 
-                    <p className="text-[10px] text-muted-foreground">{formatTxDate(tx.created_at)}</p>
+                    <p className="text-xs text-muted-foreground">{formatTxDate(tx.created_at)}</p>
 
                   </div>
 

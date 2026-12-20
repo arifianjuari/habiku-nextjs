@@ -31,18 +31,18 @@ export function ChildBroadcastSticky({
 
   return (
     <section
-      className="rounded-3xl border border-primary/15 bg-[color-mix(in_srgb,var(--primary)_10%,white)] p-4"
+      className="relative rounded-[1.75rem] border-2 border-sky-200 bg-sky-50 p-4 shadow-[0_4px_0_#bae6fd]"
       aria-labelledby="child-home-sticky"
     >
       <div className="flex items-start gap-2.5">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-500 text-white">
           <MessageCircleHeart className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 space-y-1">
-          <h2 id="child-home-sticky" className="text-sm font-semibold text-foreground">
+          <h2 id="child-home-sticky" className="font-kid text-base font-semibold text-sky-900">
             Pesan dari Papa/Mama
           </h2>
-          <p className="text-sm leading-relaxed text-foreground text-pretty">{message}</p>
+          <p className="text-base leading-relaxed text-stone-800 text-pretty">{message}</p>
         </div>
       </div>
       <Button
@@ -50,9 +50,9 @@ export function ChildBroadcastSticky({
         variant="outline"
         disabled={isPending}
         onClick={handleThanks}
-        className="mt-3 h-11 w-full cursor-pointer rounded-2xl border-primary/20 bg-white font-semibold"
+        className="mt-3 h-12 w-full cursor-pointer rounded-2xl border-2 border-sky-200 bg-white font-kid text-base font-semibold text-sky-900 hover:bg-sky-100"
       >
-        {isPending ? "Mengirim..." : "Kirim terima kasih"}
+        {isPending ? "Mengirim..." : "Kirim terima kasih 💌"}
       </Button>
     </section>
   );

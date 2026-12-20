@@ -1,29 +1,34 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
 import { useChildTargetsData } from "@/lib/hooks/use-child-targets-data";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
-import { AnimatePresence, m } from "@/lib/motion";
+import { m } from "@/lib/motion";
 import { ChildMotionRoot } from "@/components/child/child-motion-root";
-import {
-  Target,
-  Gift,
-  Award,
-  Zap,
-  Sparkles,
-  Trophy,
-  History,
-  TrendingUp,
-  Heart,
-  ChevronRight,
-  Flame,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import type { Goal } from "@/types/database";
 import { ChildGoalClaimPanel } from "@/components/child/child-goal-claim-panel";
 import { ChildGoalMoveEnergy } from "@/components/child/child-goal-move-energy";
+import {
+  KidCard,
+  KidChip,
+  KidEmptyState,
+  KidLinkButton,
+  KidPageHeader,
+  KidProgressBar,
+  KidRing,
+  KidSectionTitle,
+} from "@/components/child/ui/kid-ui";
+import { formatEnergy } from "@/lib/child/format-energy";
+
+/** Kalimat penyemangat sesuai seberapa dekat target. */
+function cheerFor(percent: number): string {
+  if (percent >= 75) return "Sedikit lagi! 🔥";
+  if (percent >= 50) return "Sudah lewat separuh! 💪";
+  if (percent >= 25) return "Terus isi ya! 🌱";
+  if (percent > 0) return "Awal yang bagus! ✨";
+  return "Ayo mulai isi! 🚀";
+}
 
 export function ChildTargetsView() {
   const { profileId } = useChildModeStore();
@@ -35,261 +40,177 @@ export function ChildTargetsView() {
 
   if (!data) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-center text-sm text-emerald-800">
-        Gagal memuat target. Coba refresh halaman.
-      </div>
+      <KidEmptyState emoji="🙈" title="Target gagal dimuat" className="mt-6">
+        Muat ulang halaman, lalu coba lagi.
+      </KidEmptyState>
     );
   }
 
   const { goals, totalPoints, goalSaveEnabled } = data;
   const activeGoals = goals.filter((g) => g.status === "active");
   const readyToClaimGoals = goals.filter((g) => g.status === "ready_to_claim");
-  const completedGoals = goals.filter((g) => g.status === "completed");
+  const completedCount = goals.filter((g) => g.status === "completed").length;
   const archivedGoals = goals.filter((g) => g.status === "archived");
 
   return (
     <ChildMotionRoot>
-    <div className="relative space-y-6" data-fetching={isFetching ? "" : undefined}>
-      <ChildFetchingIndicator isFetching={isFetching && !!data} />
-      {/* 1. Header Area */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900 leading-none mb-1">
-            Target & Hadiahku 🎁
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Pindahkan energi dari dompet ke target impianmu.
-          </p>
-        </div>
-        <div className="flex flex-col items-end rounded-2xl bg-amber-50 border border-amber-200/50 px-3 py-1.5 shadow-sm">
-          <span className="text-[9px] font-bold uppercase tracking-wide text-amber-700">Dompet</span>
-          <span className="flex items-center gap-1 text-xs font-extrabold text-amber-950">
-            <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500 shrink-0" aria-hidden />
-            {totalPoints} ⚡
-          </span>
-        </div>
-      </div>
+      <div className="relative space-y-5" data-fetching={isFetching ? "" : undefined}>
+        <ChildFetchingIndicator isFetching={isFetching && !!data} />
 
-      {readyToClaimGoals.length > 0 ? (
-        <div className="space-y-3">
-          <h3 className="flex items-center gap-1.5 px-1 text-xs font-bold uppercase tracking-wider text-emerald-600">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            Siap Dipilih!
-          </h3>
-          {readyToClaimGoals.map((goal) => (
-            <Card key={goal.id} className="overflow-hidden border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 to-white shadow-md">
-              <CardContent className="space-y-3 p-5">
-                <div>
-                  <h4 className="font-heading text-sm font-black text-slate-900">{goal.title}</h4>
-                  <p className="text-xs text-emerald-800">
-                    {goal.current_hp}/{goal.target_hp} energi terkumpul — pilih langkah selanjutnya:
-                  </p>
-                </div>
-                <ChildGoalClaimPanel goal={goal} goalSaveEnabled={goalSaveEnabled} />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : null}
-
-      {/* 2. Active Target Progress Card */}
-      <div className="space-y-3">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-          <Target className="h-3.5 w-3.5 text-emerald-600" />
-          Target Aktif Saat Ini
-        </h3>
-
-        {activeGoals.length === 0 ? (
-          <div className="flex flex-col items-center justify-center p-8 text-center rounded-3xl border border-dashed border-slate-200 bg-white/40 backdrop-blur-sm space-y-3">
-            <Trophy className="h-8 w-8 text-slate-300" />
-            <div className="space-y-1">
-              <h4 className="text-xs font-bold text-slate-700">Belum Ada Target Aktif</h4>
-              <p className="text-[10px] text-slate-400 max-w-[220px]">
-                Bicarakan dengan Papa atau Mama untuk membuat target hadiah, lalu isi dengan energi dari dompetmu.
-              </p>
+        <KidPageHeader
+          emoji="🎯"
+          tone="rose"
+          title="Target"
+          subtitle="Isi hadiah impianmu dengan energi."
+          aside={
+            <div className="flex shrink-0 flex-col items-end rounded-2xl border-2 border-amber-200 bg-amber-50 px-3 py-1.5">
+              <span className="text-xs font-semibold text-amber-800">Dompet</span>
+              <span className="font-kid text-lg font-semibold tabular-nums leading-tight text-stone-900">
+                ⚡ {formatEnergy(totalPoints)}
+              </span>
             </div>
-          </div>
-        ) : (
-          <div className="grid gap-4">
-            {activeGoals.map((goal) => {
-              const progress = Math.min(100, (goal.current_hp / goal.target_hp) * 100);
+          }
+        />
+
+        {readyToClaimGoals.length > 0 ? (
+          <section aria-labelledby="targets-ready" className="space-y-3">
+            <KidSectionTitle id="targets-ready" emoji="🎉" className="mb-0">
+              Hadiah siap diklaim!
+            </KidSectionTitle>
+            {readyToClaimGoals.map((goal) => (
+              <m.div
+                key={goal.id}
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="rounded-[1.75rem] border-2 border-emerald-300 bg-gradient-to-br from-emerald-100 via-emerald-50 to-white p-4 shadow-[0_4px_0_#6ee7b7]"
+              >
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-white text-4xl shadow-[0_3px_0_#a7f3d0]">
+                    🎁
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-kid text-xl font-bold leading-snug text-stone-900">{goal.title}</p>
+                    <p className="text-sm text-emerald-800">
+                      ⚡ {formatEnergy(goal.current_hp)} terkumpul. Kamu berhasil!
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4">
+                  <ChildGoalClaimPanel goal={goal} goalSaveEnabled={goalSaveEnabled} />
+                </div>
+              </m.div>
+            ))}
+          </section>
+        ) : null}
+
+        <section aria-labelledby="targets-active" className="space-y-3">
+          <KidSectionTitle id="targets-active" emoji="🚩" className="mb-0">
+            Sedang dikejar
+          </KidSectionTitle>
+
+          {activeGoals.length === 0 ? (
+            <KidEmptyState emoji="🌟" title="Belum ada target aktif">
+              Ngobrol dengan Papa atau Mama untuk memilih hadiah impian, lalu isi dengan energi dari dompetmu.
+            </KidEmptyState>
+          ) : (
+            activeGoals.map((goal, index) => {
+              const progress =
+                goal.target_hp > 0 ? Math.min(100, (goal.current_hp / goal.target_hp) * 100) : 0;
               const isReady = goal.current_hp >= goal.target_hp;
+              const remaining = Math.max(0, goal.target_hp - goal.current_hp);
 
               return (
                 <m.div
                   key={goal.id}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: Math.min(index, 5) * 0.05 }}
                 >
-                  <Card
-                    className="overflow-hidden border bg-gradient-to-br from-white to-rose-50/10 shadow-md rounded-3xl relative"
-                  >
-                    {isReady && (
-                      <div className="absolute top-2 right-2">
-                        <m.div
-                          animate={{ scale: [1, 1.1, 1] }}
-                          transition={{ repeat: Infinity, duration: 1.5 }}
-                        >
-                          <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold border-none text-[9px] px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-sm">
-                            <Sparkles className="h-2.5 w-2.5 fill-white" />
-                            SIAP KLAIM!
-                          </Badge>
-                        </m.div>
+                  <KidCard>
+                    <div className="flex items-center gap-4">
+                      <KidRing value={progress} tone={isReady ? "green" : "rose"} label={`Progres ${goal.title}`}>
+                        <span aria-hidden className="text-3xl leading-none">
+                          {isReady ? "🎁" : "🎀"}
+                        </span>
+                      </KidRing>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-kid text-xl font-semibold leading-snug text-stone-900">{goal.title}</p>
+                        <p className="mt-0.5 text-sm font-medium text-rose-700">
+                          {isReady ? "Penuh! Siap diklaim 🎉" : cheerFor(progress)}
+                        </p>
                       </div>
-                    )}
-                    <CardContent className="p-5 space-y-4">
-                      <div className="flex gap-3 items-start">
-                        <div className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
-                          isReady ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
-                        } shadow-inner`}>
-                          <Gift className="h-6 w-6 animate-pulse" />
-                        </div>
-                        <div className="space-y-1 flex-1 min-w-0">
-                          <h4 className="text-sm font-black text-slate-900 leading-snug truncate">
-                            {goal.title}
-                          </h4>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-muted-foreground font-semibold">
-                              Target Hadiah
-                            </span>
-                            <span className="text-[8px] bg-rose-50 text-rose-700 font-bold px-1.5 py-0.2 rounded-full border border-rose-100/50">
-                              Petualangan
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                    </div>
 
-                      {/* Progress Bar & Numerical values */}
-                      <div className="space-y-2 rounded-2xl bg-slate-50/50 border border-slate-100 p-3">
-                        <div className="flex justify-between items-center text-[10px] font-bold text-slate-700">
-                          <span className="flex items-center gap-0.5">
-                            <TrendingUp className="h-3 w-3 text-slate-400" />
-                            Progres Energi
-                          </span>
-                          <span className={`${isReady ? "text-emerald-700 font-black" : "text-rose-700 font-extrabold"}`}>
-                            {goal.current_hp} / {goal.target_hp} ⚡ ({Math.round(progress)}%)
-                          </span>
-                        </div>
-
-                        <div className="relative h-3 w-full overflow-hidden rounded-full bg-slate-100">
-                          <div
-                            className={`h-full rounded-full transition-all duration-500 ease-out bg-gradient-to-r ${
-                              isReady
-                                ? "from-emerald-500 to-teal-400 shadow-md"
-                                : "from-rose-500 to-pink-500"
-                            }`}
-                            style={{ width: `${progress}%` }}
-                          />
-                        </div>
-
-                        <span className="text-[9px] text-slate-400 block italic leading-none">
-                          {isReady
-                            ? "Keren! Tunjukkan ini ke Papa/Mama untuk ditukarkan hadiah aslinya! 🎉"
-                            : `${goal.target_hp - goal.current_hp} ⚡ lagi untuk menebus target ini.`}
+                    <div className="mt-4">
+                      <div className="mb-1.5 flex items-baseline justify-between gap-2 text-sm">
+                        <span className="font-kid text-base font-semibold tabular-nums text-stone-900">
+                          ⚡ {formatEnergy(goal.current_hp)}
+                          <span className="text-stone-500"> / {formatEnergy(goal.target_hp)}</span>
+                        </span>
+                        <span className="font-kid text-base font-semibold tabular-nums text-rose-700">
+                          {Math.floor(progress)}%
                         </span>
                       </div>
+                      <KidProgressBar value={progress} tone={isReady ? "green" : "rose"} label={`Progres target ${goal.title}`} />
+                      {!isReady ? (
+                        <p className="mt-2 text-sm text-stone-600">
+                          Kurang <strong className="text-stone-900">{formatEnergy(remaining)} ⚡</strong> lagi
+                          {totalPoints >= remaining && remaining > 0 ? " — isi dompetmu cukup!" : "."}
+                        </p>
+                      ) : null}
+                    </div>
 
+                    <div className="mt-4">
                       <ChildGoalMoveEnergy goal={goal} walletBalance={totalPoints} />
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </KidCard>
                 </m.div>
               );
-            })}
-          </div>
-        )}
-      </div>
+            })
+          )}
+        </section>
 
-      {/* 3. Garden of Completed Targets (Kebun Energi) */}
-      <div className="space-y-3 pt-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-          <Award className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-          Kebun Energiku (Hadiah yang Pernah Dicapai)
-        </h3>
-
-        {completedGoals.length === 0 ? (
-          <div className="text-center py-6 rounded-3xl border border-dashed border-slate-200 bg-white/40 backdrop-blur-sm text-slate-400 text-[10px] p-4">
-            Kamu belum pernah menuntaskan target hadiah sebelumnya. Semangat kumpulkan energi untuk melengkapi piala pertamamu!
-          </div>
-        ) : (
-          <div className="grid gap-2.5">
-            {completedGoals.map((goal) => (
-              <Card
-                key={goal.id}
-                className="border border-emerald-100 bg-emerald-50/10 rounded-2xl overflow-hidden"
-              >
-                <CardContent className="p-3.5 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100">
-                      <Trophy className="h-5 w-5" />
-                    </div>
-                    <div className="space-y-0.5">
-                      <h4 className="font-bold text-xs text-slate-900 leading-snug truncate max-w-[180px]">
-                        {goal.title}
-                      </h4>
-                      <p className="text-[9px] text-emerald-700/80 font-bold flex items-center gap-0.5 leading-none">
-                        <Sparkles className="h-2.5 w-2.5 fill-emerald-100" />
-                        Telah Berhasil Ditebus!
-                      </p>
-                    </div>
-                  </div>
-
-                  <span className="text-xs font-extrabold text-emerald-800 bg-emerald-100/60 rounded-lg px-2.5 py-1 text-[10px]">
-                    🏆 {goal.target_hp} ⚡
-                  </span>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Pending / Archived Goals (Daftar Impian) */}
-      <div className="space-y-3 pt-2">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 flex items-center gap-1.5">
-          <Heart className="h-3.5 w-3.5 text-violet-500 fill-violet-50" />
-          Daftar Impian Berikutnya ({archivedGoals.length})
-        </h3>
-
-        {archivedGoals.length === 0 ? (
-          <div className="text-center py-5 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-[10px] bg-slate-50/20">
-            Tidak ada target cadangan yang disiapkan.
-          </div>
-        ) : (
-          <div className="grid gap-2">
+        {archivedGoals.length > 0 ? (
+          <section aria-labelledby="targets-dreams" className="space-y-3">
+            <KidSectionTitle id="targets-dreams" emoji="💭" className="mb-0">
+              Impian berikutnya
+            </KidSectionTitle>
             {archivedGoals.map((goal) => (
-              <Card
+              <div
                 key={goal.id}
-                className="border border-slate-150 bg-white/80 rounded-xl"
+                className="rounded-[1.5rem] border-2 border-dashed border-[#E9DAC4] bg-white/80 p-3"
               >
-                <CardContent className="p-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Gift className="h-4 w-4 text-slate-400 shrink-0" />
-                    <div className="min-w-0">
-                      <span className="font-bold text-slate-700 text-xs block leading-none mb-1 truncate">
-                        {goal.title}
-                      </span>
-                      <span className="text-[9px] text-slate-400 block font-semibold leading-none">
-                        {goal.current_hp > 0
-                          ? `Terisi ${goal.current_hp}/${goal.target_hp} ⚡`
-                          : `Dibutuhkan: ${goal.target_hp} ⚡`}
-                      </span>
-                    </div>
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-stone-100 text-2xl">
+                    💭
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-kid text-base font-semibold text-stone-900">{goal.title}</p>
+                    <p className="text-sm text-stone-600">
+                      {goal.current_hp > 0
+                        ? `Masih ada ⚡ ${formatEnergy(goal.current_hp)} di sini`
+                        : `Butuh ⚡ ${formatEnergy(goal.target_hp)}`}
+                    </p>
                   </div>
-                  <Badge className="bg-slate-50 text-slate-500 hover:bg-slate-50 border-slate-200 text-[9px] font-bold">
-                    Antrean
-                  </Badge>
-                </CardContent>
+                  <KidChip tone="stone">Antre</KidChip>
+                </div>
                 {goal.current_hp > 0 ? (
-                  <div className="px-3 pb-3">
+                  <div className="mt-3">
                     <ChildGoalMoveEnergy goal={goal} walletBalance={totalPoints} allowFill={false} />
                   </div>
                 ) : null}
-              </Card>
+              </div>
             ))}
-          </div>
-        )}
+          </section>
+        ) : null}
+
+        {/* Hadiah yang sudah tercapai tinggal di Kebun, tidak diulang di sini. */}
+        <KidLinkButton href="/child/garden" tone="plain" block>
+          <span aria-hidden>🏆</span>
+          {completedCount > 0 ? `Hadiah tercapai (${completedCount})` : "Kebun hadiahku"}
+          <ChevronRight className="size-5" aria-hidden />
+        </KidLinkButton>
       </div>
-    </div>
     </ChildMotionRoot>
   );
 }

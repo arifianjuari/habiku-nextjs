@@ -3,87 +3,67 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
+import { CheckCircle2, ChevronRight, Clock, Lightbulb } from "lucide-react";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
 import { prefetchChildTask } from "@/lib/child/prefetch-child-queries";
 import { useChildMissionsData } from "@/lib/hooks/use-child-missions-data";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
 import { ChildMissionRequestDialog } from "@/components/child/child-mission-request-dialog";
-import { AnimatePresence, m } from "@/lib/motion";
+import { m } from "@/lib/motion";
 import { ChildMotionRoot } from "@/components/child/child-motion-root";
 import {
-  BookOpen,
-  GraduationCap,
-  Sparkles,
-  Dumbbell,
-  Droplet,
-  CheckCircle,
-  Clock,
-  Zap,
-  HelpCircle,
-  ChevronRight,
-  Lightbulb,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+  KidCard,
+  KidChip,
+  KidEmptyState,
+  KidPageHeader,
+  KidProgressBar,
+  KidSectionTitle,
+  kidButtonClass,
+} from "@/components/child/ui/kid-ui";
 import {
   formatMaxSubmissionsLabel,
   getFrequencyDisplayLabel,
   normalizeFrequencyForParentForm,
 } from "@/lib/tasks/mission-frequency";
 import { isUnpaidReward } from "@/lib/energy";
-const CATEGORY_CONFIG: Record<
-  string,
-  {
-    label: string;
-    icon: any;
-    color: string;
-    bgLight: string;
-    border: string;
-    gradient: string;
-  }
-> = {
-  ibadah: {
-    label: "Ibadah",
-    icon: Sparkles,
-    color: "text-violet-600",
-    bgLight: "bg-violet-50/80",
-    border: "border-violet-100",
-    gradient: "from-violet-500 to-indigo-600",
-  },
-  belajar: {
-    label: "Belajar",
-    icon: GraduationCap,
-    color: "text-amber-600",
-    bgLight: "bg-amber-50/80",
-    border: "border-amber-100",
-    gradient: "from-amber-400 to-orange-500",
-  },
-  kebersihan: {
-    label: "Kebersihan",
-    icon: Droplet,
-    color: "text-cyan-600",
-    bgLight: "bg-cyan-50/80",
-    border: "border-cyan-100",
-    gradient: "from-cyan-400 to-blue-500",
-  },
-  olahraga: {
-    label: "Olahraga",
-    icon: Dumbbell,
-    color: "text-emerald-600",
-    bgLight: "bg-emerald-50/80",
-    border: "border-emerald-100",
-    gradient: "from-emerald-400 to-teal-500",
-  },
-  lainnya: {
-    label: "Lainnya",
-    icon: HelpCircle,
-    color: "text-slate-600",
-    bgLight: "bg-slate-50/80",
-    border: "border-slate-100",
-    gradient: "from-slate-400 to-slate-600",
-  },
+import { formatEnergy } from "@/lib/child/format-energy";
+import type { TaskWithStatus } from "@/lib/child/fetch-child-data";
+import { cn } from "@/lib/utils";
+
+const CATEGORY_CONFIG: Record<string, { label: string; emoji: string; well: string; text: string }> = {
+  ibadah: { label: "Ibadah", emoji: "🤲", well: "bg-violet-100", text: "text-violet-800" },
+  belajar: { label: "Belajar", emoji: "📚", well: "bg-amber-100", text: "text-amber-800" },
+  kebersihan: { label: "Kebersihan", emoji: "🧹", well: "bg-cyan-100", text: "text-cyan-800" },
+  olahraga: { label: "Olahraga", emoji: "⚽", well: "bg-emerald-100", text: "text-emerald-800" },
+  lainnya: { label: "Lainnya", emoji: "✨", well: "bg-stone-100", text: "text-stone-700" },
 };
+
+function RewardBadge({ points, muted = false }: { points: number; muted?: boolean }) {
+  if (isUnpaidReward(points)) {
+    return <KidChip tone="stone">Tanpa energi</KidChip>;
+  }
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-0.5 rounded-full px-2.5 py-1 font-kid text-base font-semibold tabular-nums",
+        muted ? "bg-stone-100 text-stone-500" : "bg-amber-100 text-amber-900",
+      )}
+    >
+      +{formatEnergy(points)}
+      <span aria-hidden>⚡</span>
+      <span className="sr-only">energi</span>
+    </span>
+  );
+}
+
+type MissionGroup = "todo" | "waiting" | "done";
+
+function groupOf(task: TaskWithStatus): MissionGroup {
+  const isLimitReached = task.submissionsToday >= task.max_submissions_per_period;
+  if (!isLimitReached) return "todo";
+  return task.isPendingToday ? "waiting" : "done";
+}
 
 export function ChildMissionsView() {
   const queryClient = useQueryClient();
@@ -102,232 +82,237 @@ export function ChildMissionsView() {
     return <PageLoadingSkeleton variant="child" className="min-h-[50vh]" />;
   }
 
+  const todo = tasks
+    .filter((t) => groupOf(t) === "todo")
+    .toSorted((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+  const waiting = tasks.filter((t) => groupOf(t) === "waiting");
+  const done = tasks.filter((t) => groupOf(t) === "done");
+  const doneToday = tasks.filter((t) => t.isCompletedToday).length;
+  const progress = tasks.length > 0 ? (doneToday / tasks.length) * 100 : 0;
+
+  const renderMeta = (task: TaskWithStatus) => {
+    const config = CATEGORY_CONFIG[task.category] ?? CATEGORY_CONFIG.lainnya;
+    // Di kartu cukup frekuensi; batas kirim muncul hanya bila lebih dari sekali.
+    const frequency = task.frequency_type
+      ? `${getFrequencyDisplayLabel(task.frequency_type)}${task.max_submissions_per_period > 1 ? ` · ${task.max_submissions_per_period}x` : ""}`
+      : null;
+    return (
+      <p className="mt-0.5 truncate text-sm text-stone-600">
+        <span className={cn("font-semibold", config.text)}>{config.label}</span>
+        {frequency ? ` · ${frequency}` : null}
+      </p>
+    );
+  };
+
   return (
     <ChildMotionRoot>
-    <div className="relative space-y-4" data-fetching={isFetching ? "" : undefined}>
-      <ChildFetchingIndicator isFetching={isFetching && tasks.length > 0} />
-      {/* Page Header */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h2 className="font-heading text-xl font-black text-slate-900 tracking-tight leading-none">
-            Misi Harian Kamu 🎯
-          </h2>
-          <p className="text-xs font-medium text-slate-500">
-            Selesaikan misi harian di bawah ini untuk mendapatkan energi!
-          </p>
-        </div>
-        <Button
-          type="button"
-          size="xs"
-          onClick={() => setRequestOpen(true)}
-          className="shrink-0 rounded-lg bg-amber-500 font-bold text-white hover:bg-amber-600"
-        >
-          <Lightbulb className="mr-1 h-3.5 w-3.5" aria-hidden />
-          Ajukan
-        </Button>
-      </div>
+      <div className="relative space-y-5" data-fetching={isFetching ? "" : undefined}>
+        <ChildFetchingIndicator isFetching={isFetching && tasks.length > 0} />
 
-      {pendingRequests.length > 0 ? (
-        <div className="space-y-1.5">
-          <p className="text-[9px] font-extrabold uppercase tracking-wide text-amber-700">
-            Menunggu ortu ({pendingRequests.length})
-          </p>
-          <div className="flex flex-col gap-1.5">
-            {pendingRequests.map((request) => {
-              const freqType = request.requested_frequency_type ?? "daily";
-              const meta = `${getFrequencyDisplayLabel(freqType)} · ${formatMaxSubmissionsLabel(
-                request.requested_max_submissions_per_period ?? 1,
-                normalizeFrequencyForParentForm(freqType),
-              )}${request.note ? ` · ${request.note}` : ""}`;
+        <KidPageHeader
+          emoji="🚀"
+          tone="green"
+          title="Misi"
+          subtitle="Kerjakan, kirim, lalu dapat energi!"
+          aside={
+            <button
+              type="button"
+              onClick={() => setRequestOpen(true)}
+              className={cn(kidButtonClass("amber"), "min-h-11 px-3 text-sm")}
+            >
+              <Lightbulb className="size-4" aria-hidden />
+              Ajukan
+            </button>
+          }
+        />
 
-              return (
-                <Card
-                  key={request.id}
-                  className="!gap-0 overflow-hidden rounded-xl border border-amber-200 bg-amber-50/90 !py-0 shadow-sm"
-                >
-                  <CardContent className="!px-2.5 !py-2">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-500 text-white">
-                        <Clock className="h-3.5 w-3.5" aria-hidden />
-                      </div>
-                      <div className="min-w-0 flex-1 leading-none">
-                        <div className="flex items-baseline justify-between gap-1">
-                          <p className="truncate text-[13px] font-bold text-slate-900">
-                            {request.title}
-                          </p>
-                          {isUnpaidReward(request.requested_reward_points) ? (
-                            <span className="shrink-0 text-[9px] font-bold text-amber-800/80">
-                              Tanpa energi
-                            </span>
-                          ) : (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
-                              <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" aria-hidden />
-                              +{request.requested_reward_points}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-[9px] font-medium text-amber-800/90">
-                          {meta}
-                        </p>
-                        <p className="mt-0.5 text-[8px] font-semibold text-amber-600">
-                          Menunggu persetujuan ortu
-                        </p>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
+        {tasks.length > 0 ? (
+          <KidCard className="py-3.5">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <p className="font-kid text-base font-semibold text-stone-900">Hari ini</p>
+              <p className="font-kid text-base font-semibold tabular-nums text-emerald-700">
+                {doneToday} dari {tasks.length} selesai
+              </p>
+            </div>
+            <KidProgressBar value={progress} tone="green" label="Misi hari ini yang selesai" />
+            {todo.length === 0 ? (
+              <p className="mt-2 text-sm font-medium text-stone-700">
+                {waiting.length > 0
+                  ? "Semua sudah kamu kirim. Tunggu Papa/Mama mengecek ya!"
+                  : "Hebat, semua misi hari ini beres! 🎉"}
+              </p>
+            ) : null}
+          </KidCard>
+        ) : null}
 
-      <ChildMissionRequestDialog
-        open={requestOpen}
-        onOpenChange={setRequestOpen}
-        profileId={profileId}
-      />
+        <ChildMissionRequestDialog open={requestOpen} onOpenChange={setRequestOpen} profileId={profileId} />
 
-      {/* Missions Grid */}
-      {tasks.length === 0 ? (
-        <Card
-          size="sm"
-          className="flex flex-col items-center justify-center space-y-2.5 rounded-3xl border border-dashed border-slate-200 bg-white/40 py-0 text-center backdrop-blur-sm"
-        >
-          <CardContent className="flex flex-col items-center space-y-2.5 p-5">
-          <div className="h-12 w-12 rounded-full bg-slate-50 flex items-center justify-center border border-slate-100 text-slate-400">
-            <BookOpen className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <h4 className="text-xs font-bold text-slate-700">Misi Masih Kosong</h4>
-            <p className="text-[10px] text-slate-400 max-w-[220px]">
-              Minta Papa atau Mama untuk menambahkan misi baru di dasbor orang tua ya!
-            </p>
-          </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {tasks.map((task) => {
-            const config = CATEGORY_CONFIG[task.category] || CATEGORY_CONFIG.lainnya;
-            const Icon = config.icon;
-            // Konsep v2 · K11: sorotan hanya penanda, tanpa pengali energi.
-            const rewardPoints = task.reward_points;
-            const isLimitReached = task.submissionsToday >= task.max_submissions_per_period;
-            const frequencyLabel = task.frequency_type
-              ? `${getFrequencyDisplayLabel(task.frequency_type)} · ${formatMaxSubmissionsLabel(task.max_submissions_per_period, task.frequency_type)}`
-              : null;
-
-            const statusLabel = task.isCompletedToday
-              ? "Selesai 🎉"
-              : task.isPendingToday
-                ? "Review ortu"
-                : "Belum dikerjakan";
-
-            return (
-              <m.div
-                key={task.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
+        {tasks.length === 0 ? (
+          <KidEmptyState
+            emoji="📝"
+            title="Belum ada misi"
+            action={
+              <button
+                type="button"
+                onClick={() => setRequestOpen(true)}
+                className={kidButtonClass("amber")}
               >
-                <Card
-                  className={`!gap-0 overflow-hidden rounded-xl border !py-0 shadow-sm ${
-                    task.isFeatured
-                      ? "border-amber-300 bg-gradient-to-br from-amber-50/80 to-white ring-1 ring-amber-400/15"
-                      : `${config.border} ${config.bgLight}`
-                  }`}
-                >
-                  <CardContent className="!px-2.5 !py-2">
-                    <div className="flex items-center gap-2">
-                      <div
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-gradient-to-br text-white ${config.gradient}`}
-                      >
-                        <Icon className="h-3.5 w-3.5" />
-                      </div>
+                <Lightbulb className="size-5" aria-hidden />
+                Ajukan misi
+              </button>
+            }
+          >
+            Minta Papa atau Mama menambahkan misi, atau usulkan misimu sendiri.
+          </KidEmptyState>
+        ) : null}
 
-                      <div className="min-w-0 flex-1 leading-none">
-                        <div className="flex items-baseline justify-between gap-1">
-                          <p className="truncate text-[13px] font-bold text-slate-900">
-                            {task.title}
-                          </p>
-                          {isUnpaidReward(rewardPoints) ? (
-                            <span className="shrink-0 text-[9px] font-bold text-slate-500">
-                              Tanpa energi
-                            </span>
-                          ) : (
-                            <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-700">
-                              <Zap className="h-2.5 w-2.5 fill-amber-500 text-amber-500" aria-hidden />
-                              +{rewardPoints}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
-                          <span className={config.color}>{config.label}</span>
-                          {frequencyLabel ? ` · ${frequencyLabel}` : null}
-                          {task.isFeatured ? " · ⭐ Sorotan" : null}
-                        </p>
-                        <p
-                          className={`mt-0.5 truncate text-[8px] font-semibold ${
-                            task.isCompletedToday
-                              ? "text-emerald-600"
-                              : task.isPendingToday
-                                ? "text-amber-600"
-                                : "text-slate-400"
-                          }`}
-                        >
-                          {task.isCompletedToday ? (
-                            <span className="inline-flex items-center gap-0.5">
-                              <CheckCircle className="h-2.5 w-2.5" />
-                              {statusLabel}
-                            </span>
-                          ) : task.isPendingToday ? (
-                            <span className="inline-flex items-center gap-0.5">
-                              <Clock className="h-2.5 w-2.5" />
-                              {statusLabel}
-                            </span>
-                          ) : (
-                            statusLabel
-                          )}
-                        </p>
-                      </div>
-
-                      <div className="shrink-0 self-center">
-                        {isLimitReached ? (
-                          <Button
-                            size="xs"
-                            disabled
-                            variant="secondary"
-                            className="h-6 min-h-0 rounded-md px-2 text-[9px] font-bold text-slate-400"
-                          >
-                            Selesai
-                          </Button>
-                        ) : (
-                          <Link
-                            href={`/child/missions/${task.id}`}
-                            className="inline-flex"
-                            onMouseEnter={() => warmTask(task.id)}
-                            onFocus={() => warmTask(task.id)}
-                            onTouchStart={() => warmTask(task.id)}
-                          >
-                            <Button
-                              size="xs"
-                              className="h-6 min-h-0 rounded-md bg-emerald-700 px-2 text-[9px] font-bold text-white hover:bg-emerald-800"
-                            >
-                              Kerjakan
-                              <ChevronRight className="h-3 w-3" />
-                            </Button>
-                          </Link>
+        {todo.length > 0 ? (
+          <section aria-labelledby="missions-todo">
+            <KidSectionTitle id="missions-todo" emoji="🎯">
+              Ayo kerjakan ({todo.length})
+            </KidSectionTitle>
+            <ul className="space-y-3">
+              {todo.map((task, index) => {
+                const config = CATEGORY_CONFIG[task.category] ?? CATEGORY_CONFIG.lainnya;
+                return (
+                  <m.li
+                    key={task.id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(index, 6) * 0.04 }}
+                  >
+                    <Link
+                      href={`/child/missions/${task.id}`}
+                      onMouseEnter={() => warmTask(task.id)}
+                      onFocus={() => warmTask(task.id)}
+                      onTouchStart={() => warmTask(task.id)}
+                      className={cn(
+                        "kid-press flex min-h-20 items-center gap-3 rounded-[1.5rem] border-2 bg-white p-3 pr-2",
+                        task.isFeatured
+                          ? "border-amber-300 bg-gradient-to-br from-amber-50 to-white shadow-[0_4px_0_#fcd34d]"
+                          : "border-[#F0E4D3] shadow-[0_4px_0_#F0E4D3]",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "flex size-14 shrink-0 items-center justify-center rounded-2xl text-3xl leading-none",
+                          config.well,
                         )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </m.div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+                      >
+                        {config.emoji}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        {task.isFeatured ? (
+                          <span className="mb-0.5 block text-xs font-bold text-amber-700">⭐ Misi sorotan</span>
+                        ) : null}
+                        <span className="block font-kid text-lg font-semibold leading-snug text-stone-900">
+                          {task.title}
+                        </span>
+                        {renderMeta(task)}
+                        {task.isCompletedToday || task.isPendingToday ? (
+                          <span className="mt-1 block text-xs font-semibold text-emerald-700">
+                            {task.isCompletedToday ? "✓ Sudah selesai, boleh lagi" : "⏳ Satu sedang dicek"}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1.5">
+                        <RewardBadge points={task.reward_points} />
+                        <ChevronRight className="size-5 text-stone-400" aria-hidden />
+                      </span>
+                    </Link>
+                  </m.li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {waiting.length > 0 || pendingRequests.length > 0 ? (
+          <section aria-labelledby="missions-waiting">
+            <KidSectionTitle id="missions-waiting" emoji="⏳">
+              Sedang dicek Papa/Mama
+            </KidSectionTitle>
+            <ul className="space-y-2.5">
+              {waiting.map((task) => {
+                const config = CATEGORY_CONFIG[task.category] ?? CATEGORY_CONFIG.lainnya;
+                return (
+                  <li
+                    key={task.id}
+                    className="flex items-center gap-3 rounded-[1.5rem] border-2 border-amber-200 bg-amber-50 p-3"
+                  >
+                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl">
+                      {config.emoji}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-kid text-base font-semibold text-stone-900">{task.title}</span>
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-sm text-amber-800">
+                        <Clock className="size-3.5" aria-hidden />
+                        Sudah dikirim
+                      </span>
+                    </span>
+                    <RewardBadge points={task.reward_points} muted />
+                  </li>
+                );
+              })}
+              {pendingRequests.map((request) => {
+                const freqType = request.requested_frequency_type ?? "daily";
+                const meta = `${getFrequencyDisplayLabel(freqType)} · ${formatMaxSubmissionsLabel(
+                  request.requested_max_submissions_per_period ?? 1,
+                  normalizeFrequencyForParentForm(freqType),
+                )}${request.note ? ` · ${request.note}` : ""}`;
+                return (
+                  <li
+                    key={request.id}
+                    className="flex items-center gap-3 rounded-[1.5rem] border-2 border-dashed border-amber-300 bg-white p-3"
+                  >
+                    <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-amber-100 text-2xl">
+                      💡
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs font-bold text-amber-700">Usulan misi baru</span>
+                      <span className="block font-kid text-base font-semibold text-stone-900">{request.title}</span>
+                      <span className="mt-0.5 block truncate text-sm text-stone-600">{meta}</span>
+                    </span>
+                    <RewardBadge points={request.requested_reward_points} muted />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {done.length > 0 ? (
+          <section aria-labelledby="missions-done">
+            <KidSectionTitle id="missions-done" emoji="🏅">
+              Selesai hari ini
+            </KidSectionTitle>
+            <ul className="space-y-2.5">
+              {done.map((task) => {
+                const config = CATEGORY_CONFIG[task.category] ?? CATEGORY_CONFIG.lainnya;
+                return (
+                  <li
+                    key={task.id}
+                    className="flex items-center gap-3 rounded-[1.5rem] border-2 border-emerald-200 bg-emerald-50 p-3"
+                  >
+                    <span aria-hidden className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white text-2xl">
+                      {config.emoji}
+                      <CheckCircle2 className="absolute -bottom-1 -right-1 size-5 rounded-full bg-white text-emerald-600" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-kid text-base font-semibold text-stone-900">{task.title}</span>
+                      <span className="mt-0.5 block text-sm text-emerald-800">
+                        {task.isCompletedToday ? "Disetujui 🎉" : "Sudah habis untuk hari ini"}
+                      </span>
+                    </span>
+                    <RewardBadge points={task.reward_points} muted={!task.isCompletedToday} />
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </ChildMotionRoot>
   );
 }

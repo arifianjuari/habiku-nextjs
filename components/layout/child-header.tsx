@@ -75,14 +75,23 @@ export function ChildHeader() {
     });
   };
 
+  const displayName = hasMounted ? (profileName ?? "Anak") : "Anak";
+  const initial = displayName.trim().charAt(0).toUpperCase() || "A";
+
   return (
-    <header className="sticky top-0 z-30 border-b border-border/60 bg-white px-4 py-3">
+    <header className="sticky top-0 z-30 bg-[#FFF8EE]/95 px-4 pb-2 pt-3 backdrop-blur">
       <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-primary">Mode Anak</p>
-          <p className="truncate font-heading text-lg font-semibold text-foreground">
-            {hasMounted ? (profileName ?? "Anak") : "Anak"}
-          </p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden
+            className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 font-kid text-lg font-bold text-white shadow-[0_3px_0_#0f766e]"
+          >
+            {initial}
+          </span>
+          <div className="min-w-0 leading-tight">
+            <p className="text-xs font-medium text-stone-500">Mode Anak</p>
+            <p className="truncate font-kid text-lg font-semibold text-stone-900">{displayName}</p>
+          </div>
         </div>
 
         <Dialog
@@ -93,7 +102,8 @@ export function ChildHeader() {
             setPin("");
           }}
         >
-          <DialogTrigger className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border border-primary/20 bg-white px-3 text-xs font-semibold text-foreground transition-colors hover:bg-primary/5 active:bg-primary/10">
+          <DialogTrigger className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-[#F0E4D3] bg-white px-3 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 active:bg-stone-100">
+            <Lock className="size-4" aria-hidden />
             Keluar
           </DialogTrigger>
           <DialogContent className="max-w-xs rounded-2xl border border-border bg-card">

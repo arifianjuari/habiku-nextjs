@@ -32,6 +32,25 @@
   }
 }
 
+/* Mode anak: huruf bulat untuk judul/angka, kanvas krem hangat. */
+@utility font-kid {
+  font-family: var(--font-child), var(--font-heading), system-ui, sans-serif;
+}
+
+@utility kid-press {
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  &:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
