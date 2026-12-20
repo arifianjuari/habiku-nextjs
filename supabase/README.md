@@ -10,7 +10,26 @@ Tipe TypeScript di `types/database.ts` diselaraskan dengan dokumen itu (manual).
 supabase gen types typescript --linked > types/database.ts
 ```
 
-## Setup
+## Setup lokal (disarankan untuk dev)
+
+Prasyarat: [Docker](https://docs.docker.com/get-docker/) + [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) (`brew install supabase/tap/supabase`).
+
+```bash
+supabase start          # migrasi + seed.sql
+supabase status -o env  # URL & kunci → salin ke .env.local
+```
+
+Port API default di repo ini **55321** (bukan 54321) jika CleanMyMac memakai 54321. Studio: http://127.0.0.1:55323
+
+**Akun dev seed:** `parent@habiku.id` / `Password123!` — anak **Adit**, PIN `1234`, misi contoh *Merapikan Tempat Tidur*.
+
+Reset ulang schema + seed:
+
+```bash
+supabase db reset
+```
+
+## Setup remote
 
 1. Salin folder `supabase/migrations` dari repositori aplikasi lama (Expo), atau
 2. `supabase link --project-ref <your-ref>`
