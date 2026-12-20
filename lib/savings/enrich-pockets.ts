@@ -3,63 +3,61 @@ import {
   monthsRemainingUntil,
   projectedInterestTotal,
 } from "@/lib/savings/interest";
+import { RPC } from "@/lib/database/rpc";
 import type { SavingsPocketRow, SavingsPocketWithBalance } from "@/lib/savings/types";
 import type { createClient } from "@/lib/supabase/server";
 import type { AppSupabaseClient } from "@/lib/supabase/types";
 
 type SavingsSupabaseClient = AppSupabaseClient | Awaited<ReturnType<typeof createClient>>;
 
-type SavingsTransactionRow = {
+/**
+ * Baris dari RPC savings_pocket_summaries — dijumlah di database.
+ *
+ * Jangan menjumlah baris savings_transactions di aplikasi: PostgREST memotong
+ * hasil di max_rows (1000), sehingga keluarga dengan riwayat panjang mendapat
+ * saldo/bunga/dana tertahan yang salah tanpa error.
+ */
+type PocketSummaryRow = {
   pocket_id: string;
-  kind: string;
-  amount: number;
-  withdraw_status: string | null;
-  locked_until: string | null;
+  balance: number;
+  reserved: number;
   interest_accrued: number;
-  created_at: string;
+  latest_deposit_locked_until: string | null;
+  has_active_deposit_lock: boolean;
 };
 
-function computeBalanceFromRows(rows: SavingsTransactionRow[]): number {
-  return rows.reduce((sum, row) => {
-    if (row.kind === "deposit" || row.kind === "interest") {
-      return sum + row.amount;
-    }
-    if (row.kind === "withdraw" && row.withdraw_status === "approved") {
-      return sum - row.amount;
-    }
-    return sum;
-  }, 0);
-}
+const EMPTY_SUMMARY: Omit<PocketSummaryRow, "pocket_id"> = {
+  balance: 0,
+  reserved: 0,
+  interest_accrued: 0,
+  latest_deposit_locked_until: null,
+  has_active_deposit_lock: false,
+};
 
-function computeReservedFromRows(rows: SavingsTransactionRow[]): number {
-  return rows
-    .filter((row) => row.kind === "withdraw" && row.withdraw_status === "pending")
-    .reduce((sum, row) => sum + row.amount, 0);
-}
+type RpcCapable = {
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+};
 
-function isPocketLocked(pocket: SavingsPocketRow, rows: SavingsTransactionRow[]): boolean {
-  if (pocket.pocket_type !== "term") return false;
+async function fetchPocketSummaries(
+  supabase: SavingsSupabaseClient,
+  pocketIds: string[],
+): Promise<Map<string, PocketSummaryRow>> {
+  const { data, error } = await (supabase as unknown as RpcCapable).rpc(RPC.savingsPocketSummaries, {
+    p_pocket_ids: pocketIds,
+  });
 
-  const now = Date.now();
-  return rows.some(
-    (row) =>
-      row.kind === "deposit" &&
-      row.locked_until !== null &&
-      new Date(row.locked_until).getTime() > now,
-  );
-}
+  if (error) {
+    console.error("savings_pocket_summaries:", error.message);
+  }
 
-function getLatestDeposit(rows: SavingsTransactionRow[]): SavingsTransactionRow | undefined {
-  return rows
-    .filter((row) => row.kind === "deposit")
-    .toSorted((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0];
-}
-
-/** Total bunga yang sudah diposting ke kantong — jumlah semua baris kind='interest'. */
-function computeInterestAccrued(rows: SavingsTransactionRow[]): number {
-  return rows
-    .filter((row) => row.kind === "interest")
-    .reduce((sum, row) => sum + row.amount, 0);
+  const result = new Map<string, PocketSummaryRow>();
+  for (const row of (Array.isArray(data) ? data : []) as PocketSummaryRow[]) {
+    result.set(row.pocket_id, row);
+  }
+  return result;
 }
 
 export async function enrichPockets(
@@ -68,28 +66,15 @@ export async function enrichPockets(
 ): Promise<SavingsPocketWithBalance[]> {
   if (pockets.length === 0) return [];
 
-  const pocketIds = pockets.map((pocket) => pocket.id);
-  const { data: transactionRows } = await supabase
-    .from("savings_transactions")
-    .select(
-      "pocket_id, kind, amount, withdraw_status, locked_until, interest_accrued, created_at",
-    )
-    .in("pocket_id", pocketIds);
-
-  const rowsByPocket = new Map<string, SavingsTransactionRow[]>();
-  for (const row of transactionRows ?? []) {
-    const existing = rowsByPocket.get(row.pocket_id) ?? [];
-    existing.push(row);
-    rowsByPocket.set(row.pocket_id, existing);
-  }
+  const summaries = await fetchPocketSummaries(
+    supabase,
+    pockets.map((pocket) => pocket.id),
+  );
 
   return pockets.map((pocket) => {
-    const rows = rowsByPocket.get(pocket.id) ?? [];
-    const balance = computeBalanceFromRows(rows);
-    const reserved = computeReservedFromRows(rows);
-    const latestDeposit = getLatestDeposit(rows);
-    const interestAccrued = computeInterestAccrued(rows);
-    const lockedUntil = latestDeposit?.locked_until ?? null;
+    const summary = summaries.get(pocket.id) ?? EMPTY_SUMMARY;
+    const balance = summary.balance ?? 0;
+    const lockedUntil = summary.latest_deposit_locked_until ?? null;
 
     // Mesin akrual berbunga atas SALDO kantong dan bersifat majemuk, jadi basis
     // proyeksi adalah saldo — bukan nominal setoran. Untuk deposito, bunga hanya
@@ -105,10 +90,10 @@ export async function enrichPockets(
     return {
       ...pocket,
       balance,
-      reserved,
-      is_locked: isPocketLocked(pocket, rows),
+      reserved: summary.reserved ?? 0,
+      is_locked: pocket.pocket_type === "term" && summary.has_active_deposit_lock === true,
       locked_until: lockedUntil,
-      interest_accrued: interestAccrued,
+      interest_accrued: summary.interest_accrued ?? 0,
       projected_interest: projectedInterestTotal(balance, pocket, { projectionMonths }),
       projected_interest_months: projectionMonths,
     };

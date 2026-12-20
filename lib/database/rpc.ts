@@ -51,6 +51,7 @@ export const RPC = {
   moveEnergy: "move_energy",
   computeSavableGoalEnergy: "compute_savable_goal_energy",
   computeSavingsPocketBalance: "compute_savings_pocket_balance",
+  savingsPocketSummaries: "savings_pocket_summaries",
   computeGoldBalance: "compute_gold_balance",
   updateGoldPrices: "update_gold_prices",
   requestGoldBuy: "request_gold_buy",
