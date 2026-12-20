@@ -12,7 +12,7 @@ export function ChildFetchingIndicator({
   return (
     <div
       className={cn(
-        "pointer-events-none fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-emerald-600/90 px-3 py-1 text-[10px] font-bold text-white shadow-md",
+        "pointer-events-none fixed left-1/2 top-2 z-50 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-[10px] font-semibold text-primary-foreground",
         className,
       )}
       aria-live="polite"

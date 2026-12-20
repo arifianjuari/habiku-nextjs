@@ -1,5 +1,6 @@
 "use server";
 
+import { getSessionContext } from "@/lib/auth/get-session-context";
 import { RPC } from "@/lib/database/rpc";
 import { childAvatarStoragePath } from "@/lib/storage/child-avatar";
 import { createClient } from "@/lib/supabase/server";
@@ -147,6 +148,39 @@ export async function restoreChildProfileAction(profileId: string) {
   if (error) {
     console.error("restore_child_profile:", error);
     return { error: error.message || "Gagal memulihkan profil anak." };
+  }
+
+  revalidatePath("/parent/profil-anak");
+  revalidatePath("/parent");
+  return { success: true };
+}
+
+export async function reorderChildProfilesAction(profileIds: string[]) {
+  const context = await getSessionContext();
+  if (!context) {
+    return { error: "Sesi tidak valid." };
+  }
+
+  if (!Array.isArray(profileIds) || profileIds.length === 0) {
+    return { error: "Urutan profil anak wajib disertakan." };
+  }
+
+  const uniqueIds = new Set(profileIds);
+  if (uniqueIds.size !== profileIds.length) {
+    return { error: "Urutan profil anak tidak valid." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await (supabase as unknown as {
+    rpc: (
+      name: string,
+      args: { p_profile_ids: string[] },
+    ) => Promise<{ error: { message: string } | null }>;
+  }).rpc(RPC.reorderChildProfiles, { p_profile_ids: profileIds });
+
+  if (error) {
+    console.error("reorder_child_profiles:", error);
+    return { error: error.message || "Gagal menyimpan urutan profil anak." };
   }
 
   revalidatePath("/parent/profil-anak");

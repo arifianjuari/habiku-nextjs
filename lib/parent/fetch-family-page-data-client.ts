@@ -27,6 +27,7 @@ export async function fetchFamilyChildrenClient(
     .select("*")
     .eq("family_id", familyId)
     .is("archived_at", null)
+    .order("sort_order", { ascending: true })
     .order("name", { ascending: true });
 
   return data ?? [];

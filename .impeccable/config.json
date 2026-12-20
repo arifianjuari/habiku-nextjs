@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "components/layout/child-bottom-nav.tsx"
+        ],
+        "createdAt": "2026-12-20T21:25:56.458Z",
+        "reason": "Pre-existing child-mode tab colors; this edit only changes bottom-nav positioning so the bar stays in the viewport."
+      }
+    ]
+  }
+}

@@ -80,6 +80,17 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
+  // JWT bisa tetap lolos getClaims setelah baris auth.sessions hilang.
+  // getUser menolak sesi itu; tanpa cek ini /parent → /login → /parent berputar
+  // dan halaman tidak pernah selesai dirender.
+  if (user && isAuthRoute) {
+    const { data: userData, error: userError } = await supabase.auth.getUser();
+    if (userError || !userData.user) {
+      await supabase.auth.signOut();
+      user = null;
+    }
+  }
+
   const childModeActive = isChildModeActive(request);
 
   if (user && pathname === "/") {

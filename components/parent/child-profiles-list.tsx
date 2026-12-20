@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useRef, useEffect, useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -19,6 +20,8 @@ import {
   TrendingUp,
   Camera,
   Trash2,
+  ChevronUp,
+  ChevronDown,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageToWebp } from "@/lib/images/compress-image";
@@ -48,11 +51,23 @@ import {
   archiveChildProfileAction,
   createChildProfileAction,
   restoreChildProfileAction,
+  reorderChildProfilesAction,
   setChildProfileAvatarPathAction,
   updateChildProfileAction,
 } from "@/app/parent/profil-anak/actions";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
+import { parentQueryKeys } from "@/lib/parent/query-keys";
 import type { ChildProfile } from "@/types/database";
+
+function compareChildProfileOrder(a: ChildProfile, b: ChildProfile) {
+  if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+  return a.name.localeCompare(b.name);
+}
+
+function nextChildSortOrder(children: ChildProfile[]) {
+  if (children.length === 0) return 0;
+  return Math.max(...children.map((child) => child.sort_order)) + 1;
+}
 
 const EMOJI_OPTIONS = ["🦁", "🐼", "🦊", "🐯", "🐨", "🐸", "🐙", "🦄", "🐉", "🧙", "🥷", "🧑‍🚀", "🦸", "🧚"];
 const ACCENT_OPTIONS = ["#8B5CF6", "#10B981", "#3B82F6", "#F59E0B", "#EF4444", "#EC4899"];
@@ -66,9 +81,11 @@ export function ChildProfilesList({
   initialChildren,
   initialArchivedChildren = [],
 }: ChildProfilesListProps) {
+  const queryClient = useQueryClient();
   const [childrenList, setChildrenList] = useState<ChildProfile[]>(initialChildren);
   const [archivedList, setArchivedList] = useState<ChildProfile[]>(initialArchivedChildren);
   const [isPending, startTransition] = useTransition();
+  const [isReordering, setIsReordering] = useState(false);
 
   const avatarPaths = useMemo(
     () => [...childrenList, ...archivedList].map((child) => child.avatar_url),
@@ -141,6 +158,7 @@ export function ChildProfilesList({
           attr_care: 0,
           attr_honesty: 0,
           archived_at: null,
+          sort_order: nextChildSortOrder(childrenList),
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         };
@@ -357,11 +375,39 @@ export function ChildProfilesList({
         toast.success(`Profil ${child.name} berhasil dipulihkan!`);
         setArchivedList((prev) => prev.filter((c) => c.id !== child.id));
         setChildrenList((prev) =>
-          [...prev, { ...child, archived_at: null }].sort((a, b) =>
-            a.name.localeCompare(b.name),
-          ),
+          [...prev, { ...child, archived_at: null }].sort(compareChildProfileOrder),
         );
       }
+    });
+  };
+
+  const handleMoveChild = (index: number, direction: -1 | 1) => {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= childrenList.length || isReordering) {
+      return;
+    }
+
+    const previous = childrenList;
+    const next = [...childrenList];
+    const current = next[index];
+    const swap = next[nextIndex];
+    if (!current || !swap) return;
+
+    next[index] = swap;
+    next[nextIndex] = current;
+    const ordered = next.map((item, order) => ({ ...item, sort_order: order }));
+    setChildrenList(ordered);
+    setIsReordering(true);
+
+    startTransition(async () => {
+      const res = await reorderChildProfilesAction(ordered.map((item) => item.id));
+      setIsReordering(false);
+      if (res?.error) {
+        setChildrenList(previous);
+        toast.error(res.error);
+        return;
+      }
+      void queryClient.invalidateQueries({ queryKey: parentQueryKeys.all });
     });
   };
 
@@ -485,8 +531,14 @@ export function ChildProfilesList({
           </CardContent>
         </Card>
       ) : (
+        <div className="space-y-3">
+          {childrenList.length > 1 ? (
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Urutan ini tampil di beranda. Pakai tombol Naik dan Turun untuk mengubahnya.
+            </p>
+          ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
-          {childrenList.map((child) => {
+          {childrenList.map((child, index) => {
             const age = getAge(child.date_of_birth);
             const accent = child.home_card_accent || "#8B5CF6";
             
@@ -562,10 +614,36 @@ export function ChildProfilesList({
                   />
 
                   <ChildModeEnterDialog profileId={child.id} childName={child.name} />
+
+                  {childrenList.length > 1 ? (
+                    <div className="flex gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        disabled={isPending || isReordering || index === 0}
+                        onClick={() => handleMoveChild(index, -1)}
+                        aria-label={`Naikkan ${child.name}`}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white text-xs font-semibold text-foreground transition-colors hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <ChevronUp className="h-4 w-4" aria-hidden />
+                        Naik
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending || isReordering || index === childrenList.length - 1}
+                        onClick={() => handleMoveChild(index, 1)}
+                        aria-label={`Turunkan ${child.name}`}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white text-xs font-semibold text-foreground transition-colors hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <ChevronDown className="h-4 w-4" aria-hidden />
+                        Turun
+                      </button>
+                    </div>
+                  ) : null}
                 </CardContent>
               </Card>
             );
           })}
+        </div>
         </div>
       )}
 

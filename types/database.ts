@@ -83,16 +83,18 @@ export type Database = {
           attr_care: number;
           attr_honesty: number;
           archived_at: string | null;
+          sort_order: number;
           created_at: string;
           updated_at: string;
         };
         Insert: Omit<
           Database["public"]["Tables"]["child_profiles"]["Row"],
-          "id" | "created_at" | "updated_at"
+          "id" | "created_at" | "updated_at" | "sort_order"
         > & {
           id?: string;
           created_at?: string;
           updated_at?: string;
+          sort_order?: number;
         };
         Update: Partial<Database["public"]["Tables"]["child_profiles"]["Insert"]>;
         Relationships: [];

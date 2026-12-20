@@ -14,9 +14,11 @@ export default function ParentLayout({
 }) {
   return (
     <ParentPageHeaderProvider>
-      <div className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-white">
         <ParentHeaderBar />
-        <div className="mx-auto w-full max-w-lg flex-1 px-4 py-4">{children}</div>
+        <div className="mx-auto min-h-0 w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
+          {children}
+        </div>
         <ParentBottomNavSlot />
       </div>
     </ParentPageHeaderProvider>

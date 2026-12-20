@@ -21,7 +21,7 @@ supabase status -o env  # URL & kunci → salin ke .env.local
 
 Port API default di repo ini **55321** (bukan 54321) jika CleanMyMac memakai 54321. Studio: http://127.0.0.1:55323
 
-**Akun dev seed:** `parent@habiku.id` / `Password123!` — anak **Adit**, PIN `1234`, misi contoh *Merapikan Tempat Tidur*.
+**Akun dev seed:** `parent@habiku.id` / `Password123!` — tiga anak: **Adit** (PIN `1234`), **Bella** (`2345`), **Citra** (`3456`); masing-masing punya target aktif dan satu misi harian.
 
 Reset ulang schema + seed:
 

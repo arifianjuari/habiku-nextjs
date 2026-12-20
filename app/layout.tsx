@@ -56,10 +56,10 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${dmSans.variable} ${poppins.variable} light h-full`}
+      className={`${dmSans.variable} ${poppins.variable} light min-h-dvh`}
       suppressHydrationWarning
     >
-      <body className="min-h-full font-sans antialiased">
+      <body className="min-h-dvh font-sans antialiased">
         <PwaProvider>
           <AppProviders>{children}</AppProviders>
         </PwaProvider>

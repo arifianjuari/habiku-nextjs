@@ -1,13 +1,15 @@
 -- Data dev lokal Habiku — hanya untuk `supabase db reset` / lingkungan lokal.
 -- Akun login: parent@habiku.id / Password123!
--- Anak demo: Adit, PIN 1234
+-- Anak (3): Adit PIN 1234 | Bella PIN 2345 | Citra PIN 3456
 
 create extension if not exists pgcrypto with schema extensions;
 
 -- UUID tetap agar mudah di-debug
 -- parent: 11111111-1111-4111-8111-111111111111
 -- family: 22222222-2222-4222-8222-222222222222
--- child:  33333333-3333-4333-8333-333333333333
+-- child Adit:  33333333-3333-4333-8333-333333333333
+-- child Bella: 33333333-3333-4333-8333-333333333334
+-- child Citra: 33333333-3333-4333-8333-333333333335
 
 insert into auth.users (
   instance_id,
@@ -90,36 +92,54 @@ values (
 )
 on conflict (id) do nothing;
 
-insert into public.child_profiles (
-  id,
-  family_id,
-  name,
-  pin_hash
-)
-values (
-  '33333333-3333-4333-8333-333333333333',
-  '22222222-2222-4222-8222-222222222222',
-  'Adit',
-  extensions.crypt('1234', extensions.gen_salt('bf'))
-)
+insert into public.child_profiles (id, family_id, name, pin_hash)
+values
+  (
+    '33333333-3333-4333-8333-333333333333',
+    '22222222-2222-4222-8222-222222222222',
+    'Adit',
+    extensions.crypt('1234', extensions.gen_salt('bf'))
+  ),
+  (
+    '33333333-3333-4333-8333-333333333334',
+    '22222222-2222-4222-8222-222222222222',
+    'Bella',
+    extensions.crypt('2345', extensions.gen_salt('bf'))
+  ),
+  (
+    '33333333-3333-4333-8333-333333333335',
+    '22222222-2222-4222-8222-222222222222',
+    'Citra',
+    extensions.crypt('3456', extensions.gen_salt('bf'))
+  )
 on conflict (id) do nothing;
 
-insert into public.goals (
-  id,
-  profile_id,
-  title,
-  target_hp,
-  current_hp,
-  status
-)
-values (
-  '55555555-5555-4555-8555-555555555555',
-  '33333333-3333-4333-8333-333333333333',
-  'Sepeda Baru',
-  100,
-  0,
-  'active'
-)
+insert into public.goals (id, profile_id, title, target_hp, current_hp, status)
+values
+  (
+    '55555555-5555-4555-8555-555555555555',
+    '33333333-3333-4333-8333-333333333333',
+    'Sepeda Baru',
+    100,
+    0,
+    'active'
+  ),
+  (
+    '55555555-5555-4555-8555-555555555556',
+    '33333333-3333-4333-8333-333333333334',
+    'Buku Cerita Favorit',
+    80,
+    0,
+    'active'
+  ),
+  (
+    '55555555-5555-4555-8555-555555555557',
+    '33333333-3333-4333-8333-333333333335',
+    'Mainan Robot',
+    120,
+    0,
+    'active'
+  )
 on conflict (id) do nothing;
 
 insert into public.tasks (
@@ -133,15 +153,38 @@ insert into public.tasks (
   max_submissions_per_period,
   is_active
 )
-values (
-  '44444444-4444-4444-8444-444444444444',
-  '33333333-3333-4333-8333-333333333333',
-  'Merapikan Tempat Tidur',
-  'kebersihan',
-  5,
-  'daily',
-  '{}'::jsonb,
-  1,
-  true
-)
+values
+  (
+    '44444444-4444-4444-8444-444444444444',
+    '33333333-3333-4333-8333-333333333333',
+    'Merapikan Tempat Tidur',
+    'kebersihan',
+    5,
+    'daily',
+    '{}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '44444444-4444-4444-8444-444444444445',
+    '33333333-3333-4333-8333-333333333334',
+    'Mengerjakan PR Matematika',
+    'belajar',
+    8,
+    'daily',
+    '{}'::jsonb,
+    1,
+    true
+  ),
+  (
+    '44444444-4444-4444-8444-444444444446',
+    '33333333-3333-4333-8333-333333333335',
+    'Menyapu Ruang Tamu',
+    'kebersihan',
+    6,
+    'daily',
+    '{}'::jsonb,
+    1,
+    true
+  )
 on conflict (id) do nothing;

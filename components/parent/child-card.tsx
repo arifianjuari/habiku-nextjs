@@ -81,52 +81,56 @@ export function ChildCard({
     return (
       <article
         className={cn(
-          "flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border/70 bg-card",
+          "flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-[0_8px_18px_-6px_rgba(15,23,20,0.14)]",
           className,
         )}
       >
-        <div className="flex items-center gap-3 px-3 py-3">
-          <ChildAvatar
-            name={child.name}
-            avatarUrl={child.avatar_url}
-            avatarPreference={child.avatar_preference}
-            avatarEmoji={child.avatar_emoji}
-            accentColor={accentColor}
-            plain
-            className="size-11 shrink-0 rounded-full"
-            fallbackSizeClass="text-sm"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <h3
-                className="truncate font-heading text-sm font-bold leading-tight text-foreground"
-                title={child.name}
-              >
-                {child.name}
-              </h3>
-              <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold tabular-nums text-amber-800">
-                <Zap className="size-3.5 fill-amber-700 text-amber-700" aria-hidden />
-                {points}
-                <span className="sr-only"> energi</span>
-              </span>
+        {/* Bayangan hanya pada kartu utama: ringkasan, aksi, dan profil anak. */}
+        <div
+          className="px-3 pb-2.5 pt-3"
+          style={{ background: buildParentChildCardHeaderWash(accentColor) }}
+        >
+          <div className="flex items-center gap-2.5">
+            <ChildAvatar
+              name={child.name}
+              avatarUrl={child.avatar_url}
+              avatarPreference={child.avatar_preference}
+              avatarEmoji={child.avatar_emoji}
+              accentColor={accentColor}
+              plain
+              className="size-10 shrink-0 rounded-full"
+              fallbackSizeClass="text-sm"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-2">
+                <h3
+                  className="truncate font-heading text-sm font-bold leading-tight text-foreground"
+                  title={child.name}
+                >
+                  {child.name}
+                </h3>
+                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-amber-100 px-1.5 py-0.5 text-xs font-semibold tabular-nums text-amber-800">
+                  <Zap className="size-3 fill-amber-700 text-amber-700" aria-hidden />
+                  {points}
+                  <span className="sr-only"> energi</span>
+                </span>
+              </div>
+              <p className="truncate text-[11px] leading-tight text-muted-foreground">
+                {age !== null ? `${age} tahun` : "Usia belum diisi"}
+                {genderLabel ? ` · ${genderLabel}` : ""}
+              </p>
             </div>
-            <p className="text-xs text-muted-foreground">
-              {age !== null ? `${age} tahun` : "Usia belum diisi"}
-              {genderLabel ? ` · ${genderLabel}` : ""}
-            </p>
           </div>
-        </div>
 
-        <div className="border-t border-border px-3 py-2.5">
           {activeGoal ? (
-            <div className="space-y-1.5">
+            <div className="mt-2.5 space-y-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="min-w-0 truncate text-xs font-semibold text-foreground">
                   {activeGoal.title}
                 </p>
-                <p className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">
+                <p className="shrink-0 text-[11px] font-medium tabular-nums text-muted-foreground">
                   {activeGoal.current_hp}/{activeGoal.target_hp}
-                  <span className="ml-1.5 text-foreground">{goalPercent}%</span>
+                  <span className="ml-1 text-foreground">{goalPercent}%</span>
                 </p>
               </div>
               <div
@@ -138,8 +142,11 @@ export function ChildCard({
                 aria-label={`Progres target ${activeGoal.title}: ${activeGoal.current_hp} dari ${activeGoal.target_hp} energi`}
               >
                 <div
-                  className="h-full rounded-full bg-primary transition-[width] duration-500 motion-reduce:transition-none"
-                  style={{ width: `${goalPercent}%` }}
+                  className="h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none"
+                  style={{
+                    width: `${goalPercent}%`,
+                    background: buildParentChildCardProgressGradient(accentColor),
+                  }}
                 />
               </div>
             </div>
@@ -148,7 +155,7 @@ export function ChildCard({
               type="button"
               onClick={() => navigateTo("/parent/targets")}
               disabled={navPending}
-              className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left transition-colors hover:text-foreground active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-1 flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 text-left transition-colors hover:text-foreground active:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="text-xs text-muted-foreground">Belum ada target aktif</span>
               <span className="shrink-0 text-xs font-semibold text-primary">Atur target</span>
@@ -156,12 +163,12 @@ export function ChildCard({
           )}
         </div>
 
-        <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
+        <div className="mt-auto grid grid-cols-2 divide-x divide-border border-t border-border">
           <button
             type="button"
             disabled={navPending}
             onClick={handleEnterChildModeDirect}
-            className="flex min-h-12 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-primary transition-colors hover:bg-muted/70 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-primary transition-colors hover:bg-muted/70 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             {navPending ? "Membuka…" : "Mode Anak"}
           </button>
@@ -169,7 +176,7 @@ export function ChildCard({
             type="button"
             disabled={navPending}
             onClick={() => navigateTo(`/parent/goal/${child.id}`)}
-            className="flex min-h-12 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted/70 active:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
           >
             {navPending ? "Membuka…" : "Detail"}
           </button>
