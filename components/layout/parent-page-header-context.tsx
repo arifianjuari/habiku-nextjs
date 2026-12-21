@@ -13,9 +13,10 @@ import {
 export type ParentPageHeaderState = {
   title: string;
   description?: string;
-  /** Label waktu beranda (Selamat pagi, dll.) — tampil di sticky header. */
+  /** Label waktu beranda (Selamat pagi, dll.) ditampilkan sebagai eyebrow. */
   timeGreeting?: string;
-  /** Tampilkan tombol kembali di header (mis. sub-halaman dari pengaturan). */
+  eyebrow?: string;
+  infoStrip?: string;
   backHref?: string;
   backLabel?: string;
 };
@@ -65,15 +66,34 @@ export function ParentPageHeaderSync({
   title,
   description,
   timeGreeting,
+  eyebrow,
+  infoStrip,
   backHref,
   backLabel,
 }: ParentPageHeaderState) {
   const { setPageHeader } = useParentPageHeaderContext();
 
   useLayoutEffect(() => {
-    setPageHeader({ title, description, timeGreeting, backHref, backLabel });
+    setPageHeader({
+      title,
+      description,
+      timeGreeting,
+      eyebrow,
+      infoStrip,
+      backHref,
+      backLabel,
+    });
     return () => setPageHeader(null);
-  }, [title, description, timeGreeting, backHref, backLabel, setPageHeader]);
+  }, [
+    title,
+    description,
+    timeGreeting,
+    eyebrow,
+    infoStrip,
+    backHref,
+    backLabel,
+    setPageHeader,
+  ]);
 
   return null;
 }

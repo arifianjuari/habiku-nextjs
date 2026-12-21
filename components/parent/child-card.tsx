@@ -31,7 +31,6 @@ function getAge(dobString: string | null): number | null {
   return age;
 }
 
-/** Kartu anak padat: total energi, rincian per tempat, target utama, dua aksi. */
 export function ChildCard({ child, activeGoal, points, breakdown, className }: ChildCardProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -59,8 +58,11 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
   };
 
   return (
-    <article className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
-      <div className="px-3.5 pb-3 pt-3">
+    <article
+      className={cn("overflow-hidden rounded-2xl border border-[#D9D0BF] bg-[#FBF9F4]", className)}
+      style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}
+    >
+      <div className="px-[14px] pb-3 pt-3">
         <div className="flex items-center gap-3">
           <ChildAvatar
             name={child.name}
@@ -72,60 +74,60 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
             fallbackSizeClass="text-sm"
           />
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-semibold leading-tight text-foreground" title={child.name}>
+            <h3 className="truncate text-[14.5px] font-bold leading-tight text-[#323330]" title={child.name}>
               {child.name}
             </h3>
-            <p className="text-xs text-muted-foreground">{age !== null ? `${age} tahun` : "Usia belum diisi"}</p>
+            <p className="text-[12.5px] text-[#6E6A60]">{age !== null ? `${age} tahun` : "Usia belum diisi"}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-lg font-semibold tabular-nums leading-tight text-foreground">
+            <p className="text-[18px] font-bold tabular-nums leading-tight text-[#323330]">
               {formatEnergy(points)}
-              <span className="ml-0.5 text-sm text-amber-600" aria-hidden>
+              <span className="ml-0.5 text-[13px] text-[#4F6844]" aria-hidden>
                 ⚡
               </span>
             </p>
-            <p className="text-[11px] text-muted-foreground">total energi</p>
+            <p className="text-[11px] font-medium text-[#6E6A60]">total energi</p>
           </div>
         </div>
 
         <ChildEnergyBreakdownView breakdown={breakdown} className="mt-2.5" />
 
-        <div className="mt-2.5 border-t border-border pt-2.5">
+        <div className="mt-2.5 border-t border-[#D9D0BF] pt-2.5">
           {activeGoal ? (
             <div>
-              <div className="flex items-baseline justify-between gap-2 text-xs">
-                <p className="min-w-0 truncate font-medium text-foreground">
-                  <span className="text-muted-foreground">Target: </span>
+              <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
+                <p className="min-w-0 truncate font-semibold text-[#323330]">
+                  <span className="font-medium text-[#6E6A60]">Target: </span>
                   {activeGoal.title}
                 </p>
-                <p className="shrink-0 tabular-nums text-muted-foreground">
+                <p className="shrink-0 tabular-nums text-[#6E6A60]">
                   {formatEnergy(activeGoal.current_hp)}/{formatEnergy(activeGoal.target_hp)} ·{" "}
-                  <span className="font-medium text-foreground">{goalPercent}%</span>
+                  <span className="font-semibold text-[#323330]">{goalPercent}%</span>
                 </p>
               </div>
               <div
-                className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted"
+                className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[#E7E0D2]"
                 role="progressbar"
                 aria-valuenow={goalPercent}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label={`Progres target ${activeGoal.title}`}
               >
-                <div className="h-full rounded-full bg-primary" style={{ width: `${goalPercent}%` }} />
+                <div className="h-full rounded-full bg-[#637B54]" style={{ width: `${goalPercent}%` }} />
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">Belum ada target aktif.</p>
+            <p className="text-[12.5px] text-[#6E6A60]">Belum ada target aktif.</p>
           )}
         </div>
       </div>
 
-      <div className="grid grid-cols-2 divide-x divide-border border-t border-border">
+      <div className="grid grid-cols-2 divide-x divide-[#D9D0BF] border-t border-[#D9D0BF]">
         <button
           type="button"
           disabled={navPending}
           onClick={handleEnterChildMode}
-          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13px] font-medium text-primary transition-colors hover:bg-muted/60 disabled:opacity-50"
+          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13.5px] font-semibold text-[#4F6844] hover:bg-[#E3E8DC] disabled:opacity-50"
         >
           {navPending ? "Membuka…" : "Mode Anak"}
         </button>
@@ -133,7 +135,7 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
           type="button"
           disabled={navPending}
           onClick={() => navigateTo(activeGoal ? `/parent/goal/${child.id}` : "/parent/targets")}
-          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13px] font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
+          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13.5px] font-semibold text-[#323330] hover:bg-[#E7E0D2] disabled:opacity-50"
         >
           {navPending ? "Membuka…" : activeGoal ? "Detail" : "Atur target"}
         </button>

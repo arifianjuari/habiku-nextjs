@@ -30,24 +30,24 @@ export function ParentQuickActions({ pendingCount }: ParentQuickActionsProps) {
   return (
     <nav
       aria-label="Aksi cepat"
-      className="grid grid-cols-4 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card"
+      className="grid grid-cols-4 overflow-hidden rounded-2xl border border-[#D9D0BF] bg-[#FBF9F4]"
     >
       {actions.map(({ href, label, icon: Icon, badge, ariaLabel }) => (
         <Link
           key={href}
           href={href}
           aria-label={ariaLabel}
-          className="flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-foreground transition-colors hover:bg-muted/60 active:bg-muted"
+          className="flex min-h-16 flex-col items-center justify-center gap-1 border-r border-[#D9D0BF] px-1 py-2 text-center text-[#323330] last:border-r-0 hover:bg-[#E7E0D2]"
         >
           <span className="relative">
-            <Icon className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
+            <Icon className="size-5 text-[#4F6844]" strokeWidth={1.75} aria-hidden />
             {badge && badge > 0 ? (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-semibold leading-none text-white">
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#8E4B3A] px-1 text-[10px] font-semibold leading-none text-[#F1EDE4]">
                 {badge > 99 ? "99+" : badge}
               </span>
             ) : null}
           </span>
-          <span className="text-xs font-medium leading-tight">{label}</span>
+          <span className="text-[12px] font-semibold leading-tight">{label}</span>
         </Link>
       ))}
     </nav>

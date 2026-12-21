@@ -17,7 +17,7 @@ export function PaActionBar({ children }: { children: ReactNode }) {
   const slot = useSyncExternalStore(noopSubscribe, getSlot, getServerSlot);
   if (!slot) return null;
   return createPortal(
-    <div className="mx-auto flex w-full max-w-lg items-center gap-2 px-3 py-2">{children}</div>,
+    <div className="mx-auto flex w-full max-w-[420px] items-center gap-2 px-[14px] py-2">{children}</div>,
     slot,
   );
 }
