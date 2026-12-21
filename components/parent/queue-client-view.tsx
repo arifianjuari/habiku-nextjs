@@ -6,8 +6,6 @@ import {
   Check,
   X,
   FileText,
-  Zap,
-  Wallet,
   AlertTriangle,
   Clock,
   Sparkles,
@@ -36,11 +34,9 @@ import { useParentListCache } from "@/lib/hooks/use-parent-list-cache";
 import { useFamilyRealtime } from "@/lib/hooks/use-family-realtime";
 import { usePrefetchChildAvatarUrls } from "@/lib/hooks/use-prefetch-child-avatar-urls";
 import { parentQueryKeys } from "@/lib/parent/query-keys";
-import {
-  buildParentChildCardHeaderWash,
-  resolveHomeCardAccent,
-} from "@/lib/child/resolve-home-card-accent";
-import { cn } from "@/lib/utils";
+import { resolveHomeCardAccent } from "@/lib/child/resolve-home-card-accent";
+import { formatEnergy } from "@/lib/energy/format-energy";
+import { PaEmpty } from "@/components/parent/ui/pa-ui";
 import type { ChildProfile, Goal, Task } from "@/types/database";
 
 interface QueueItem {
@@ -81,7 +77,7 @@ function stripLegacyAiTags(rawNotes: string | null): string | null {
 
 const CATEGORY_STYLES = {
   ibadah: {
-    iconBg: "bg-violet-500",
+    iconBg: "bg-primary",
     label: "Ibadah",
     icon: BookOpen,
   },
@@ -101,7 +97,7 @@ const CATEGORY_STYLES = {
     icon: Activity,
   },
   lainnya: {
-    iconBg: "bg-slate-500",
+    iconBg: "bg-muted-foreground",
     label: "Lainnya",
     icon: HelpCircle,
   },
@@ -145,69 +141,53 @@ function QueueMissionCard({
   const childNotes = stripLegacyAiTags(item.notes);
 
   return (
-    <article className="flex w-full min-w-0 flex-col overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-border/60">
-      <div
-        className="flex items-start gap-3 px-4 pb-3 pt-4"
-        style={{ background: buildParentChildCardHeaderWash(accentColor) }}
-      >
+    <article className="flex w-full min-w-0 flex-col rounded-xl border border-border bg-card">
+      <div className="flex items-center gap-2.5 px-3 pt-3">
         <ChildAvatar
           name={item.child.name}
           avatarUrl={item.child.avatar_url}
           avatarPreference={item.child.avatar_preference}
           avatarEmoji={item.child.avatar_emoji}
           accentColor={accentColor}
-          className="size-11 shrink-0 rounded-2xl ring-2 ring-white/80 shadow-sm"
-          fallbackSizeClass="text-sm"
+          className="size-8 shrink-0 rounded-lg"
+          fallbackSizeClass="text-xs"
         />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate font-heading text-sm font-bold text-foreground">
-                {item.child.name}
-              </p>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                <Clock className="size-3.5 shrink-0" aria-hidden />
-                {formatQueueTime(item.completed_at)}
-              </p>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-1 text-sm font-black tabular-nums text-amber-950 ring-1 ring-amber-300/50">
-              {isUnpaid ? null : (
-                <Zap className="size-4 fill-amber-500 text-amber-500" aria-hidden />
-              )}
-              {isUnpaid ? "Tanpa energi" : `+${item.task.reward_points}`}
-            </span>
-          </div>
+          <p className="truncate text-[13px] font-semibold text-foreground">
+            {item.child.name}
+          </p>
+          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+            <Clock className="size-3 shrink-0" aria-hidden />
+            {formatQueueTime(item.completed_at)}
+          </p>
         </div>
+        <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+          {isUnpaid ? (
+            <span className="text-xs font-medium text-muted-foreground">Tanpa energi</span>
+          ) : (
+            <>+{formatEnergy(item.task.reward_points)} ⚡</>
+          )}
+        </span>
       </div>
 
-      <div className="space-y-3 border-t border-border/50 px-4 py-3">
-        <div className="flex items-start gap-2.5">
-          <span
-            className={cn(
-              "flex size-8 shrink-0 items-center justify-center rounded-xl text-white",
-              style.iconBg,
-            )}
-            aria-hidden
-          >
-            <Icon className="size-4" />
-          </span>
+      <div className="space-y-2 px-3 py-2.5">
+        <div className="flex items-start gap-2">
+          <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-              {style.label}
-            </p>
-            <p className="text-sm font-semibold leading-snug text-foreground text-pretty">
+            <p className="text-sm font-medium leading-snug text-foreground text-pretty">
               {item.task.title}
             </p>
+            <p className="text-xs text-muted-foreground">{style.label}</p>
           </div>
         </div>
 
         {(childNotes || item.evidence_url) && (
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             {item.evidence_url ? (
               <button
                 type="button"
                 onClick={() => onPreviewEvidence(item.evidence_url!)}
-                className="relative size-20 shrink-0 overflow-hidden rounded-2xl border border-border bg-muted ring-1 ring-foreground/5"
+                className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted"
                 aria-label="Lihat bukti foto"
               >
                 <SupabaseImage
@@ -215,52 +195,44 @@ function QueueMissionCard({
                   alt="Bukti misi"
                   fill
                   className="object-cover"
-                  sizes="80px"
+                  sizes="56px"
                 />
-                <span className="absolute inset-0 flex items-center justify-center bg-black/30">
-                  <Eye className="size-5 text-white" aria-hidden />
+                <span className="absolute inset-0 flex items-center justify-center bg-black/25">
+                  <Eye className="size-4 text-white" aria-hidden />
                 </span>
               </button>
             ) : null}
             {childNotes ? (
-              <div className="flex min-w-0 flex-1 gap-2 rounded-2xl border border-border/70 bg-muted/40 px-3 py-2">
-                <FileText className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="text-xs italic leading-snug text-foreground/80 line-clamp-3">
+              <div className="flex min-w-0 flex-1 gap-1.5 rounded-lg bg-muted/60 px-2.5 py-2">
+                <FileText className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                <p className="line-clamp-3 text-xs italic leading-snug text-foreground/80">
                   &ldquo;{childNotes}&rdquo;
                 </p>
               </div>
             ) : null}
           </div>
         )}
-
-        {isUnpaid ? null : (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Wallet className="size-3.5 text-amber-600" aria-hidden />
-            Energi masuk ke dompet anak; anak sendiri yang membaginya ke target.
-          </p>
-        )}
       </div>
 
-      <div className="grid grid-cols-2 gap-2 border-t border-border/50 bg-muted/20 p-3">
-        <Button
+      <div className="grid grid-cols-2 gap-2 border-t border-border px-3 py-2.5">
+        <button
           type="button"
-          variant="outline"
           disabled={isPending}
           onClick={onReject}
-          className="h-11 rounded-xl border-red-200 bg-card text-sm font-bold text-red-700 hover:bg-red-50"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-sm font-medium text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
         >
           <X className="size-4" aria-hidden />
           Tolak
-        </Button>
-        <Button
+        </button>
+        <button
           type="button"
           disabled={isPending}
           onClick={onApprove}
-          className="h-11 rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-sm hover:bg-emerald-700"
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
         >
           <Check className="size-4" aria-hidden />
           Setujui
-        </Button>
+        </button>
       </div>
     </article>
   );
@@ -348,28 +320,20 @@ export function QueueClientView({
   };
 
   return (
-    <div className="min-w-0 space-y-4 overflow-x-hidden pb-2">
+    <div className="min-w-0 space-y-3 overflow-x-hidden pb-2">
       <ParentPageHeaderSync
         title={`Persetujuan Misi (${items.length})`}
-        description="Tinjau hasil misi anak dan berikan energi ⚡."
+        description="Energi yang disetujui masuk ke dompet anak."
         backHref="/parent"
         backLabel="Kembali ke beranda"
       />
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border bg-muted/20 px-6 py-12 text-center">
-          <div className="flex size-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-            <Check className="size-7" aria-hidden />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-heading text-base font-bold text-foreground">Antrean bersih</h3>
-            <p className="max-w-xs text-sm text-muted-foreground text-pretty">
-              Semua misi anak sudah ditinjau. Bagus sekali!
-            </p>
-          </div>
-        </div>
+        <PaEmpty title="Antrean bersih" icon={<Check className="size-5" aria-hidden />}>
+          Semua misi anak sudah ditinjau.
+        </PaEmpty>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {items.map((item) => (
             <li key={item.id} className="min-w-0">
               <QueueMissionCard
@@ -398,9 +362,9 @@ export function QueueClientView({
           }
         }}
       >
-        <DialogContent className="max-w-[calc(100%-2rem)] rounded-3xl border border-red-100 sm:max-w-sm">
+        <DialogContent className="max-w-[calc(100%-2rem)] rounded-xl border border-red-100 sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center justify-center gap-2 text-center font-heading text-base font-bold text-red-700">
+            <DialogTitle className="flex items-center justify-center gap-2 text-center text-base font-semibold text-red-700">
               <AlertTriangle className="size-4" aria-hidden />
               Tolak pengajuan misi
             </DialogTitle>
@@ -411,7 +375,7 @@ export function QueueClientView({
 
           <form onSubmit={handleRejectSubmit} className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label htmlFor="rejectionReason" className="text-sm font-bold">
+              <Label htmlFor="rejectionReason" className="text-sm font-semibold">
                 Saran revisi
               </Label>
               <textarea
@@ -443,7 +407,7 @@ export function QueueClientView({
               >
                 Kembali
               </Button>
-              <Button type="submit" className="h-11 rounded-xl bg-red-600 font-bold text-white hover:bg-red-700">
+              <Button type="submit" className="h-11 rounded-xl bg-red-600 font-semibold text-white hover:bg-red-700">
                 Kirim tolak
               </Button>
             </DialogFooter>
@@ -457,9 +421,9 @@ export function QueueClientView({
           if (!open) setPreviewImageUrl(null);
         }}
       >
-        <DialogContent className="max-w-[calc(100%-1rem)] gap-3 rounded-3xl p-2 sm:max-w-md">
+        <DialogContent className="max-w-[calc(100%-1rem)] gap-3 rounded-xl p-2 sm:max-w-md">
           {previewImageUrl ? (
-            <div className="relative aspect-[3/4] max-h-[70vh] w-full overflow-hidden rounded-2xl bg-slate-950">
+            <div className="relative aspect-[3/4] max-h-[70vh] w-full overflow-hidden rounded-xl bg-foreground">
               <SupabaseImage
                 src={previewImageUrl}
                 alt="Bukti misi"
@@ -473,7 +437,7 @@ export function QueueClientView({
           <Button
             type="button"
             onClick={() => setPreviewImageUrl(null)}
-            className="h-11 w-full rounded-xl bg-slate-900 font-bold text-white hover:bg-slate-800"
+            className="h-11 w-full rounded-xl bg-foreground font-semibold text-white hover:bg-foreground"
           >
             Tutup bukti
           </Button>

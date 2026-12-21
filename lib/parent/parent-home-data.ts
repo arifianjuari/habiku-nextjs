@@ -7,11 +7,24 @@ import {
 } from "@/lib/parent/family-shared-goal";
 import type { ChildProfile, Goal } from "@/types/database";
 import { childListError } from "@/lib/parent/child-list-error";
+import { RPC } from "@/lib/database/rpc";
+import { energyForSellMilli } from "@/lib/gold/units";
+
+/** Rincian energi anak per tempat; sama dengan "Semua energimu" di beranda anak. */
+export type ChildEnergyBreakdown = {
+  wallet: number;
+  goals: number;
+  savings: number;
+  /** Perkiraan nilai emas bila dijual hari ini (energi). */
+  gold: number;
+};
 
 export type ParentDashboardChild = {
   child: ChildProfile;
   activeGoal: Goal | null;
+  /** Jumlah semua tempat energi (dompet + target + tabungan + emas). */
   points: number;
+  breakdown: ChildEnergyBreakdown;
 };
 
 export type ParentDashboardActivity = {
@@ -65,6 +78,86 @@ function mapActivityRows(rows: ActivityRow[]): ParentDashboardActivity[] {
   });
 }
 
+type RpcCapable = {
+  rpc: (
+    fn: string,
+    args: Record<string, unknown>,
+  ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+};
+
+async function rpcNumber(supabase: unknown, fn: string, args: Record<string, unknown>) {
+  const { data, error } = await (supabase as RpcCapable).rpc(fn, args);
+  if (error) {
+    console.error(`${fn}:`, error.message);
+    return 0;
+  }
+  return typeof data === "number" ? data : Number(data ?? 0) || 0;
+}
+
+/**
+ * Saldo tabungan dan emas per anak lewat fungsi saldo ledger
+ * (bukan menjumlah baris, yang terpotong di max_rows).
+ */
+export async function fetchHoldingsByProfile(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  childIds: string[],
+): Promise<Map<string, { savings: number; goldMilli: number }>> {
+  const result = new Map(childIds.map((id) => [id, { savings: 0, goldMilli: 0 }]));
+  const { data: pockets, error } = await supabase
+    .from("savings_pockets")
+    .select("id, profile_id")
+    .in("profile_id", childIds)
+    .eq("is_active", true);
+  if (error) console.error("fetchHoldingsByProfile pockets:", error.message);
+
+  const [pocketBalances, goldBalances] = await Promise.all([
+    Promise.all(
+      (pockets ?? []).map(async (pocket) => ({
+        profileId: pocket.profile_id,
+        balance: await rpcNumber(supabase, RPC.computeSavingsPocketBalance, { p_pocket_id: pocket.id }),
+      })),
+    ),
+    Promise.all(
+      childIds.map(async (id) => ({
+        profileId: id,
+        milli: await rpcNumber(supabase, RPC.computeGoldBalance, { p_profile_id: id }),
+      })),
+    ),
+  ]);
+
+  for (const { profileId, balance } of pocketBalances) {
+    const row = result.get(profileId);
+    if (row) row.savings += balance;
+  }
+  for (const { profileId, milli } of goldBalances) {
+    const row = result.get(profileId);
+    if (row) row.goldMilli = milli;
+  }
+  return result;
+}
+
+/** Rincian energi satu anak: dompet, target, tabungan, dan nilai jual emas (≈ ⚡). */
+export function buildEnergyBreakdown(
+  summary: { wallet: number; total: number } | undefined,
+  holdings: { savings: number; goldMilli: number } | undefined,
+  goldBuyPrice: number,
+): ChildEnergyBreakdown {
+  const wallet = summary?.wallet ?? 0;
+  return {
+    wallet,
+    goals: Math.max(0, (summary?.total ?? 0) - wallet),
+    savings: holdings?.savings ?? 0,
+    gold:
+      holdings && holdings.goldMilli > 0 && goldBuyPrice > 0
+        ? energyForSellMilli(holdings.goldMilli, goldBuyPrice)
+        : 0,
+  };
+}
+
+export function sumEnergyBreakdown(b: ChildEnergyBreakdown): number {
+  return b.wallet + b.goals + b.savings + b.gold;
+}
+
 /** Daftar anak keluarga — deduplikasi per-request. */
 export const getFamilyChildren = cache(async (familyId: string): Promise<ChildProfile[]> => {
   const supabase = await createClient();
@@ -104,8 +197,14 @@ export const getFamilyAggregates = cache(
 
     const supabase = await createClient();
 
-    const [activeGoalsResult, energyByProfile, pendingResult, tasksResult, settingsResult] =
-      await Promise.all([
+    const [
+      activeGoalsResult,
+      energyByProfile,
+      pendingResult,
+      tasksResult,
+      settingsResult,
+      holdingsByProfile,
+    ] = await Promise.all([
         supabase
           .from("goals")
           .select("*")
@@ -126,10 +225,11 @@ export const getFamilyAggregates = cache(
         supabase
           .from("family_settings")
           .select(
-            "shared_family_goal_title, shared_family_goal_target_points, shared_family_goal_celebration_dismissed",
+            "shared_family_goal_title, shared_family_goal_target_points, shared_family_goal_celebration_dismissed, gold_buy_price_energy",
           )
           .eq("family_id", familyId)
           .maybeSingle(),
+        fetchHoldingsByProfile(supabase, childIds),
       ]);
 
     const activeGoalsByProfile = new Map<string, Goal>();
@@ -142,13 +242,29 @@ export const getFamilyAggregates = cache(
       }
     }
 
-    const childrenWithData: ParentDashboardChild[] = children.map((child) => ({
-      child,
-      activeGoal: activeGoalsByProfile.get(child.id) ?? null,
-      points: energyByProfile.get(child.id)?.total ?? 0,
-    }));
+    const goldBuyPrice = Number(
+      (settingsResult.data as { gold_buy_price_energy?: number | null } | null)?.gold_buy_price_energy ?? 0,
+    );
 
-    const familyEnergy = childrenWithData.reduce((sum, item) => sum + item.points, 0);
+    const childrenWithData: ParentDashboardChild[] = children.map((child) => {
+      const breakdown = buildEnergyBreakdown(
+        energyByProfile.get(child.id),
+        holdingsByProfile.get(child.id),
+        goldBuyPrice,
+      );
+      return {
+        child,
+        activeGoal: activeGoalsByProfile.get(child.id) ?? null,
+        points: sumEnergyBreakdown(breakdown),
+        breakdown,
+      };
+    });
+
+    // Energi keluarga tetap dompet + target (dipakai target bersama yang dibekukan).
+    const familyEnergy = childIds.reduce(
+      (sum, id) => sum + (energyByProfile.get(id)?.total ?? 0),
+      0,
+    );
     const familyEarnEnergy = childIds.reduce(
       (sum, id) => sum + (energyByProfile.get(id)?.earn ?? 0),
       0,

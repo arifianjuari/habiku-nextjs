@@ -17,7 +17,7 @@ import {
 import { moveEnergyAction } from "@/app/child/targets/actions";
 import { childQueryKeys } from "@/lib/child/query-keys";
 import { kidButtonClass } from "@/components/child/ui/kid-ui";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { cn } from "@/lib/utils";
 
 type Direction = "fill" | "take";

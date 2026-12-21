@@ -4,6 +4,7 @@ import { getSessionContext } from "@/lib/auth/get-session-context";
 import { createClient } from "@/lib/supabase/server";
 import { fetchEnergySummaryByProfile } from "@/lib/energy/energy-summary";
 import { ChildDetailView } from "@/components/parent/child-detail-view";
+import { buildEnergyBreakdown, fetchHoldingsByProfile } from "@/lib/parent/parent-home-data";
 
 type PageProps = {
   params: Promise<{ childId: string }>;
@@ -48,7 +49,8 @@ export default async function ChildDetailPage({ params }: PageProps) {
     redirect("/parent");
   }
 
-  const [ledgerResult, streaksResult, goalsResult, energyByProfile] = await Promise.all([
+  const [ledgerResult, streaksResult, goalsResult, energyByProfile, holdingsByProfile, settingsResult] =
+    await Promise.all([
     supabase
       .from("point_ledger")
       .select(`
@@ -78,25 +80,33 @@ export default async function ChildDetailPage({ params }: PageProps) {
       .eq("profile_id", childId)
       .order("created_at", { ascending: false }),
     fetchEnergySummaryByProfile(supabase, [childId]),
+    fetchHoldingsByProfile(supabase, [childId]),
+    supabase
+      .from("family_settings")
+      .select("gold_buy_price_energy")
+      .eq("family_id", family.id)
+      .maybeSingle(),
   ]);
 
   const ledgerEntries = (ledgerResult.data || []) as any[];
   const streaks = streaksResult.data || [];
   const goals = goalsResult.data || [];
 
-  // Total energi (dompet + kantong target) dijumlah di DB; daftar riwayat di atas
-  // bisa terpotong di max_rows (1000), jadi jangan dijumlah di sini.
-  const totalPoints = energyByProfile.get(childId)?.total ?? 0;
+  // Sama dengan kartu anak di Beranda: dompet + target + tabungan + nilai emas.
+  // Saldo dihitung lewat fungsi DB, bukan menjumlah riwayat (terpotong di max_rows).
+  const breakdown = buildEnergyBreakdown(
+    energyByProfile.get(childId),
+    holdingsByProfile.get(childId),
+    Number(settingsResult.data?.gold_buy_price_energy ?? 0),
+  );
 
   return (
-    <div className="space-y-4">
-      <ChildDetailView
-        child={child}
-        ledgerEntries={ledgerEntries}
-        streaks={streaks}
-        goals={goals}
-        totalPoints={totalPoints}
-      />
-    </div>
+    <ChildDetailView
+      child={child}
+      ledgerEntries={ledgerEntries}
+      streaks={streaks}
+      goals={goals}
+      breakdown={breakdown}
+    />
   );
 }

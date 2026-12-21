@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { toast } from "sonner";
 import { Lock, Wallet } from "lucide-react";
 import type { SavingsPocketWithBalance } from "@/lib/savings/types";
@@ -58,7 +59,7 @@ export function ParentPurchaseDialog({
   const [busy, setBusy] = useState(false);
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-xl sm:max-w-md">
         {/* DialogContent dilepas saat tertutup, jadi isian form selalu mulai bersih saat dibuka. */}
         <PurchaseForm
           {...formProps}
@@ -136,7 +137,7 @@ function PurchaseForm({
       }
       onRecorded(source, amount);
       toast.success(
-        `Tercatat: ${title.trim()} · ${amount} ⚡ dari ${
+        `Tercatat: ${title.trim()} · ${formatEnergy(amount)} ⚡ dari ${
           selectedPocket ? `kantong «${selectedPocket.name}»` : "dompet"
         }. ${childName} diberi tahu.`,
       );
@@ -147,7 +148,7 @@ function PurchaseForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle className="font-heading text-base">
+        <DialogTitle className="text-base">
           Dibelikan untuk {childName}
         </DialogTitle>
         <DialogDescription className="text-xs text-pretty">
@@ -165,7 +166,7 @@ function PurchaseForm({
       >
         {childOptions.length > 1 ? (
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold">Untuk</Label>
+            <Label className="text-xs font-semibold">Untuk</Label>
             <div
               className="flex flex-wrap gap-1.5"
               role="radiogroup"
@@ -179,9 +180,9 @@ function PurchaseForm({
                   aria-checked={child.id === profileId}
                   onClick={() => onProfileChange(child.id)}
                   className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-bold transition-colors",
+                    "rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
                     child.id === profileId
-                      ? "border-violet-500 bg-violet-50 text-violet-900 ring-1 ring-violet-500/20"
+                      ? "border-primary/40 bg-primary/5 text-primary ring-1 ring-primary/40"
                       : "border-border text-muted-foreground hover:bg-muted/50",
                   )}
                 >
@@ -193,7 +194,7 @@ function PurchaseForm({
         ) : null}
 
         <div className="space-y-1.5">
-          <Label htmlFor="purchase-title" className="text-xs font-bold">
+          <Label htmlFor="purchase-title" className="text-xs font-semibold">
             Barang yang dibelikan
           </Label>
           <Input
@@ -209,7 +210,7 @@ function PurchaseForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold">Dibayar dari</Label>
+          <Label className="text-xs font-semibold">Dibayar dari</Label>
           <div
             className="grid gap-1.5"
             role="radiogroup"
@@ -230,7 +231,7 @@ function PurchaseForm({
                   className={cn(
                     "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors",
                     selected
-                      ? "border-violet-500 bg-violet-50 font-semibold ring-1 ring-violet-500/20"
+                      ? "border-primary/40 bg-primary/5 font-semibold ring-1 ring-primary/40"
                       : "border-border hover:bg-muted/50",
                     disabled &&
                       "cursor-not-allowed opacity-50 hover:bg-transparent",
@@ -240,7 +241,7 @@ function PurchaseForm({
                     <span aria-hidden>
                       {resolveSavingsPocketEmoji(pocket.emoji)}
                     </span>
-                    <span className="truncate font-bold">{pocket.name}</span>
+                    <span className="truncate font-semibold">{pocket.name}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1 tabular-nums text-muted-foreground">
                     {pocket.is_locked ? (
@@ -248,7 +249,7 @@ function PurchaseForm({
                         <Lock className="size-3" aria-hidden /> Terkunci
                       </>
                     ) : (
-                      `${pocketFree} ⚡`
+                      `${formatEnergy(pocketFree)} ⚡`
                     )}
                   </span>
                 </button>
@@ -263,7 +264,7 @@ function PurchaseForm({
               className={cn(
                 "flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors",
                 source === null
-                  ? "border-emerald-500 bg-emerald-50 font-semibold ring-1 ring-emerald-500/20"
+                  ? "border-primary bg-primary/5 font-semibold ring-1 ring-primary/20"
                   : "border-border hover:bg-muted/50",
                 walletBalance < 1 &&
                   "cursor-not-allowed opacity-50 hover:bg-transparent",
@@ -271,10 +272,10 @@ function PurchaseForm({
             >
               <span className="flex items-center gap-2">
                 <Wallet className="size-3.5 text-emerald-600" aria-hidden />
-                <span className="font-bold">Dompet</span>
+                <span className="font-semibold">Dompet</span>
               </span>
               <span className="tabular-nums text-muted-foreground">
-                {Math.max(0, walletBalance)} ⚡
+                {formatEnergy(Math.max(0, walletBalance))} ⚡
               </span>
             </button>
           </div>
@@ -286,7 +287,7 @@ function PurchaseForm({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="purchase-amount" className="text-xs font-bold">
+          <Label htmlFor="purchase-amount" className="text-xs font-semibold">
             Jumlah energi (⚡)
           </Label>
           <Input
@@ -296,7 +297,7 @@ function PurchaseForm({
             onChange={(e) =>
               setAmountInput(e.target.value.replace(/[^0-9]/g, ""))
             }
-            placeholder={available > 0 ? `Maks. ${available}` : "0"}
+            placeholder={available > 0 ? `Maks. ${formatEnergy(available)}` : "0"}
             className="h-10 tabular-nums"
             aria-invalid={overLimit}
           />
@@ -309,15 +310,15 @@ function PurchaseForm({
             )}
           >
             {overLimit
-              ? `Melebihi saldo yang tersedia (${available} ⚡).`
+              ? `Melebihi saldo yang tersedia (${formatEnergy(available)} ⚡).`
               : amountValid
-                ? `Sisa setelah dibeli: ${available - amount} ⚡`
-                : `Tersedia ${available} ⚡`}
+                ? `Sisa setelah dibeli: ${formatEnergy(available - amount)} ⚡`
+                : `Tersedia ${formatEnergy(available)} ⚡`}
           </p>
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="purchase-note" className="text-xs font-bold">
+          <Label htmlFor="purchase-note" className="text-xs font-semibold">
             Catatan{" "}
             <span className="font-normal text-muted-foreground">
               (opsional)

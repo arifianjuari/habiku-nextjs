@@ -29,7 +29,7 @@ export function ParentIncidentalPageClient({ familyId }: ParentIncidentalPageCli
 
   if (!data) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white/70 p-8 text-center text-sm text-muted-foreground">
+      <div className="rounded-xl border border-border bg-white p-8 text-center text-sm text-muted-foreground">
         Gagal memuat data reward insidental. Coba muat ulang halaman.
       </div>
     );

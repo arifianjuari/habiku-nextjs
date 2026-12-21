@@ -55,27 +55,27 @@ export function ChildPinSettingsView({ initialChildren }: ChildPinSettingsViewPr
         description="PIN 4 digit per anak untuk masuk dan keluar Mode Anak di perangkat ini."
       />
 
-      <Card className="overflow-hidden rounded-2xl border border-emerald-100 bg-emerald-50/40 py-0 shadow-sm">
+      <Card className="ring-0 overflow-hidden rounded-xl border border-border bg-muted/40 py-0">
         <CardContent className="space-y-1 p-3 text-[11px] leading-snug text-emerald-900">
           <p className="flex items-start gap-1.5 font-semibold">
             <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
             PIN ini diketahui orang tua dan dipakai anak saat keluar dari Mode Anak.
           </p>
-          <p className="text-[10px] text-emerald-800/80">
+          <p className="text-[11px] text-emerald-800/80">
             Ubah PIN di bawah tanpa harus membuka seluruh formulir profil.
           </p>
         </CardContent>
       </Card>
 
       {initialChildren.length === 0 ? (
-        <Card className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50">
-          <CardContent className="flex flex-col items-center gap-3 p-6 text-center">
+        <Card className="ring-0 rounded-xl border border-dashed border-border bg-muted/50">
+          <CardContent className="flex flex-col items-center gap-3 p-4 text-center">
             <p className="text-xs text-muted-foreground">
               Belum ada profil anak. Buat profil dulu untuk mengatur PIN child-lock.
             </p>
             <Link
               href="/parent/profil-anak"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-700 px-4 text-xs font-bold text-white hover:bg-emerald-800"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
             >
               <UserPlus className="h-4 w-4" aria-hidden />
               Tambah profil anak
@@ -93,8 +93,7 @@ export function ChildPinSettingsView({ initialChildren }: ChildPinSettingsViewPr
               <Card
                 key={child.id}
                 size="sm"
-                className="gap-0 overflow-hidden rounded-2xl border bg-white py-0 shadow-sm data-[size=sm]:py-0"
-                style={{ borderColor: `${accent}25` }}
+                className="gap-0 overflow-hidden rounded-xl border border-border bg-white py-0 ring-0 data-[size=sm]:py-0"
               >
                 <CardContent className="space-y-2 p-3">
                   <div className="flex items-center gap-2">
@@ -104,16 +103,16 @@ export function ChildPinSettingsView({ initialChildren }: ChildPinSettingsViewPr
                       avatarPreference={child.avatar_preference}
                       avatarEmoji={child.avatar_emoji}
                       accentColor={accent}
-                      className="h-9 w-9 shrink-0 rounded-lg text-sm font-bold text-white"
+                      className="h-9 w-9 shrink-0 rounded-lg text-sm font-semibold text-white"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-bold text-slate-900">{child.name}</p>
-                      <p className="text-[9px] text-muted-foreground">PIN saat ini terenkripsi</p>
+                      <p className="truncate text-xs font-semibold text-foreground">{child.name}</p>
+                      <p className="text-[11px] text-muted-foreground">PIN saat ini terenkripsi</p>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <Label htmlFor={`pin-${child.id}`} className="text-[10px] font-bold text-slate-700">
+                    <Label htmlFor={`pin-${child.id}`} className="text-[11px] font-semibold text-foreground/80">
                       PIN baru (4 digit)
                     </Label>
                     <Input
@@ -130,17 +129,16 @@ export function ChildPinSettingsView({ initialChildren }: ChildPinSettingsViewPr
                         }))
                       }
                       placeholder="••••"
-                      className="h-9 rounded-lg border-slate-200 bg-white text-center text-base font-bold tracking-widest"
+                      className="h-9 rounded-lg border-border bg-white text-center text-base font-semibold tracking-widest"
                     />
                   </div>
 
                   <Button
                     type="button"
                     size="sm"
-                    data-compact
                     disabled={isSaving || pinValue.length < 4}
                     onClick={() => handleSavePin(child)}
-                    className="h-8 w-full cursor-pointer rounded-lg bg-emerald-700 text-xs font-bold text-white hover:bg-emerald-800"
+                    className="h-11 w-full cursor-pointer rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90"
                   >
                     {isSaving ? "Menyimpan…" : `Simpan PIN ${child.name.split(" ")[0]}`}
                   </Button>
@@ -153,10 +151,10 @@ export function ChildPinSettingsView({ initialChildren }: ChildPinSettingsViewPr
 
       <Link
         href="/parent/profil-anak"
-        className="flex items-center justify-between rounded-2xl border border-slate-150 bg-white p-3 shadow-sm transition-colors hover:bg-slate-50"
+        className="flex items-center justify-between rounded-xl border border-border bg-white p-3 transition-colors hover:bg-muted/50"
       >
-        <span className="text-xs font-bold text-slate-800">Kelola profil anak lengkap</span>
-        <ChevronRight className="h-4 w-4 text-slate-400" aria-hidden />
+        <span className="text-xs font-semibold text-foreground">Kelola profil anak lengkap</span>
+        <ChevronRight className="h-4 w-4 text-muted-foreground" aria-hidden />
       </Link>
     </>
   );

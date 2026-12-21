@@ -103,7 +103,7 @@ export function IncidentalRewardForm({
       ) : null}
 
       <div className="space-y-1.5">
-        <Label htmlFor="inc-title" className="text-xs font-bold text-slate-800">
+        <Label htmlFor="inc-title" className="text-xs font-semibold text-foreground">
           Judul apresiasi
         </Label>
         <Input
@@ -113,12 +113,12 @@ export function IncidentalRewardForm({
           required
           maxLength={80}
           placeholder="Contoh: Bantu adik tanpa diminta"
-          className="h-9 rounded-xl border-amber-100 bg-white text-sm focus-visible:ring-amber-500"
+          className="h-11 rounded-lg border-border bg-white text-sm focus-visible:ring-ring"
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="inc-note" className="text-xs font-bold text-slate-800">
+        <Label htmlFor="inc-note" className="text-xs font-semibold text-foreground">
           Catatan (opsional)
         </Label>
         <Input
@@ -127,19 +127,19 @@ export function IncidentalRewardForm({
           onChange={(e) => setNote(e.target.value)}
           maxLength={200}
           placeholder="Detail singkat untuk anak"
-          className="h-9 rounded-xl border-amber-100 bg-white text-sm focus-visible:ring-amber-500"
+          className="h-11 rounded-lg border-border bg-white text-sm focus-visible:ring-ring"
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="inc-category" className="text-xs font-bold text-slate-800">
+        <Label htmlFor="inc-category" className="text-xs font-semibold text-foreground">
           Kategori
         </Label>
         <select
           id="inc-category"
           value={category}
           onChange={(e) => setCategory(e.target.value as TaskCategory)}
-          className="h-9 w-full rounded-xl border border-amber-100 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+          className="h-11 w-full rounded-lg border border-border bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
         >
           {TASK_CATEGORIES.map((cat) => (
             <option key={cat} value={cat}>
@@ -150,7 +150,7 @@ export function IncidentalRewardForm({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="inc-amount" className="text-xs font-bold text-slate-800">
+        <Label htmlFor="inc-amount" className="text-xs font-semibold text-foreground">
           Energi ⚡
         </Label>
         <Input
@@ -160,9 +160,9 @@ export function IncidentalRewardForm({
           autoComplete="off"
           value={amount}
           onChange={(e) => setAmount(parseIncidentalAmount(e.target.value))}
-          className="h-9 rounded-xl border-amber-100 bg-white text-sm focus-visible:ring-amber-500"
+          className="h-11 rounded-lg border-border bg-white text-sm focus-visible:ring-ring"
         />
-        <p className="text-[10px] leading-relaxed text-amber-900/80">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           Masuk ke dompet anak. Anak sendiri yang memilih mau dipindah ke target, tabungan, atau dibiarkan.
         </p>
       </div>
@@ -179,7 +179,7 @@ export function IncidentalRewardForm({
       <Button
         type="submit"
         disabled={isPending}
-        className="h-10 w-full rounded-xl bg-amber-600 text-sm font-bold text-white hover:bg-amber-700 cursor-pointer"
+        className="h-11 w-full rounded-lg bg-primary text-sm font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer"
       >
         {isPending ? "Memproses…" : "Berikan reward"}
       </Button>
@@ -191,8 +191,8 @@ export function IncidentalRewardForm({
   }
 
   return (
-    <Card className="rounded-3xl border-amber-100 bg-white shadow-sm">
-      <CardContent className="space-y-4 p-5">{form}</CardContent>
+    <Card className="ring-0 rounded-xl border-border bg-white">
+      <CardContent className="space-y-4 p-4">{form}</CardContent>
     </Card>
   );
 }

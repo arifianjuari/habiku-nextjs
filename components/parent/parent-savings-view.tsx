@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
+import { PaActionBar } from "@/components/parent/ui/pa-action-bar";
 import { toast } from "sonner";
 import Link from "next/link";
 import {
@@ -10,17 +11,11 @@ import {
   X,
   BookOpen,
   Settings2,
-  Gift,
   Lock,
-  Zap,
-  Wallet,
-  Layers,
-  Clock,
-  Pencil,
   Trash2,
-  Coins,
   LockOpen,
   ShoppingBag,
+  ChevronRight,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ParentSavingsData, SavingsPocketWithBalance } from "@/lib/savings/types";
@@ -33,7 +28,7 @@ import {
   resolveSavingsPocketEmoji,
   type SavingsPocketEmoji,
 } from "@/lib/savings/pocket-emoji";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,49 +66,10 @@ import {
   SUGGESTED_TERM_ANNUAL_BPS,
 } from "@/lib/savings/interest";
 import { cn } from "@/lib/utils";
+import { formatEnergy } from "@/lib/energy/format-energy";
+import { PaEmpty, PaList, PaSection, PaStatGrid } from "@/components/parent/ui/pa-ui";
 
 type ParentSavingsViewProps = ParentSavingsData;
-
-type SummaryStatProps = {
-  icon: ReactNode;
-  label: string;
-  value: number;
-  suffix?: string;
-  tone?: "emerald" | "violet" | "slate";
-};
-
-function SummaryStat({ icon, label, value, suffix, tone = "slate" }: SummaryStatProps) {
-  const valueTone =
-    tone === "emerald"
-      ? "text-emerald-700"
-      : tone === "violet"
-        ? "text-violet-700"
-        : "text-foreground";
-
-  return (
-    <div className="min-w-0 rounded-xl border border-border/60 bg-card px-2 py-2 shadow-sm sm:px-2.5">
-      <div className="flex items-start gap-1.5">
-        <span className="flex size-5 shrink-0 items-center justify-center rounded-md bg-muted/60 sm:size-6">
-          {icon}
-        </span>
-        <p className="min-w-0 text-[9px] font-medium leading-tight text-muted-foreground text-pretty sm:text-[10px]">
-          {label}
-        </p>
-      </div>
-      <p
-        className={cn(
-          "mt-1 font-heading text-base font-black tabular-nums leading-none sm:text-lg",
-          valueTone,
-        )}
-      >
-        {value}
-        {suffix ? (
-          <span className="ml-0.5 text-xs font-bold text-muted-foreground">{suffix}</span>
-        ) : null}
-      </p>
-    </div>
-  );
-}
 
 type ApprovalActionsProps = {
   disabled: boolean;
@@ -123,28 +79,26 @@ type ApprovalActionsProps = {
 
 function ApprovalActions({ disabled, onApprove, onReject }: ApprovalActionsProps) {
   return (
-    <div className="flex w-full gap-1.5 sm:w-auto sm:shrink-0">
-      <Button
-        size="sm"
-        data-compact
-        disabled={disabled}
-        onClick={onApprove}
-        className="h-8 flex-1 gap-1 rounded-lg bg-emerald-600 text-xs font-bold hover:bg-emerald-700 sm:flex-none"
-      >
-        <Check className="size-3.5" aria-hidden />
-        Setujui
-      </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        data-compact
+    <div className="flex shrink-0 items-center gap-1.5">
+      <button
+        type="button"
         disabled={disabled}
         onClick={onReject}
-        className="h-8 flex-1 gap-1 rounded-lg text-xs font-bold sm:flex-none"
+        aria-label="Tolak"
+        title="Tolak"
+        className="flex size-11 items-center justify-center rounded-lg border border-border text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
       >
-        <X className="size-3.5" aria-hidden />
-        Tolak
-      </Button>
+        <X className="size-4" aria-hidden />
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onApprove}
+        className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+      >
+        <Check className="size-4" aria-hidden />
+        Setujui
+      </button>
     </div>
   );
 }
@@ -169,148 +123,98 @@ function SavingsPocketCard({
       : null;
   const effectiveBps = effectiveAnnualBps(pocket);
 
-  const metaParts: string[] = [];
+  const metaParts: string[] = [pocket.pocket_type === "term" ? "Deposito" : "Akumulatif"];
+  if (pocket.default_for_goal_save) metaParts.push("Default");
   if (effectiveBps > 0) {
     let interest = `Bunga ${formatInterestBps(effectiveBps)}/thn`;
     if (pocket.projected_interest > 0) {
-      interest += ` · +${pocket.projected_interest} ⚡ (${interestProjectionLabel(pocket.projected_interest_months)})`;
+      interest += ` (+${formatEnergy(pocket.projected_interest)} ⚡ ${interestProjectionLabel(pocket.projected_interest_months)})`;
     }
     metaParts.push(interest);
   } else {
-    metaParts.push("Bunga 0% — tidak ada akrual otomatis");
+    metaParts.push("Tanpa bunga");
   }
-  if (pocket.target_amount) metaParts.push(`Target ${pocket.target_amount} ⚡`);
   if (pocket.is_locked && pocket.locked_until) {
     metaParts.push(
-      `Kunci ${new Date(pocket.locked_until).toLocaleDateString("id-ID", {
+      `Terkunci s.d. ${new Date(pocket.locked_until).toLocaleDateString("id-ID", {
         day: "numeric",
         month: "short",
       })}`,
     );
   }
-  if (pocket.reserved > 0) metaParts.push(`${pocket.reserved} ⚡ pending`);
+  if (pocket.reserved > 0) metaParts.push(`${formatEnergy(pocket.reserved)} ⚡ menunggu`);
 
   return (
-    <article className="min-w-0 overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm">
-      <div className="space-y-2 px-2.5 py-2.5">
-        <div className="flex items-start gap-2">
-          <span className="shrink-0 text-lg leading-none" aria-hidden>
-            {pocket.emoji}
-          </span>
-          <div className="min-w-0 flex-1">
-            <h3 className="truncate font-heading text-xs font-bold text-foreground">{pocket.name}</h3>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1">
-              <span
-                className={cn(
-                  "rounded px-1.5 py-px text-[9px] font-bold uppercase tracking-wide",
-                  pocket.pocket_type === "term"
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-slate-100 text-slate-600",
-                )}
-              >
-                {pocket.pocket_type === "term" ? "Deposito" : "Akumulatif"}
-              </span>
-              {pocket.default_for_goal_save ? (
-                <span className="rounded bg-violet-100 px-1.5 py-px text-[9px] font-bold text-violet-700">
-                  Default
-                </span>
+    <li className="flex items-start gap-1 pr-1">
+      <button
+        type="button"
+        onClick={onEdit}
+        aria-label={`Ubah kantong ${pocket.name}`}
+        className="flex min-h-14 min-w-0 flex-1 items-start gap-2.5 py-2.5 pl-3 text-left transition-colors hover:bg-muted/50"
+      >
+        <span className="mt-px shrink-0 text-base leading-5" aria-hidden>
+          {pocket.emoji}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="flex min-w-0 items-center gap-1 text-sm font-medium text-foreground">
+              <span className="truncate">{pocket.name}</span>
+              {pocket.is_locked ? (
+                <Lock className="size-3 shrink-0 text-muted-foreground" aria-label="Terkunci" />
               ) : null}
-            </div>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <span className="flex items-center gap-0.5 font-heading text-base font-black tabular-nums text-violet-700">
-              {pocket.balance}
-              <Zap className="size-3.5 fill-amber-400 text-amber-500" aria-hidden />
+            </p>
+            <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+              {formatEnergy(pocket.balance)} ⚡
             </span>
-            {progress !== null ? (
-              <span className="text-[10px] font-black tabular-nums text-violet-600">
-                {progress}%
-              </span>
-            ) : null}
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                data-compact
-                onClick={onEdit}
-                aria-label={`Ubah kantong ${pocket.name}`}
-                className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-border/60 text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-              >
-                <Pencil className="size-3.5" aria-hidden />
-              </button>
-              {pocket.is_locked && pocket.balance > 0 ? (
-                <button
-                  type="button"
-                  data-compact
-                  onClick={onCancelLock}
-                  aria-label={`Batalkan deposito ${pocket.name}`}
-                  title="Batalkan deposito"
-                  className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-amber-200/80 text-amber-700 transition-colors hover:bg-amber-50"
-                >
-                  <LockOpen className="size-3.5" aria-hidden />
-                </button>
-              ) : null}
-              {canDelete ? (
-                <button
-                  type="button"
-                  data-compact
-                  onClick={onDelete}
-                  aria-label={`Hapus kantong ${pocket.name}`}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-lg border border-red-200/80 text-red-600 transition-colors hover:bg-red-50"
-                >
-                  <Trash2 className="size-3.5" aria-hidden />
-                </button>
-              ) : null}
-            </div>
           </div>
-        </div>
-
-        {metaParts.length > 0 ? (
-          <p className="min-w-0 truncate text-[10px] leading-tight text-muted-foreground">
-            {metaParts.map((part, i) => (
-              <span key={part}>
-                {i > 0 ? <span className="text-border"> · </span> : null}
-                <span
-                  className={cn(
-                    part.startsWith("Bunga") && "text-emerald-700",
-                    (part.startsWith("Kunci") || part.includes("pending")) && "text-amber-700",
-                  )}
-                >
-                  {part.startsWith("Kunci") ? (
-                    <>
-                      <Lock className="mr-0.5 inline size-2.5 -translate-y-px" aria-hidden />
-                      {part}
-                    </>
-                  ) : part.includes("pending") ? (
-                    <>
-                      <Clock className="mr-0.5 inline size-2.5 -translate-y-px" aria-hidden />
-                      {part}
-                    </>
-                  ) : (
-                    part
-                  )}
-                </span>
-              </span>
-            ))}
+          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+            {metaParts.join(" · ")}
           </p>
-        ) : null}
-
-        {progress !== null ? (
-          <div
-            className="h-1 w-full overflow-hidden rounded-full bg-violet-100"
-            role="progressbar"
-            aria-valuenow={progress}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Progres kantong ${pocket.name}`}
-          >
-            <div
-              className="h-full rounded-full bg-linear-to-r from-violet-500 to-indigo-500 transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        ) : null}
-      </div>
-    </article>
+          {progress !== null ? (
+            <div className="mt-1.5 flex items-center gap-2">
+              <div
+                className="h-1 flex-1 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-valuenow={progress}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`Progres kantong ${pocket.name}`}
+              >
+                <div
+                  className="h-full rounded-full bg-primary transition-all duration-500"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                {progress}% dari {formatEnergy(pocket.target_amount ?? 0)}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </button>
+      {pocket.is_locked && pocket.balance > 0 ? (
+        <button
+          type="button"
+          onClick={onCancelLock}
+          aria-label={`Batalkan deposito ${pocket.name}`}
+          title="Batalkan deposito"
+          className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <LockOpen className="size-4" aria-hidden />
+        </button>
+      ) : null}
+      {canDelete ? (
+        <button
+          type="button"
+          onClick={onDelete}
+          aria-label={`Hapus kantong ${pocket.name}`}
+          title="Hapus kantong"
+          className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground/70 transition-colors hover:bg-red-50 hover:text-red-600"
+        >
+          <Trash2 className="size-4" aria-hidden />
+        </button>
+      ) : null}
+    </li>
   );
 }
 
@@ -732,35 +636,17 @@ export function ParentSavingsView({
 
   const pendingApprovalsSection =
     pendingCount > 0 ? (
-      <section
-        className="space-y-2 rounded-2xl border border-amber-200/80 bg-amber-50/50 p-3 shadow-sm"
-        aria-label="Permintaan menunggu persetujuan"
-      >
-        <div className="flex items-center gap-2">
-          <span className="flex size-7 items-center justify-center rounded-lg bg-amber-100">
-            <Clock className="size-4 text-amber-700" aria-hidden />
-          </span>
-          <div>
-            <p className="text-xs font-bold text-amber-950">Perlu persetujuan</p>
-            <p className="text-[10px] text-amber-800/80">{pendingCount} permintaan menunggu</p>
-          </div>
-        </div>
-
-        <div className="space-y-2">
+      <PaSection title="Perlu persetujuan" count={pendingCount}>
+        <PaList>
           {claims.map((claim) => (
-            <div
-              key={claim.id}
-              className="flex flex-col gap-2.5 rounded-xl border border-violet-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                  <Gift className="size-4 shrink-0 text-violet-600" aria-hidden />
-                  <span className="truncate">
-                    {claim.child_name} · {claim.goal_title}
-                  </span>
+            <li key={claim.id} className="flex items-center gap-2 py-2 pl-3 pr-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {claim.child_name.split(" ")[0]} · {claim.goal_title}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Cair hadiah · {claim.amount} ⚡
+                <p className="text-xs text-muted-foreground">
+                  Cairkan hadiah ·{" "}
+                  <span className="tabular-nums">{formatEnergy(claim.amount)} ⚡</span>
                 </p>
               </div>
               <ApprovalActions
@@ -768,21 +654,18 @@ export function ParentSavingsView({
                 onApprove={() => handleApproveClaim(claim.id)}
                 onReject={() => setRejectClaimId(claim.id)}
               />
-            </div>
+            </li>
           ))}
 
           {withdrawals.map((withdrawal) => (
-            <div
-              key={withdrawal.id}
-              className="flex flex-col gap-2.5 rounded-xl border border-amber-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-foreground">
+            <li key={withdrawal.id} className="flex items-center gap-2 py-2 pl-3 pr-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">
                   <span aria-hidden>{withdrawal.pocket_emoji} </span>
-                  {withdrawal.child_name} · {withdrawal.pocket_name}
+                  {withdrawal.child_name.split(" ")[0]} · {withdrawal.pocket_name}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  Penarikan {withdrawal.amount} ⚡
+                <p className="truncate text-xs text-muted-foreground">
+                  Tarik <span className="tabular-nums">{formatEnergy(withdrawal.amount)} ⚡</span>
                   {withdrawal.note ? ` — ${withdrawal.note}` : ""}
                 </p>
               </div>
@@ -791,24 +674,18 @@ export function ParentSavingsView({
                 onApprove={() => handleApproveWithdraw(withdrawal.id)}
                 onReject={() => setRejectWithdrawId(withdrawal.id)}
               />
-            </div>
+            </li>
           ))}
 
           {goldTrades.map((trade) => (
-            <div
-              key={trade.id}
-              className="flex flex-col gap-2.5 rounded-xl border border-amber-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
-                  <Coins className="size-4 shrink-0 text-amber-600" aria-hidden />
-                  <span className="truncate">
-                    {trade.child_name} · {trade.kind === "buy" ? "Beli emas" : "Jual emas"}
-                  </span>
+            <li key={trade.id} className="flex items-center gap-2 py-2 pl-3 pr-2">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-foreground">
+                  {trade.child_name.split(" ")[0]} · {trade.kind === "buy" ? "Beli emas" : "Jual emas"}
                 </p>
-                <p className="mt-0.5 text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {formatGoldQuantity(trade.quantityMilli, gold.prices.unitLabel)} ·{" "}
-                  {trade.energy_amount} ⚡
+                  <span className="tabular-nums">{formatEnergy(trade.energy_amount)} ⚡</span>
                 </p>
               </div>
               <ApprovalActions
@@ -816,24 +693,24 @@ export function ParentSavingsView({
                 onApprove={() => handleApproveGoldTrade(trade.id)}
                 onReject={() => setRejectGoldTradeId(trade.id)}
               />
-            </div>
+            </li>
           ))}
-        </div>
-      </section>
+        </PaList>
+      </PaSection>
     ) : null;
 
   const approvalRejectDialogs = (
     <>
       <Dialog open={!!rejectWithdrawId} onOpenChange={(o) => !o && setRejectWithdrawId(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">Tolak penarikan</DialogTitle>
+            <DialogTitle className="text-base">Tolak penarikan</DialogTitle>
             <DialogDescription className="text-xs">
               Beri alasan singkat agar anak mengerti (opsional).
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="reject-withdraw-reason" className="text-xs font-bold">
+            <Label htmlFor="reject-withdraw-reason" className="text-xs font-semibold">
               Alasan
             </Label>
             <Input
@@ -861,15 +738,15 @@ export function ParentSavingsView({
       </Dialog>
 
       <Dialog open={!!rejectClaimId} onOpenChange={(o) => !o && setRejectClaimId(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">Tolak cair hadiah</DialogTitle>
+            <DialogTitle className="text-base">Tolak cair hadiah</DialogTitle>
             <DialogDescription className="text-xs text-pretty">
               Anak masih bisa memilih menabung energinya ke kantong.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="reject-claim-reason" className="text-xs font-bold">
+            <Label htmlFor="reject-claim-reason" className="text-xs font-semibold">
               Alasan
             </Label>
             <Input
@@ -897,15 +774,15 @@ export function ParentSavingsView({
       </Dialog>
 
       <Dialog open={!!rejectGoldTradeId} onOpenChange={(o) => !o && setRejectGoldTradeId(null)}>
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">Tolak transaksi emas</DialogTitle>
+            <DialogTitle className="text-base">Tolak transaksi emas</DialogTitle>
             <DialogDescription className="text-xs text-pretty">
               Anak akan mendapat notifikasi jika permintaan beli/jual emas ditolak.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="reject-gold-reason" className="text-xs font-bold">
+            <Label htmlFor="reject-gold-reason" className="text-xs font-semibold">
               Alasan
             </Label>
             <Input
@@ -937,37 +814,28 @@ export function ParentSavingsView({
   if (children.length === 0) {
     return (
       <div className="space-y-4">
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-8 text-center">
-          <p className="text-sm font-medium text-muted-foreground">
-            Tambahkan profil anak terlebih dahulu.
-          </p>
-        </div>
+        <PaEmpty title="Belum ada profil anak">Tambahkan profil anak terlebih dahulu.</PaEmpty>
         <DynamicParentGoldSavingsSection gold={gold} children={children} activeChildId="" />
       </div>
     );
   }
 
   const savingsDisabledCard = !savingsEnabled ? (
-    <Card className="rounded-2xl border border-dashed border-violet-200 bg-violet-50/30">
-      <CardContent className="flex flex-col items-center gap-3 py-8 text-center">
-        <div className="flex size-14 items-center justify-center rounded-2xl bg-violet-100">
-          <PiggyBank className="size-7 text-violet-400" aria-hidden />
-        </div>
-        <div className="space-y-1">
-          <p className="text-sm font-bold text-foreground">Tabungan digital nonaktif</p>
-          <p className="max-w-xs text-xs text-muted-foreground text-pretty">
-            Aktifkan fitur tabungan agar anak bisa menabung energi dari target hadiah.
-          </p>
-        </div>
+    <PaEmpty
+      title="Tabungan digital nonaktif"
+      icon={<PiggyBank className="size-5" aria-hidden />}
+      action={
         <Link
           href="/parent/settings/engagement"
-          className="inline-flex h-9 items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 text-xs font-bold text-violet-800 shadow-sm transition-colors hover:bg-violet-50"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
         >
           <Settings2 className="size-4" aria-hidden />
-          Pengaturan Engagement
+          Pengaturan fitur
         </Link>
-      </CardContent>
-    </Card>
+      }
+    >
+      Aktifkan agar anak bisa menabung energi dari target.
+    </PaEmpty>
   ) : null;
 
   if (!savingsEnabled && !gold.goldSavingsEnabled) {
@@ -981,7 +849,7 @@ export function ParentSavingsView({
 
   if (!savingsEnabled) {
     return (
-      <div className="min-w-0 space-y-3.5 overflow-x-clip pb-[calc(4rem+env(safe-area-inset-bottom))]">
+      <div className="min-w-0 space-y-3 overflow-x-clip">
         {savingsDisabledCard}
         {pendingApprovalsSection}
         <ChildTabSelector
@@ -996,7 +864,7 @@ export function ParentSavingsView({
   }
 
   return (
-    <div className="min-w-0 space-y-3.5 overflow-x-clip pb-[calc(7.5rem+env(safe-area-inset-bottom))]">
+    <div className="min-w-0 space-y-3 overflow-x-clip">
       {pendingApprovalsSection}
 
       <ChildTabSelector
@@ -1006,43 +874,25 @@ export function ParentSavingsView({
       />
 
       {activeChild ? (
-        <section
-          className="grid grid-cols-3 gap-1.5 sm:gap-2"
-          aria-label={`Ringkasan tabungan ${activeChild.name}`}
-        >
-          <SummaryStat
-            icon={<Wallet className="size-3.5 text-emerald-600" aria-hidden />}
-            label="Dompet"
-            value={savable}
-            suffix="⚡"
-            tone="emerald"
-          />
-          <SummaryStat
-            icon={<PiggyBank className="size-3.5 text-violet-600" aria-hidden />}
-            label="Total tabungan"
-            value={totalPocketBalance}
-            suffix="⚡"
-            tone="violet"
-          />
-          <SummaryStat
-            icon={<Layers className="size-3.5 text-slate-600" aria-hidden />}
-            label="Kantong"
-            value={pockets.length}
-            tone="slate"
-          />
-        </section>
+        <PaStatGrid
+          items={[
+            { label: "Dompet", value: `${formatEnergy(savable)} ⚡` },
+            { label: "Total tabungan", value: `${formatEnergy(totalPocketBalance)} ⚡` },
+            { label: "Kantong", value: formatEnergy(pockets.length) },
+          ]}
+        />
       ) : null}
 
       {activeChild ? (
-        <Button
+        <button
           type="button"
-          variant="outline"
           onClick={() => setPurchaseOpen(true)}
-          className="h-10 w-full gap-1.5 rounded-xl border-rose-200 bg-rose-50/60 text-xs font-bold text-rose-800 hover:bg-rose-100"
+          className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border bg-card px-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted/60"
         >
-          <ShoppingBag className="size-4" aria-hidden />
-          Dibelikan dari tabungan / dompet
-        </Button>
+          <ShoppingBag className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="flex-1">Catat barang yang dibelikan</span>
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        </button>
       ) : null}
 
       {activeChild ? (
@@ -1059,39 +909,25 @@ export function ParentSavingsView({
         />
       ) : null}
 
-      <section className="space-y-2" aria-label="Daftar kantong tabungan">
-        <div className="space-y-0.5 px-0.5">
-          <h2 className="text-xs font-bold text-muted-foreground">Kantong tabungan</h2>
-          {activeChild ? (
-            <p className="text-[10px] leading-snug text-muted-foreground text-pretty">
-              Energi di target aktif bisa ditabung ke kantong
-            </p>
-          ) : null}
-        </div>
-
+      <PaSection title="Kantong tabungan" count={pockets.length}>
         {pockets.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-violet-200 bg-violet-50/20 px-4 py-10 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-violet-100 text-3xl shadow-inner">
-              🐷
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-bold text-foreground">Belum ada kantong</p>
-              <p className="max-w-[240px] text-xs text-muted-foreground text-pretty">
-                Buat kantong pertama untuk {activeChild?.name} agar anak bisa menabung energi.
-              </p>
-            </div>
-            <Button
-              type="button"
-              data-compact
-              onClick={() => setCreatePocketOpen(true)}
-              className="h-9 gap-1.5 rounded-xl bg-violet-700 px-4 text-xs font-bold hover:bg-violet-800"
-            >
-              <Plus className="size-4" aria-hidden />
-              Buat kantong
-            </Button>
-          </div>
+          <PaEmpty
+            title="Belum ada kantong"
+            action={
+              <button
+                type="button"
+                onClick={() => setCreatePocketOpen(true)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <Plus className="size-4" aria-hidden />
+                Buat kantong
+              </button>
+            }
+          >
+            Buat kantong pertama untuk {activeChild?.name} agar anak bisa menabung energi.
+          </PaEmpty>
         ) : (
-          <div className="grid gap-2">
+          <PaList>
             {pockets.map((pocket) => (
               <SavingsPocketCard
                 key={pocket.id}
@@ -1105,18 +941,17 @@ export function ParentSavingsView({
                 }}
               />
             ))}
-          </div>
+          </PaList>
         )}
-      </section>
+      </PaSection>
 
       <DynamicParentGoldSavingsSection gold={gold} children={children} activeChildId={activeChildId} />
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+0.5rem)] z-50">
-        <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center justify-center gap-2 px-4">
+      <PaActionBar>
           <Link
             href="/parent/ledger"
             data-compact
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-slate-200/80 bg-white/95 px-4 text-xs font-bold text-slate-700 shadow-lg shadow-slate-950/8 backdrop-blur-sm transition-colors hover:bg-slate-50"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-white px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted cursor-pointer"
           >
             <BookOpen className="size-4" aria-hidden />
             Buku besar
@@ -1126,14 +961,13 @@ export function ParentSavingsView({
               type="button"
               data-compact
               onClick={() => setCreatePocketOpen(true)}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-violet-700 px-4 text-xs font-bold text-white shadow-lg shadow-violet-950/20 transition-colors hover:bg-violet-800"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer"
             >
               <Plus className="size-4" aria-hidden />
               Kantong baru
             </button>
           ) : null}
-        </div>
-      </div>
+      </PaActionBar>
 
       <Dialog
         open={createPocketOpen}
@@ -1145,9 +979,9 @@ export function ParentSavingsView({
           }
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">
+            <DialogTitle className="text-base">
               Kantong untuk {activeChild?.name}
             </DialogTitle>
             <DialogDescription className="text-xs text-pretty">
@@ -1162,7 +996,7 @@ export function ParentSavingsView({
             }}
           >
             <div className="space-y-1.5">
-              <Label htmlFor="pocket-name" className="text-xs font-bold">
+              <Label htmlFor="pocket-name" className="text-xs font-semibold">
                 Nama kantong
               </Label>
               <Input
@@ -1176,7 +1010,7 @@ export function ParentSavingsView({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Tipe kantong</Label>
+              <Label className="text-xs font-semibold">Tipe kantong</Label>
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -1184,11 +1018,11 @@ export function ParentSavingsView({
                   className={cn(
                     "rounded-xl border px-3 py-2.5 text-left text-xs transition-colors",
                     pocketType === "flexible"
-                      ? "border-violet-500 bg-violet-50 font-semibold ring-1 ring-violet-500/20"
+                      ? "border-primary/40 bg-primary/5 font-semibold ring-1 ring-primary/40"
                       : "border-border hover:bg-muted/50",
                   )}
                 >
-                  <span className="block font-bold">Akumulatif</span>
+                  <span className="block font-semibold">Akumulatif</span>
                   <span className="text-muted-foreground">Banyak setoran</span>
                 </button>
                 <button
@@ -1197,18 +1031,18 @@ export function ParentSavingsView({
                   className={cn(
                     "rounded-xl border px-3 py-2.5 text-left text-xs transition-colors",
                     pocketType === "term"
-                      ? "border-amber-500 bg-amber-50 font-semibold ring-1 ring-amber-500/20"
+                      ? "border-primary bg-primary/5 font-semibold ring-1 ring-primary/20"
                       : "border-border hover:bg-muted/50",
                   )}
                 >
-                  <span className="block font-bold">Deposito</span>
+                  <span className="block font-semibold">Deposito</span>
                   <span className="text-muted-foreground">Satu setoran + kunci</span>
                 </button>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pocket-emoji" className="text-xs font-bold">
+              <Label htmlFor="pocket-emoji" className="text-xs font-semibold">
                 Emoji kantong
               </Label>
               <SavingsPocketEmojiPicker
@@ -1220,7 +1054,7 @@ export function ParentSavingsView({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pocket-target" className="text-xs font-bold">
+              <Label htmlFor="pocket-target" className="text-xs font-semibold">
                 Target (opsional)
               </Label>
               <Input
@@ -1235,7 +1069,7 @@ export function ParentSavingsView({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="annual-interest" className="text-xs font-bold">
+                <Label htmlFor="annual-interest" className="text-xs font-semibold">
                   Bunga (%/tahun)
                 </Label>
                 <Input
@@ -1252,14 +1086,14 @@ export function ParentSavingsView({
                   }
                   className="h-10 tabular-nums"
                 />
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-[11px] text-muted-foreground">
                   Maks. {maxAnnualInterestBps / 100}%/tahun. Bank di Indonesia: tabungan
                   ±1–3%, deposito ±3,5–5%. Dihitung dari saldo harian, masuk tiap tanggal 1.
                 </p>
               </div>
               {pocketType === "term" ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="lock-months" className="text-xs font-bold">
+                  <Label htmlFor="lock-months" className="text-xs font-semibold">
                     Kunci (bulan)
                   </Label>
                   <Input
@@ -1286,7 +1120,7 @@ export function ParentSavingsView({
               <Button
                 type="submit"
                 disabled={isPending}
-                className="h-11 w-full rounded-xl bg-violet-700 font-bold hover:bg-violet-800"
+                className="h-11 w-full rounded-xl bg-primary font-semibold hover:bg-primary"
               >
                 Buat kantong
               </Button>
@@ -1301,11 +1135,11 @@ export function ParentSavingsView({
           if (!open) setEditingPocket(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-md">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-xl sm:max-w-md">
           {editingPocket ? (
             <>
               <DialogHeader>
-                <DialogTitle className="font-heading text-base">
+                <DialogTitle className="text-base">
                   Ubah kantong {editingPocket.emoji} {editingPocket.name}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-pretty">
@@ -1323,7 +1157,7 @@ export function ParentSavingsView({
                 }}
               >
                 <div className="space-y-1.5">
-                  <Label htmlFor="edit-pocket-name" className="text-xs font-bold">
+                  <Label htmlFor="edit-pocket-name" className="text-xs font-semibold">
                     Nama kantong
                   </Label>
                   <Input
@@ -1337,7 +1171,7 @@ export function ParentSavingsView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs font-bold">Tipe kantong</Label>
+                  <Label className="text-xs font-semibold">Tipe kantong</Label>
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
@@ -1346,11 +1180,11 @@ export function ParentSavingsView({
                       className={cn(
                         "rounded-xl border px-3 py-2.5 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                         editPocketType === "flexible"
-                          ? "border-violet-500 bg-violet-50 font-semibold ring-1 ring-violet-500/20"
+                          ? "border-primary/40 bg-primary/5 font-semibold ring-1 ring-primary/40"
                           : "border-border hover:bg-muted/50",
                       )}
                     >
-                      <span className="block font-bold">Akumulatif</span>
+                      <span className="block font-semibold">Akumulatif</span>
                       <span className="text-muted-foreground">Banyak setoran</span>
                     </button>
                     <button
@@ -1360,18 +1194,18 @@ export function ParentSavingsView({
                       className={cn(
                         "rounded-xl border px-3 py-2.5 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50",
                         editPocketType === "term"
-                          ? "border-amber-500 bg-amber-50 font-semibold ring-1 ring-amber-500/20"
+                          ? "border-primary bg-primary/5 font-semibold ring-1 ring-primary/20"
                           : "border-border hover:bg-muted/50",
                       )}
                     >
-                      <span className="block font-bold">Deposito</span>
+                      <span className="block font-semibold">Deposito</span>
                       <span className="text-muted-foreground">Satu setoran + kunci</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="edit-pocket-emoji" className="text-xs font-bold">
+                  <Label htmlFor="edit-pocket-emoji" className="text-xs font-semibold">
                     Emoji kantong
                   </Label>
                   <SavingsPocketEmojiPicker
@@ -1383,7 +1217,7 @@ export function ParentSavingsView({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="edit-pocket-target" className="text-xs font-bold">
+                  <Label htmlFor="edit-pocket-target" className="text-xs font-semibold">
                     Target (opsional)
                   </Label>
                   <Input
@@ -1399,7 +1233,7 @@ export function ParentSavingsView({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="edit-annual-interest" className="text-xs font-bold">
+                    <Label htmlFor="edit-annual-interest" className="text-xs font-semibold">
                       Bunga (%/tahun)
                     </Label>
                     <Input
@@ -1417,14 +1251,14 @@ export function ParentSavingsView({
                       disabled={false}
                       className="h-10 tabular-nums"
                     />
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[11px] text-muted-foreground">
                       Maks. {maxAnnualInterestBps / 100}%/tahun · 2 desimal
                       {canCorrectInterest ? " · bunga lama tidak berubah" : ""}
                     </p>
                   </div>
                   {editPocketType === "term" ? (
                     <div className="space-y-1.5">
-                      <Label htmlFor="edit-lock-months" className="text-xs font-bold">
+                      <Label htmlFor="edit-lock-months" className="text-xs font-semibold">
                         Kunci (bulan)
                       </Label>
                       <Input
@@ -1438,7 +1272,7 @@ export function ParentSavingsView({
                         className="h-10"
                       />
                       {canCorrectInterest ? (
-                        <p className="text-[10px] text-muted-foreground text-pretty">
+                        <p className="text-[11px] text-muted-foreground text-pretty">
                           Jatuh tempo dihitung ulang dari tanggal setoran awal.
                         </p>
                       ) : null}
@@ -1476,7 +1310,7 @@ export function ParentSavingsView({
                   <Button
                     type="submit"
                     disabled={isPending}
-                    className="h-11 w-full rounded-xl bg-violet-700 font-bold hover:bg-violet-800"
+                    className="h-11 w-full rounded-xl bg-primary font-semibold hover:bg-primary"
                   >
                     Simpan perubahan
                   </Button>
@@ -1493,14 +1327,14 @@ export function ParentSavingsView({
           if (!open) setCancelLockTarget(null);
         }}
       >
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">Batalkan deposito?</DialogTitle>
+            <DialogTitle className="text-base">Batalkan deposito?</DialogTitle>
             <DialogDescription className="text-xs text-pretty">
               {cancelLockTarget ? (
                 <>
                   <strong>
-                    {cancelLockTarget.balance} ⚡
+                    {formatEnergy(cancelLockTarget.balance)} ⚡
                   </strong>{" "}
                   dari <strong>{cancelLockTarget.emoji} {cancelLockTarget.name}</strong> (pokok + bunga
                   yang sudah masuk) kembali ke dompet {activeChild?.name}
@@ -1513,7 +1347,7 @@ export function ParentSavingsView({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
-            <Label htmlFor="cancel-lock-reason" className="text-xs font-bold">
+            <Label htmlFor="cancel-lock-reason" className="text-xs font-semibold">
               Alasan untuk anak <span className="font-normal text-muted-foreground">(opsional)</span>
             </Label>
             <Input
@@ -1539,7 +1373,7 @@ export function ParentSavingsView({
               type="button"
               disabled={isPending}
               onClick={handleCancelLock}
-              className="h-10 w-full rounded-xl bg-amber-600 font-bold hover:bg-amber-700"
+              className="h-10 w-full rounded-xl bg-primary font-semibold hover:bg-primary/90"
             >
               Ya, kembalikan ke dompet
             </Button>
@@ -1553,9 +1387,9 @@ export function ParentSavingsView({
           if (!open) setDeletePocketTarget(null);
         }}
       >
-        <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogContent className="rounded-xl sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="font-heading text-base">Hapus kantong?</DialogTitle>
+            <DialogTitle className="text-base">Hapus kantong?</DialogTitle>
             <DialogDescription className="text-xs text-pretty">
               {deletePocketTarget ? (
                 <>
@@ -1564,7 +1398,7 @@ export function ParentSavingsView({
                   dihapus permanen.{" "}
                   {deletePocketTarget.balance > 0 ? (
                     <>
-                      Sisa <strong>{deletePocketTarget.balance} ⚡</strong> kembali ke dompet{" "}
+                      Sisa <strong>{formatEnergy(deletePocketTarget.balance)} ⚡</strong> kembali ke dompet{" "}
                       {activeChild?.name}, dan {activeChild?.name} diberi tahu.
                     </>
                   ) : (
@@ -1588,7 +1422,7 @@ export function ParentSavingsView({
               type="button"
               disabled={isPending}
               onClick={handleDeletePocket}
-              className="h-10 w-full rounded-xl bg-red-600 font-bold hover:bg-red-700"
+              className="h-10 w-full rounded-xl bg-red-600 font-semibold hover:bg-red-700"
             >
               {isPending ? "Menghapus…" : "Ya, hapus kantong"}
             </Button>

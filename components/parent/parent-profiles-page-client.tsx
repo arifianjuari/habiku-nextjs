@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpen, ChevronRight } from "lucide-react";
 import { DynamicChildProfilesList } from "@/components/parent/parent-dynamic-views";
 import { FamilyBroadcastEditor } from "@/components/parent/family-broadcast-editor";
 import { LoadErrorState } from "@/components/shared/load-error-state";
+import { PaEmpty } from "@/components/parent/ui/pa-ui";
 import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
-import { buttonVariants } from "@/components/ui/button";
 import { useParentProfilesData } from "@/lib/hooks/use-parent-profiles-data";
-import { cn } from "@/lib/utils";
 
 type ParentProfilesPageClientProps = {
   familyId: string;
@@ -33,14 +32,12 @@ export function ParentProfilesPageClient({ familyId }: ParentProfilesPageClientP
 
   if (!data) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white/70 p-8 text-center text-sm text-muted-foreground">
-        Gagal memuat profil anak. Coba muat ulang halaman.
-      </div>
+      <PaEmpty title="Gagal memuat profil anak">Coba muat ulang halaman.</PaEmpty>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <FamilyBroadcastEditor initialMessage={data.broadcastMessage} />
       <DynamicChildProfilesList
         initialChildren={data.children}
@@ -49,23 +46,11 @@ export function ParentProfilesPageClient({ familyId }: ParentProfilesPageClientP
 
       <Link
         href="/parent/ledger"
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-emerald-200 bg-emerald-50/30 font-bold text-emerald-800",
-        )}
+        className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted/60"
       >
-        <BookOpen className="h-4 w-4" />
-        Buku Besar Energi Keluarga
-      </Link>
-
-      <Link
-        href="/parent"
-        className={cn(
-          buttonVariants({ variant: "outline" }),
-          "h-10 w-full cursor-pointer rounded-xl border-slate-200 font-bold text-slate-700",
-        )}
-      >
-        Kembali ke Beranda Ortu
+        <BookOpen className="size-4 text-muted-foreground" aria-hidden />
+        <span className="flex-1">Buku besar energi keluarga</span>
+        <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
       </Link>
     </div>
   );

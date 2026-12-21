@@ -27,7 +27,7 @@ import {
   normalizeFrequencyForParentForm,
 } from "@/lib/tasks/mission-frequency";
 import { isUnpaidReward } from "@/lib/energy";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import type { TaskWithStatus } from "@/lib/child/fetch-child-data";
 import { cn } from "@/lib/utils";
 

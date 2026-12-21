@@ -31,7 +31,7 @@ export function SavingsPocketEmojiPicker({
         <span className="text-xl leading-none" aria-hidden>
           {selected}
         </span>
-        <span className="text-[10px] font-medium text-muted-foreground">Emoji terpilih</span>
+        <span className="text-[11px] font-medium text-muted-foreground">Emoji terpilih</span>
       </div>
       <input type="hidden" id={id} name={name} value={selected} />
       <div
@@ -52,8 +52,8 @@ export function SavingsPocketEmojiPicker({
               className={cn(
                 "flex h-8 w-full items-center justify-center rounded-lg text-lg transition-colors",
                 isSelected
-                  ? "bg-white ring-1 ring-violet-400 shadow-sm"
-                  : "hover:bg-white/80",
+                  ? "bg-white ring-1 ring-primary/40 "
+                  : "hover:bg-white",
               )}
             >
               {emoji}

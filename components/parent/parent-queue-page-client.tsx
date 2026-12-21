@@ -38,8 +38,8 @@ export function ParentQueuePageClient({ familyId }: ParentQueuePageClientProps) 
           title="Antrean Persetujuan"
           description="Setujui bukti misi dan permintaan dari anak."
         />
-        <div className="flex flex-col items-center justify-center space-y-3 rounded-3xl border border-slate-200 bg-white/70 p-8 text-center backdrop-blur-md">
-          <p className="text-sm font-semibold text-slate-700">
+        <div className="flex flex-col items-center justify-center space-y-3 rounded-xl border border-border bg-white p-8 text-center">
+          <p className="text-sm font-semibold text-foreground/80">
             Belum ada anak terdaftar di keluarga Anda.
           </p>
           <p className="text-xs text-muted-foreground">

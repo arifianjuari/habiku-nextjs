@@ -3,10 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionContext } from "@/lib/auth/get-session-context";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
-import { Card, CardContent } from "@/components/ui/card";
 import { InviteCreator } from "@/components/parent/invite-creator";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { PaList, PaSection } from "@/components/parent/ui/pa-ui";
 import {
   User,
   Users,
@@ -17,6 +15,7 @@ import {
   PiggyBank,
   BookOpen,
   Gift,
+  type LucideIcon,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -37,180 +36,92 @@ export default async function ParentSettingsPage() {
   return (
     <div className="space-y-4">
       <ParentPageHeaderSync
-        title="Pengaturan Ortu"
-        description="Kelola profil akun, anggota keluarga, dan preferensi aplikasi."
+        title="Pengaturan"
+        description="Akun, keluarga, dan preferensi aplikasi."
       />
 
-      {/* Ringkasan Profil & Keluarga */}
-      <Card className="border border-slate-150 shadow-sm rounded-2xl bg-white overflow-hidden">
-        <CardContent className="p-5 space-y-4">
-          {/* Ortu Profile */}
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 shadow-inner">
-              <User className="h-5.5 w-5.5" />
-            </div>
-            <div className="space-y-0.5">
-              <h4 className="font-bold text-sm text-slate-900 leading-none">
-                {account.display_name || "Orang Tua Habiku"}
-              </h4>
-              <p className="text-xs text-slate-500 flex items-center gap-1">
-                <Shield className="h-3 w-3 text-slate-400" />
-                {isPrimary ? "Orang Tua Utama (Kepala Keluarga)" : "Orang Tua Kedua"}
-              </p>
-            </div>
+      <PaList>
+        <li className="flex items-center gap-3 px-3 py-3">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+            <User className="size-5" aria-hidden />
           </div>
-
-          {/* Keluarga Info */}
-          <div className="border-t border-slate-100 pt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-slate-600 shadow-inner">
-                <Users className="h-4.5 w-4.5" />
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-[10px] text-slate-400 block leading-none">Grup Keluarga</span>
-                <span className="font-semibold text-xs text-slate-800">{family.name}</span>
-              </div>
-            </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-foreground">
+              {account.display_name || "Orang Tua Habiku"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {isPrimary ? "Orang tua utama" : "Orang tua kedua"}
+            </p>
           </div>
-        </CardContent>
-      </Card>
+        </li>
+        <li className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm">
+          <span className="flex items-center gap-2 text-muted-foreground">
+            <Users className="size-4" aria-hidden />
+            Keluarga
+          </span>
+          <span className="truncate font-medium text-foreground">{family.name}</span>
+        </li>
+      </PaList>
 
-      {/* 3. Undang Pasangan / Ortu Kedua (InviteCreator) */}
       <InviteCreator isPrimary={isPrimary} />
 
-      {/* 4. Dompet & tabungan */}
-      <div className="space-y-2">
-        <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
-          Dompet & energi
-        </h3>
+      <PaSection title="Dompet & energi">
+        <PaList>
+          <SettingsRow href="/parent/savings" icon={PiggyBank} title="Tabungan digital" desc="Kantong per anak dan persetujuan penarikan" />
+          <SettingsRow href="/parent/incidental" icon={Gift} title="Reward insidental" desc="Energi di luar misi rutin" />
+          <SettingsRow href="/parent/ledger" icon={BookOpen} title="Buku besar energi" desc="Semua transaksi energi keluarga" />
+        </PaList>
+      </PaSection>
 
-        <Link
-          href="/parent/savings"
-          className="flex items-center justify-between p-4 bg-white hover:bg-slate-50 border border-slate-150 rounded-2xl shadow-sm transition-all text-left w-full cursor-pointer group"
+      <PaSection title="Keamanan">
+        <PaList>
+          <SettingsRow href="/parent/settings/child-pin" icon={Shield} title="PIN child-lock" desc="PIN per anak untuk Mode Anak" />
+        </PaList>
+      </PaSection>
+
+      <PaSection title="Aplikasi">
+        <PaList>
+          <SettingsRow href="/parent/settings/engagement" icon={Compass} title="Fitur keluarga" desc="Tabungan, emas, bunga, pengingat, dan tip" />
+        </PaList>
+      </PaSection>
+
+      <form action="/auth/sign-out" method="POST">
+        <button
+          type="submit"
+          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-border bg-card text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
         >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 text-violet-700">
-              <PiggyBank className="h-4.5 w-4.5" aria-hidden />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                Tabungan digital
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Kantong tabungan per anak dan persetujuan penarikan.
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-
-        <Link
-          href="/parent/incidental"
-          className="flex items-center justify-between p-4 bg-white hover:bg-slate-50 border border-slate-150 rounded-2xl shadow-sm transition-all text-left w-full cursor-pointer group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
-              <Gift className="h-4.5 w-4.5" aria-hidden />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                Reward insidental
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Beri energi di luar misi rutin harian.
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-
-        <Link
-          href="/parent/ledger"
-          className="flex items-center justify-between p-4 bg-white hover:bg-slate-50 border border-slate-150 rounded-2xl shadow-sm transition-all text-left w-full cursor-pointer group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-800">
-              <BookOpen className="h-4.5 w-4.5" aria-hidden />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                Buku besar energi
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Riwayat earn, spend, tabungan, dan penyesuaian energi.
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
-
-      {/* Keamanan & Mode Anak */}
-      <div className="space-y-2">
-        <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
-          Keamanan
-        </h3>
-
-        <Link
-          href="/parent/settings/child-pin"
-          className="flex items-center justify-between p-4 bg-white hover:bg-slate-50 border border-slate-150 rounded-2xl shadow-sm transition-all text-left w-full cursor-pointer group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <Shield className="h-4.5 w-4.5" aria-hidden />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                PIN child-lock
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Ubah PIN per anak untuk masuk dan keluar Mode Anak.
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
-
-      {/* 5. Engagement */}
-      <div className="space-y-2">
-        <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-1">
-          Aplikasi & gamifikasi
-        </h3>
-
-        <Link
-          href="/parent/settings/engagement"
-          className="flex items-center justify-between p-4 bg-white hover:bg-slate-50 border border-slate-150 rounded-2xl shadow-sm transition-all text-left w-full cursor-pointer group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
-              <Compass className="h-4.5 w-4.5 animate-spin-slow" />
-            </div>
-            <div>
-              <span className="font-bold text-xs text-slate-900 block leading-none mb-1">
-                Fitur Engagement Keluarga
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Atur pengingat harian, garden bonus, dan tip parenting.
-              </span>
-            </div>
-          </div>
-          <ChevronRight className="h-4 w-4 text-slate-400 group-hover:translate-x-0.5 transition-transform" />
-        </Link>
-      </div>
-
-      {/* 6. Logout Button */}
-      <div className="pt-2">
-        <form action="/auth/sign-out" method="POST" className="w-full">
-          <button
-            type="submit"
-            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-red-100 hover:bg-red-50 text-red-600 text-xs font-bold h-11 transition-colors cursor-pointer shadow-sm bg-white"
-          >
-            <LogOut className="h-4 w-4" />
-            Keluar dari Akun
-          </button>
-        </form>
-      </div>
+          <LogOut className="size-4" aria-hidden />
+          Keluar dari akun
+        </button>
+      </form>
     </div>
+  );
+}
+
+function SettingsRow({
+  href,
+  icon: Icon,
+  title,
+  desc,
+}: {
+  href: string;
+  icon: LucideIcon;
+  title: string;
+  desc: string;
+}) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="flex min-h-14 items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50"
+      >
+        <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-medium text-foreground">{title}</span>
+          <span className="block truncate text-xs text-muted-foreground">{desc}</span>
+        </span>
+        <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      </Link>
+    </li>
   );
 }

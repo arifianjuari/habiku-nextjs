@@ -6,7 +6,7 @@ import { PageLoadingSkeleton } from "@/components/shared/page-loading-skeleton";
 import { ChildFetchingIndicator } from "@/components/shared/child-fetching-indicator";
 import { SupabaseImage } from "@/components/shared/supabase-image";
 import { KidEmptyState, KidLinkButton, KidPageHeader } from "@/components/child/ui/kid-ui";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 
 /** Tanaman tumbuh makin besar seiring jumlah hadiah, tanpa batas atau hukuman. */
 function gardenStage(count: number): { emoji: string; label: string } {

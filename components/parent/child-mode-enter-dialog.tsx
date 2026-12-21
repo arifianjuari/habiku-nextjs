@@ -93,22 +93,21 @@ export function ChildModeEnterDialog({
       }}
     >
       <DialogTrigger
-        data-compact
         className={cn(
-          "inline-flex h-7 w-full cursor-pointer items-center justify-center gap-1 rounded-md border border-emerald-200 bg-emerald-700 text-[10px] font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 select-none outline-none",
+          "inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-border bg-card text-[13px] font-medium text-foreground transition-colors hover:bg-muted select-none outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
       >
-        <Play className="h-3 w-3 fill-white" aria-hidden />
+        <Play className="size-3.5 fill-current" aria-hidden />
         Mode Anak
       </DialogTrigger>
-      <DialogContent className="max-w-xs rounded-3xl border border-emerald-100 bg-white/95 backdrop-blur-md">
+      <DialogContent className="max-w-xs rounded-xl">
         <DialogHeader>
-          <DialogTitle className="font-heading flex items-center justify-center gap-2 text-center text-lg font-bold text-slate-900">
-            <Lock className="h-5 w-5 text-emerald-700" aria-hidden />
+          <DialogTitle className="flex items-center justify-center gap-2 text-center text-base font-semibold text-foreground">
+            <Lock className="size-4 text-muted-foreground" aria-hidden />
             Buka Mode Anak
           </DialogTitle>
-          <DialogDescription className="text-center text-xs text-slate-500">
+          <DialogDescription className="text-center text-xs text-muted-foreground">
             Masukkan PIN child-lock milik <strong>{childName}</strong> untuk membuka sesi anak di
             perangkat ini.
           </DialogDescription>
@@ -116,7 +115,7 @@ export function ChildModeEnterDialog({
 
         <form onSubmit={handleEnter} className="space-y-3 pt-1">
           <div className="space-y-1.5">
-            <Label htmlFor={`enter-pin-${profileId}`} className="block text-center text-xs font-bold text-slate-800">
+            <Label htmlFor={`enter-pin-${profileId}`} className="block text-center text-xs font-semibold text-foreground">
               PIN child-lock
             </Label>
             <Input
@@ -128,7 +127,7 @@ export function ChildModeEnterDialog({
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
               placeholder="••••"
-              className="h-11 rounded-xl border-emerald-200 bg-white text-center text-xl font-bold tracking-widest focus-visible:ring-emerald-700"
+              className="h-11 rounded-lg bg-white text-center text-xl font-semibold tracking-widest"
               autoFocus
             />
           </div>
@@ -141,9 +140,8 @@ export function ChildModeEnterDialog({
 
           <Button
             type="submit"
-            data-compact
             disabled={isPending}
-            className="h-10 w-full cursor-pointer rounded-xl bg-emerald-700 font-bold text-white hover:bg-emerald-800"
+            className="h-11 w-full cursor-pointer rounded-lg font-semibold"
           >
             {isPending ? "Memverifikasi…" : "Masuk Mode Anak"}
           </Button>

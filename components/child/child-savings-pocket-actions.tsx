@@ -7,7 +7,7 @@ import { depositToSavingsAction, requestSavingsWithdrawAction } from "@/app/chil
 import type { SavingsPocketWithBalance } from "@/lib/savings/types";
 import { Input } from "@/components/ui/input";
 import { kidButtonClass } from "@/components/child/ui/kid-ui";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { cn } from "@/lib/utils";
 
 type Mode = "deposit" | "withdraw";

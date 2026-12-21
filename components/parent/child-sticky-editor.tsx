@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { StickyNote } from "lucide-react";
+import { ChevronDown, StickyNote } from "lucide-react";
 import { setChildStickyMessageAction } from "@/app/parent/engagement/actions";
-import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type ChildStickyEditorProps = {
   profileId: string;
@@ -12,13 +12,17 @@ type ChildStickyEditorProps = {
   initialMessage: string | null;
 };
 
+/** Pesan sticky khusus anak; tertutup secara default agar kartu profil tetap ringkas. */
 export function ChildStickyEditor({
   profileId,
   childName,
   initialMessage,
 }: ChildStickyEditorProps) {
   const [message, setMessage] = useState(initialMessage ?? "");
+  const [savedMessage, setSavedMessage] = useState(initialMessage ?? "");
+  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const panelId = `sticky-${profileId}`;
 
   const handleSave = () => {
     startTransition(async () => {
@@ -27,39 +31,55 @@ export function ChildStickyEditor({
         toast.error(res.error);
         return;
       }
-      toast.success(`Sticky untuk ${childName} tersimpan!`);
+      setSavedMessage(message);
+      setOpen(false);
+      toast.success(`Pesan untuk ${childName} tersimpan.`);
     });
   };
 
   return (
-    <div className="space-y-1 rounded-md border border-violet-100 bg-violet-50/30 p-1.5">
-      <div className="flex items-center gap-1 text-[8px] font-bold uppercase tracking-wide text-violet-800">
-        <StickyNote className="h-2.5 w-2.5 shrink-0" aria-hidden />
-        <span className="truncate">Sticky khusus {childName}</span>
-      </div>
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        maxLength={200}
-        rows={2}
-        placeholder="Pesan pribadi (menggantikan pesan keluarga jika diisi)"
-        className="min-h-0 w-full resize-none rounded border border-violet-200/80 bg-white px-1.5 py-0.5 text-[11px] leading-snug focus:outline-none focus:ring-2 focus:ring-violet-400/30"
-        aria-label={`Sticky note untuk ${childName}`}
-      />
-      <div className="flex items-center justify-between gap-1">
-        <span className="text-[9px] text-muted-foreground">{message.length}/200</span>
-        <Button
-          type="button"
-          size="xs"
-          data-compact
-          variant="outline"
-          disabled={isPending}
-          onClick={handleSave}
-          className="cursor-pointer rounded px-1.5 text-[9px] font-bold"
-        >
-          {isPending ? "…" : "Simpan sticky"}
-        </Button>
-      </div>
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="flex min-h-11 w-full items-center gap-2 px-3 text-left text-[13px] transition-colors hover:bg-muted/50"
+      >
+        <StickyNote className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="shrink-0 font-medium text-foreground">Pesan khusus</span>
+        <span className="min-w-0 flex-1 truncate text-muted-foreground">
+          {savedMessage.trim() ? savedMessage : "Belum ada"}
+        </span>
+        <ChevronDown
+          className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+      {open ? (
+        <div id={panelId} className="space-y-2 px-3 pb-3">
+          <textarea
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            maxLength={200}
+            rows={3}
+            placeholder="Pesan pribadi (menggantikan pesan keluarga jika diisi)"
+            className="w-full resize-none rounded-lg border border-border bg-white px-2.5 py-2 text-sm leading-snug focus:outline-none focus:ring-2 focus:ring-ring"
+            aria-label={`Pesan khusus untuk ${childName}`}
+          />
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs tabular-nums text-muted-foreground">{message.length}/200</span>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={handleSave}
+              className="inline-flex min-h-10 items-center rounded-lg bg-primary px-4 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            >
+              {isPending ? "Menyimpan…" : "Simpan"}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

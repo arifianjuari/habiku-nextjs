@@ -23,7 +23,7 @@ import {
   resolveHomeCardAccent,
 } from "@/lib/child/resolve-home-card-accent";
 import type { ChildHomeData } from "@/lib/child/fetch-child-data";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { MONEY_KINDS, type MoneyKind } from "@/lib/child/money-kinds";
 import { cn } from "@/lib/utils";
 

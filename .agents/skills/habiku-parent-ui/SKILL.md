@@ -1,172 +1,145 @@
 ---
 name: habiku-parent-ui
 description: >-
-  Habiku parent app visual system: white canvas, Habiku green accents, black
-  navigation ink, selective card elevation, one profile menu, and 44px taps.
-  Use when restyling or adding /parent pages, parent tabs, parent cards,
-  parent header, parent bottom nav, or when the user asks to match the parent
-  home design on Misi, Tabungan, Target, Anak, Pengaturan, antrian, ledger,
-  or other parent screens.
+  Habiku parent app visual system: formal and dense. Light gray canvas, flat
+  white cards with hairline borders, grouped list rows, no shadows, 12-15px
+  text, 44px taps, pa-ui primitives. Use when restyling or adding /parent
+  pages, parent tabs, parent cards, parent header, parent bottom nav, or when
+  the user asks to match the parent design on Misi, Tabungan, Target, Anak,
+  Pengaturan, antrean, ledger, or other parent screens.
 ---
 
 # Habiku Parent UI
 
-Arah desain untuk aplikasi orang tua. Kanvas putih bersih, aksen Habiku hijau, navigasi tinta hitam, kartu utama sedikit terangkat. Halaman anak memakai bahasa visual sendiri di `app/child/layout.tsx`. Jangan menyalin pola parent ke `/child`.
+Bahasa visual aplikasi orang tua: **formal, kecil, padat isi**. Seperti aplikasi
+bank atau pengaturan ponsel, bukan aplikasi anak. Mode anak punya bahasa sendiri
+(`components/child/ui/kid-ui.tsx`, font Fredoka). Jangan menyalin pola anak ke
+`/parent`, dan sebaliknya.
 
-Baca juga `.agents/skills/habiku-performance/SKILL.md` jika menyentuh route, tab, fetch, atau navigasi.
+Target perangkat: **HP saja** (satu kolom `max-w-lg`). Tidak ada tabel lebar.
+
+Baca juga `.agents/skills/habiku-performance/SKILL.md` jika menyentuh route, tab,
+fetch, atau navigasi.
 
 ## Sumber kebenaran
 
-Ikuti file ini, jangan mengira-ngira token:
-
 | Peran | File |
 |---|---|
-| Token warna | `app/globals.css` |
-| Font | `app/layout.tsx` (`DM_Sans` isi, `Poppins` heading) |
-| Shell parent | `app/parent/layout.tsx` |
+| Primitif UI parent | `components/parent/ui/pa-ui.tsx` |
+| Bilah aksi bawah | `components/parent/ui/pa-action-bar.tsx` (+ slot id di `pa-action-bar-slot.ts`) |
+| Shell | `app/parent/layout.tsx` |
 | Header | `components/layout/parent-header-bar.tsx` |
-| Menu profil | `components/layout/parent-profile-menu.tsx` |
 | Bottom nav | `components/layout/parent-bottom-nav.tsx` |
-| Contoh kartu utama | `components/parent/parent-home-hero.tsx`, `parent-quick-actions.tsx`, `child-card.tsx` |
-| Contoh daftar datar | `components/parent/parent-activity-feed.tsx` |
+| Tab anak (segmented) | `components/parent/child-tab-selector.tsx` |
+| Rincian energi anak | `components/parent/child-energy-breakdown.tsx` |
+| Format angka ⚡ | `formatEnergy` di `lib/energy/format-energy.ts` |
 | Judul halaman | `ParentPageHeaderSync` di `components/layout/parent-page-header-context.tsx` |
-
-## Design Read
-
-Reading this as: aplikasi orang tua untuk keluarga, bahasa visual kanvas putih dengan aksen hijau Habiku, dial ENERGY 1 / RHYTHM 2 / MOTION 1.
-
-- Satu titik fokus per layar: ringkasan atau aksi utama halaman itu.
-- Warna hidup di angka, sapaan, well ikon, dan tautan aksi. Latar tetap putih.
-- Gerak hanya hover, active, dan transisi warna.
+| Contoh halaman | Beranda (`parent-home-*`), `point-ledger-list.tsx`, `tasks-client-view.tsx`, `app/parent/settings/page.tsx` |
 
 ## Shell
 
-Parent layout sudah menyediakan kerangka. Halaman baru cukup mengisi area konten.
-
 ```tsx
-<div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-white">
+<div className="flex h-dvh max-h-dvh flex-col overflow-hidden bg-[#F5F6F5] text-[15px] [--font-heading:var(--font-sans)]">
   <ParentHeaderBar />
-  <div className="mx-auto min-h-0 w-full max-w-lg flex-1 overflow-y-auto px-4 py-4">
-    {children}
-  </div>
+  <div className="mx-auto min-h-0 w-full max-w-lg flex-1 overflow-y-auto px-3 pb-4 pt-3">{children}</div>
+  <div id={PA_ACTION_BAR_SLOT_ID} className="shrink-0 border-t border-border bg-white empty:hidden" />
   <ParentBottomNavSlot />
 </div>
 ```
 
-- Lebar konten `max-w-lg`. Padding horizontal `px-4`.
-- Scroll hanya di kolom konten. Bottom nav tetap di viewport.
-- Set judul lewat `<ParentPageHeaderSync title="..." />`. Subhalaman isi `backHref` dan `backLabel`.
-- Header kanan hanya `ParentProfileMenu`. Pengaturan dan Keluar ada di dalam menu itu.
+- Kanvas abu sangat muda `#F5F6F5`; kartu putih di atasnya.
+- Heading memakai DM Sans (variabel `--font-heading` dialihkan di shell). Jangan pakai Poppins/`font-heading` di parent.
+- Jarak antar-bagian halaman `space-y-3` (Beranda `space-y-4`).
+- Judul lewat `<ParentPageHeaderSync title description backHref backLabel />`. Deskripsi satu baris, pendek.
+
+## Primitif (`pa-ui.tsx`)
+
+| Komponen | Pakai untuk |
+|---|---|
+| `PaSection title count action` | Judul bagian: huruf kapital kecil abu `text-xs`, angka di sebelahnya, aksi teks di kanan |
+| `PaSectionLink` | Aksi teks di kanan judul bagian (`min-h-11`, `text-primary`) |
+| `PaList` | Satu kartu berisi baris `<li>` dengan garis pemisah. **Pola utama untuk semua daftar** |
+| `PaCard` | Kartu putih datar untuk isi non-daftar (form, ringkasan) |
+| `PaStatGrid items` | 2–4 angka berjajar dalam satu kartu (`tone: "attention"` untuk yang perlu tindakan) |
+| `PaChip tone` | Label status kecil (neutral, primary, amber, red, emerald, blue) |
+| `PaEmpty title icon action` | Keadaan kosong ringkas, garis putus-putus |
+| `PaFilterChip active` | Filter (mis. pilih anak di Buku Besar); aktif = hitam |
+| `PaSwitch checked onCheckedChange` | Saklar on/off; trek 36×20, area sentuh 44×44 |
+| `PaActionBar` | Aksi utama halaman (Tambah Misi, Kantong baru). Dirender ke slot di atas bottom nav, jadi selalu di dasar layar dan tidak menutupi isi |
+
+## Pola baris daftar
+
+```tsx
+<PaList>
+  <li className="flex items-center gap-1 pr-1">
+    <button className="flex min-h-14 min-w-0 flex-1 items-start gap-2.5 py-2.5 pl-3 text-left hover:bg-muted/50">
+      <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium text-foreground">Judul</p>
+        <p className="text-xs text-muted-foreground">Meta · meta · meta</p>
+      </div>
+    </button>
+    <button className="flex size-11 items-center justify-center rounded-lg text-muted-foreground/70 hover:bg-muted" aria-label="…">
+      <Trash2 className="size-4" aria-hidden />
+    </button>
+  </li>
+</PaList>
+```
+
+- Ketuk baris = buka/ubah. Aksi sekunder = tombol ikon tanpa bingkai `size-11`, abu; hover merah untuk hapus.
+- Meta digabung dalam satu baris dengan ` · `, bukan chip berwarna.
+- Angka di kanan: `text-sm font-semibold tabular-nums`. Plus = `text-emerald-700`, minus = `text-foreground` dengan tanda `−`.
+- Setujui/Tolak dalam baris: `[X ikon size-11 bergaris]` + `[Setujui min-h-11 bg-primary]`.
 
 ## Warna
 
-Pakai token semantik. Netral (putih, hitam, abu) tidak dihitung sebagai warna inti.
+| Peran | Kelas |
+|---|---|
+| Kanvas | `bg-[#F5F6F5]` (shell) |
+| Kartu | `bg-card border border-border`, **tanpa shadow, tanpa ring** (`Card` shadcn: tambah `ring-0`) |
+| Teks | `text-foreground`, meta `text-muted-foreground` |
+| Aksi utama | `bg-primary text-primary-foreground` (hijau Habiku) |
+| Tautan aksi | `text-primary` |
+| Perlu tindakan | `text-amber-700` / `PaChip tone="amber"` (hanya status, bukan dekorasi) |
+| Ditolak / hapus | `text-red-600`, `hover:bg-red-50` |
+| Bertambah | `text-emerald-700` |
 
-| Peran | Kelas / token | Alasan |
-|---|---|---|
-| Kanvas | `bg-white` pada shell parent | Permukaan tenang agar kartu dan angka terbaca |
-| Teks utama | `text-foreground` (`oklch(0.2 0.02 160)`) | Tinta hampir hitam untuk judul dan nav aktif |
-| Teks sekunder | `text-muted-foreground` | Label dan meta |
-| Aksen merek | `text-primary`, `bg-primary/10` (`--primary: oklch(0.45 0.12 160)`) | Sapaan, angka ringkas, tautan aksi, well ikon |
-| Perhatian | `bg-amber-100 text-amber-800` | Antrian tertunda dan bonus |
-| Sukses / belanja | `bg-emerald-100 text-emerald-800` | Aksi Dibelikan dan status selesai |
-| Bahaya | `variant="destructive"` atau `text-red-*` | Keluar dan status ditolak |
-| Kartu | `bg-card border-border` | Permukaan di atas kanvas |
-
-Aturan pemakaian:
-
-- Tab bottom nav yang aktif memakai `text-foreground` dan well `bg-foreground/10`. Hijau merek tetap untuk konten, angka, dan tautan.
-- Well ikon aksi cepat: `size-11 rounded-2xl` plus kelas well di atas. Kontras teks well harus lolos WCAG AA.
-- Hindari palet `slate-*` dan `violet-*` pada halaman parent baru. Itu sisa restyle lama.
-- Hindari `backdrop-blur` pada kartu daftar parent. Kartu memakai `bg-card` padat.
+Dilarang di parent: gradien, `shadow-*`, `backdrop-blur` pada kartu, `slate-*`, `violet-*`,
+latar kartu berwarna (amber/rose/orange), sumur ikon berwarna, `animate-pulse/bounce`
+dekoratif. Pengecualian: titik/segmen warna pada rincian energi (dompet amber, target
+rose, tabungan violet, emas kuning) karena berfungsi sebagai legenda.
 
 ## Tipografi
 
-- Judul halaman dan angka besar: `font-heading font-bold` atau `font-black`.
-- Isi: `font-sans`.
-- Label nav: `text-[11px]`. Meta: `text-xs` atau `text-[10px]`.
-- Angka ringkas: `tabular-nums text-primary`.
+- Isi `text-sm` (14px), meta `text-xs` (12px), label nav/stat `text-[11px]`. Tidak ada yang lebih kecil dari 11px.
+- Judul baris `font-medium`; nama/angka penting `font-semibold`. Tidak ada `font-bold/black`.
+- Angka energi selalu `formatEnergy(n)` (pemisah ribuan `1.336`) + `tabular-nums`.
 
-## Kartu dan elevasi
+## Header, nav, tab
 
-Bayangan menandai hierarki. Tulis alasan satu baris di kode saat menambah bayangan baru.
-
-Token bayangan kartu utama:
-
-```txt
-shadow-[0_8px_18px_-6px_rgba(15,23,20,0.14)]
-```
-
-Pakai pada:
-
-- Kartu ringkasan halaman
-- Kartu aksi utama
-- Kartu profil anak
-- Skeleton yang meniru kartu itu
-
-Biarkan datar (`border border-border bg-card`, tanpa shadow):
-
-- Baris daftar aktivitas, ledger, antrian
-- Empty state daftar yang hanya mengisi ruang
-- Dialog, kecuali overlay memang perlu terpisah dari halaman
-
-Bentuk kartu: `rounded-2xl`. Empty state profil boleh `rounded-3xl` plus `border-dashed`.
-
-Jika kartu berbayang ada di carousel `overflow-x-auto`, beri ruang vertikal (`py-4 -my-2` atau setara) agar bayangan tidak terpotong.
-
-Skeleton meniru bentuk dan bayangan kartu yang akan muncul.
-
-## Header dan profil
-
-- Header: `sticky top-0 z-30 border-b border-border/60 bg-white px-4 py-3`.
-- Tombol profil: `size-11 rounded-full`, `aria-label="Profil"`.
-- Item menu minimal `min-h-11`. Tautan memakai `render={<Link href="..." />}` dan `nativeButton={false}` (Base UI).
-- Escape menutup menu. Keluar memanggil `signOut` dan menampilkan status pending.
-
-## Bottom nav
-
-- Kapsul mengambang: `rounded-full border border-border bg-card`.
-- Setiap tab `min-h-12`. Ikon well `size-9`.
-- Prefetch tab tetap mengikuti `parent-bottom-nav.tsx`. Jangan mengubah perilaku prefetch saat restyle visual.
+- Header putih `border-b`, `py-1.5`, judul `text-base font-semibold`, tombol kembali `size-11`.
+- Bottom nav: bar datar penuh lebar, putih, `border-t`. Tab aktif = teks tebal hitam + garis 2px di atas. Jangan ubah perilaku prefetch.
+- Pilih anak: `ChildTabSelector` (segmented, `min-h-10`, nama depan saja).
 
 ## Kontrol dan akses
 
-- Target sentuh minimal 44px (`min-h-11` atau `size-11`).
-- Tautan teks aksi: `inline-flex min-h-11 items-center`.
-- Fokus keyboard terlihat. Jangan hapus outline tanpa pengganti.
-- Ikon dekoratif: `aria-hidden`. Tombol ikon: `aria-label`.
-- Setiap tampilan data punya empty, loading, dan error.
-- Salinan UI dalam bahasa Indonesia. Hindari karakter em dash.
+- Target sentuh minimal 44px (`min-h-11` / `size-11`). Kepadatan didapat dari teks kecil dan jarak rapat, **bukan** dari tombol kecil. Jangan pakai `data-compact` + `h-6/h-7` untuk tombol yang bisa diketuk.
+- Fokus keyboard terlihat. Ikon dekoratif `aria-hidden`; tombol ikon wajib `aria-label`.
+- Setiap tampilan data punya kosong, memuat, dan galat.
+- Salinan UI bahasa Indonesia, ringkas, tanpa jargon teknis ("append-only", "ledger"). Hindari em dash.
 
-## Menerapkan ke halaman lain
+## Energi anak
 
-Saat merapikan Misi, Tabungan, Target, Anak, antrian, ledger, incidental, atau Pengaturan:
-
-1. Biarkan shell, header, profil, dan bottom nav apa adanya.
-2. Set judul dengan `ParentPageHeaderSync`.
-3. Ganti `slate-*` / `violet-*` / glass ke token di atas.
-4. Angkat hanya kartu ringkasan atau aksi utama halaman itu. Daftar tetap datar.
-5. Pertahankan alur, data, dan copy yang sudah benar. Ubah kulit visual, bukan perilaku, kecuali diminta.
-6. Samakan skeleton dengan kartu baru.
-
-Urutan kerja yang disarankan: satu halaman selesai dan diverifikasi, baru halaman berikutnya.
+Total energi anak di parent = dompet + target + tabungan + nilai jual emas (≈), dihitung
+server lewat `buildEnergyBreakdown` (`lib/parent/parent-home-data.ts`) dari fungsi saldo DB,
+bukan menjumlah riwayat. Kartu Beranda dan halaman detail anak harus memakai sumber yang sama.
 
 ## Verifikasi
 
-Sebelum selesai:
-
-- [ ] Viewport 375px: `document.body.scrollWidth` sama dengan lebar viewport
-- [ ] Tombol dan tab minimal 44px
-- [ ] Tab aktif hitam, tautan aksi hijau
-- [ ] Bayangan hanya pada kartu utama
-- [ ] Menu Profil: buka, Pengaturan ke `/parent/settings`, Escape menutup, Keluar ke `/login`
-- [ ] Empty, loading, dan error masih ada
+- [ ] Viewport 390px: tidak ada gulir horizontal
+- [ ] Semua tombol/tab ≥ 44px
+- [ ] Tidak ada shadow, gradien, atau latar kartu berwarna
+- [ ] Angka ⚡ pakai pemisah ribuan
+- [ ] Aksi utama di `PaActionBar`, menempel di atas bottom nav pada halaman pendek maupun panjang
+- [ ] Kosong, memuat, galat masih ada
 - [ ] Klik setiap kontrol yang diubah
-
-## Yang dihindari
-
-- Mengembalikan dua ikon header (Pengaturan + Keluar) di samping profil
-- Mewarnai tab aktif dengan hijau
-- Memberi shadow ke setiap kartu dan setiap baris daftar
-- Mengganti kanvas parent dengan gradient penuh seperti shell anak
-- Menambah warna di luar hijau Habiku, amber, emerald, dan merah status

@@ -12,14 +12,14 @@ export function ParentHeaderBar() {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-white px-4 py-3">
+      <header className="sticky top-0 z-30 border-b border-border bg-white px-3 py-1.5">
         <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
           {pageHeader?.timeGreeting ? (
             <div className="min-w-0 flex-1 pr-2">
-              <p className="text-xs font-semibold text-primary">
+              <p className="text-[11px] font-medium text-muted-foreground">
                 {pageHeader.timeGreeting}
               </p>
-              <h1 className="truncate font-heading text-xl font-bold leading-tight text-foreground">
+              <h1 className="truncate text-base font-semibold leading-tight text-foreground">
                 {pageHeader.title}
               </h1>
             </div>
@@ -30,15 +30,15 @@ export function ParentHeaderBar() {
                   href={pageHeader.backHref}
                   aria-label={pageHeader.backLabel ?? "Kembali"}
                   className={cn(
-                    buttonVariants({ variant: "ghost", size: "icon-sm" }),
-                    "shrink-0"
+                    buttonVariants({ variant: "ghost", size: "icon" }),
+                    "-ml-2 size-11 shrink-0"
                   )}
                 >
-                  <ArrowLeft className="size-4" />
+                  <ArrowLeft className="size-5" />
                 </Link>
               ) : null}
               <div className="min-w-0 flex-1">
-                <h1 className="truncate font-heading text-base font-bold leading-tight text-foreground">
+                <h1 className="truncate text-base font-semibold leading-tight text-foreground">
                   {pageHeader.title}
                 </h1>
               </div>
@@ -52,15 +52,15 @@ export function ParentHeaderBar() {
       </header>
 
       {pageHeader?.description ? (
-        <div className="border-b border-border/60 bg-white px-4 pb-2.5 pt-1">
+        <div className="border-b border-border bg-white px-3 pb-2 pt-0">
           <div className="mx-auto flex max-w-lg items-start gap-2">
             {pageHeader.backHref ? (
               <div
-                className={cn(buttonVariants({ variant: "ghost", size: "icon-sm" }), "invisible shrink-0")}
+                className="invisible -ml-2 w-9 shrink-0"
                 aria-hidden
               />
             ) : null}
-            <p className="min-w-0 flex-1 line-clamp-2 text-[11px] leading-snug text-muted-foreground">
+            <p className="min-w-0 flex-1 line-clamp-2 text-xs leading-snug text-muted-foreground">
               {pageHeader.description}
             </p>
           </div>

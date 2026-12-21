@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useRef, useEffect, useMemo } from "react";
+import { PaActionBar } from "@/components/parent/ui/pa-action-bar";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
@@ -10,14 +11,9 @@ import {
   Edit2,
   Archive,
   ArchiveRestore,
-  Lock,
-  Calendar,
-  Sparkles,
   Smile,
   Image as ImageIcon,
   UserPlus,
-  HelpCircle,
-  TrendingUp,
   Camera,
   Trash2,
   ChevronUp,
@@ -31,7 +27,7 @@ import {
   STORAGE_BUCKETS,
 } from "@/lib/storage/child-avatar";
 import { getCachedSignedUrl } from "@/lib/storage/signed-url-cache";
-import { Card, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -39,6 +35,7 @@ import { ChildAvatar } from "@/components/shared/child-avatar";
 import { usePrefetchChildAvatarUrls } from "@/lib/hooks/use-prefetch-child-avatar-urls";
 import { ChildStickyEditor } from "@/components/parent/child-sticky-editor";
 import { ChildModeEnterDialog } from "@/components/parent/child-mode-enter-dialog";
+import { PaCard, PaEmpty, PaList, PaSection } from "@/components/parent/ui/pa-ui";
 import {
   Dialog,
   DialogContent,
@@ -418,39 +415,39 @@ export function ChildProfilesList({
 
   return (
     <>
-    <div className="space-y-4 pb-12">
+    <div className="space-y-3">
       <ParentPageHeaderSync
         title="Kemajuan & Profil Anak"
-        description="Kelola profil anak, setel PIN child-lock harian, dan sesuaikan profil petualang mereka."
+        description="Profil, pesan, dan Mode Anak."
       />
 
       <Dialog open={isCreateOpen} onOpenChange={(open) => { setIsCreateOpen(open); setCreateError(null); }}>
-          <DialogContent className="max-w-sm rounded-3xl border border-emerald-100 bg-white/95 backdrop-blur-md">
+          <DialogContent className="max-w-sm rounded-xl border border-border bg-white">
             <DialogHeader>
-              <DialogTitle className="font-heading text-lg font-bold text-center flex items-center justify-center gap-2 text-slate-900">
-                <UserPlus className="h-5 w-5 text-emerald-700 animate-pulse" />
+              <DialogTitle className="text-base font-semibold text-center flex items-center justify-center gap-2 text-foreground">
+                <UserPlus className="h-5 w-5 text-emerald-700" />
                 Tambah Profil Anak Baru
               </DialogTitle>
-              <DialogDescription className="text-center text-xs text-slate-500">
+              <DialogDescription className="text-center text-xs text-muted-foreground">
                 Buat profil petualang baru agar anak dapat mulai membangun kebiasaan baik!
               </DialogDescription>
             </DialogHeader>
 
             <form onSubmit={handleCreateChild} className="space-y-4 pt-2">
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-xs font-bold text-slate-800">Nama Lengkap / Panggilan</Label>
+                <Label htmlFor="name" className="text-xs font-semibold text-foreground">Nama Lengkap / Panggilan</Label>
                 <Input
                   id="name"
                   placeholder="Misal: Kakak Riri"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="border-slate-200 focus-visible:ring-emerald-700 h-10 rounded-xl bg-white"
+                  className="border-border focus-visible:ring-ring h-10 rounded-xl bg-white"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="pin" className="text-xs font-bold text-slate-800">PIN Child-lock (4 digit angka)</Label>
+                <Label htmlFor="pin" className="text-xs font-semibold text-foreground">PIN Child-lock (4 digit angka)</Label>
                 <Input
                   id="pin"
                   type="password"
@@ -460,34 +457,34 @@ export function ChildProfilesList({
                   placeholder="••••"
                   value={pin}
                   onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                  className="border-slate-200 focus-visible:ring-emerald-700 h-10 rounded-xl bg-white tracking-widest text-center text-lg font-bold"
+                  className="border-border focus-visible:ring-ring h-10 rounded-xl bg-white tracking-widest text-center text-lg font-semibold"
                   required
                 />
-                <p className="text-[9px] text-muted-foreground leading-snug">
+                <p className="text-[11px] text-muted-foreground leading-snug">
                   PIN ini akan diminta setiap kali anak masuk/keluar dari Child Mode.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="dob" className="text-xs font-bold text-slate-800">Tanggal Lahir</Label>
+                  <Label htmlFor="dob" className="text-xs font-semibold text-foreground">Tanggal Lahir</Label>
                   <Input
                     id="dob"
                     type="date"
                     value={dob}
                     onChange={(e) => setDob(e.target.value)}
-                    className="border-slate-200 focus-visible:ring-emerald-700 h-10 rounded-xl bg-white text-xs"
+                    className="border-border focus-visible:ring-ring h-10 rounded-xl bg-white text-xs"
                     required
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="gender" className="text-xs font-bold text-slate-800">Jenis Kelamin</Label>
+                  <Label htmlFor="gender" className="text-xs font-semibold text-foreground">Jenis Kelamin</Label>
                   <select
                     id="gender"
                     value={gender}
                     onChange={(e) => setGender(e.target.value as any)}
-                    className="flex w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold h-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="flex w-full rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold h-10 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   >
                     <option value="male">Laki-laki 👦</option>
                     <option value="female">Perempuan 👧</option>
@@ -506,7 +503,7 @@ export function ChildProfilesList({
                 <Button
                   type="submit"
                   disabled={isPending}
-                  className="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold h-11 rounded-xl shadow-md"
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold h-11 rounded-xl"
                 >
                   {isPending ? "Menyimpan Profil..." : "Buat Profil Anak"}
                 </Button>
@@ -515,240 +512,210 @@ export function ChildProfilesList({
           </DialogContent>
         </Dialog>
 
-      {/* Profiles Grid */}
+      {/* Profiles */}
       {childrenList.length === 0 ? (
-        <Card className="border border-dashed border-slate-200 rounded-3xl bg-slate-50/50">
-          <CardContent className="p-8 flex flex-col items-center justify-center text-center space-y-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-              <User className="h-6 w-6" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-slate-900">Belum Ada Profil Anak</h3>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Tambahkan profil anak pertama Anda untuk mulai menugaskan misi harian dan memantau kemajuan petualangan mereka.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <PaEmpty title="Belum ada profil anak" icon={<User className="size-5" aria-hidden />}>
+          Tambahkan profil anak pertama untuk mulai memberi misi dan memantau kemajuannya.
+        </PaEmpty>
       ) : (
-        <div className="space-y-3">
-          {childrenList.length > 1 ? (
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Urutan ini tampil di beranda. Pakai tombol Naik dan Turun untuk mengubahnya.
-            </p>
-          ) : null}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {childrenList.map((child, index) => {
-            const age = getAge(child.date_of_birth);
-            const accent = child.home_card_accent || "#8B5CF6";
-            
-            return (
-              <Card
-                key={child.id}
-                size="sm"
-                className="relative gap-0 overflow-hidden rounded-2xl border bg-white py-0 shadow-sm transition-all hover:shadow-md data-[size=sm]:py-0"
-                style={{ borderColor: `${accent}20` }}
-              >
-                <div className="h-1 w-full" style={{ backgroundColor: accent }} />
+        <PaSection
+          title="Anak"
+          count={childrenList.length}
+          action={
+            childrenList.length > 1 ? (
+              <span className="text-[11px] text-muted-foreground">Urutan = urutan di beranda</span>
+            ) : undefined
+          }
+        >
+          <ul className="space-y-2">
+            {childrenList.map((child, index) => {
+              const age = getAge(child.date_of_birth);
+              const accent = child.home_card_accent || "#8B5CF6";
+              const level =
+                Math.floor(
+                  (child.attr_discipline +
+                    child.attr_responsibility +
+                    child.attr_independence +
+                    child.attr_care +
+                    child.attr_honesty) /
+                    5,
+                ) + 1;
+              const gender =
+                child.gender === "female"
+                  ? "Perempuan"
+                  : child.gender === "male"
+                    ? "Laki-laki"
+                    : "Lainnya";
 
-                <CardContent className="space-y-1.5 p-2">
-                  <div className="flex items-start justify-between gap-1.5">
-                    <div className="flex min-w-0 items-center gap-1.5">
+              return (
+                <li key={child.id}>
+                  <PaCard className="divide-y divide-border">
+                    <div className="flex items-center gap-2.5 py-1.5 pl-3 pr-1">
                       <ChildAvatar
                         name={child.name}
                         avatarUrl={child.avatar_url}
                         avatarPreference={child.avatar_preference}
                         avatarEmoji={child.avatar_emoji}
                         accentColor={accent}
-                        className="h-9 w-9 shrink-0 rounded-lg text-sm font-bold text-white shadow-sm"
+                        className="size-10 shrink-0 rounded-lg text-sm font-semibold text-white"
                       />
-
-                      <div className="min-w-0">
-                        <h4 className="truncate text-xs font-bold leading-tight text-slate-900">
-                          {child.name}
-                        </h4>
-                        <p className="flex flex-wrap items-center gap-1 text-[9px] font-semibold leading-tight text-slate-500">
-                          <span>{age !== null ? `${age} Th` : "Belum lahir"}</span>
-                          <span>•</span>
-                          <span className="capitalize">{child.gender === "female" ? "Perempuan" : child.gender === "male" ? "Laki-laki" : "Lainnya"}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-foreground">{child.name}</p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {age !== null ? `${age} th` : "Belum lahir"} · {gender} · Level {level}
                         </p>
-
-                        <div className="mt-0.5 flex w-fit items-center gap-0.5 rounded border border-slate-100 bg-slate-50 px-1 py-px">
-                          <TrendingUp className="h-2.5 w-2.5 text-slate-400" />
-                          <span className="text-[8px] font-extrabold leading-none text-slate-600">
-                            Level {Math.floor((child.attr_discipline + child.attr_responsibility + child.attr_independence + child.attr_care + child.attr_honesty) / 5) + 1}
-                          </span>
-                        </div>
                       </div>
-                    </div>
-
-                    <div className="flex shrink-0 gap-0.5">
                       <button
                         type="button"
-                        data-compact
                         onClick={() => handleOpenEdit(child)}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-slate-200 text-slate-500 transition-colors hover:bg-slate-50"
-                        title="Ubah Profil"
+                        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                        title="Ubah profil"
+                        aria-label={`Ubah profil ${child.name}`}
                       >
-                        <Edit2 className="h-3 w-3" />
+                        <Edit2 className="size-4" aria-hidden />
                       </button>
                       <button
                         type="button"
-                        data-compact
                         onClick={() => handleArchiveChild(child)}
-                        className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border border-amber-100 text-amber-600 transition-colors hover:bg-amber-50"
-                        title="Arsipkan Profil"
+                        className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                        title="Arsipkan profil"
+                        aria-label={`Arsipkan profil ${child.name}`}
                       >
-                        <Archive className="h-3 w-3" />
+                        <Archive className="size-4" aria-hidden />
                       </button>
                     </div>
-                  </div>
 
-                  <ChildStickyEditor
-                    profileId={child.id}
-                    childName={child.name}
-                    initialMessage={
-                      (child as ChildProfile & { parent_sticky_message?: string | null })
-                        .parent_sticky_message ?? null
-                    }
-                  />
+                    <ChildStickyEditor
+                      profileId={child.id}
+                      childName={child.name}
+                      initialMessage={
+                        (child as ChildProfile & { parent_sticky_message?: string | null })
+                          .parent_sticky_message ?? null
+                      }
+                    />
 
-                  <ChildModeEnterDialog profileId={child.id} childName={child.name} />
-
-                  {childrenList.length > 1 ? (
-                    <div className="flex gap-1.5 pt-1">
-                      <button
-                        type="button"
-                        disabled={isPending || isReordering || index === 0}
-                        onClick={() => handleMoveChild(index, -1)}
-                        aria-label={`Naikkan ${child.name}`}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white text-xs font-semibold text-foreground transition-colors hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <ChevronUp className="h-4 w-4" aria-hidden />
-                        Naik
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isPending || isReordering || index === childrenList.length - 1}
-                        onClick={() => handleMoveChild(index, 1)}
-                        aria-label={`Turunkan ${child.name}`}
-                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl border border-border bg-white text-xs font-semibold text-foreground transition-colors hover:bg-muted/40 disabled:cursor-not-allowed disabled:opacity-40"
-                      >
-                        <ChevronDown className="h-4 w-4" aria-hidden />
-                        Turun
-                      </button>
+                    <div className="flex items-center gap-1 p-1.5">
+                      <ChildModeEnterDialog
+                        profileId={child.id}
+                        childName={child.name}
+                        className="flex-1"
+                      />
+                      {childrenList.length > 1 ? (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isPending || isReordering || index === 0}
+                            onClick={() => handleMoveChild(index, -1)}
+                            aria-label={`Naikkan ${child.name}`}
+                            title="Naikkan"
+                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ChevronUp className="size-4" aria-hidden />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isPending || isReordering || index === childrenList.length - 1}
+                            onClick={() => handleMoveChild(index, 1)}
+                            aria-label={`Turunkan ${child.name}`}
+                            title="Turunkan"
+                            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground/80 transition-colors hover:bg-muted hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
+                          >
+                            <ChevronDown className="size-4" aria-hidden />
+                          </button>
+                        </>
+                      ) : null}
                     </div>
-                  ) : null}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-        </div>
+                  </PaCard>
+                </li>
+              );
+            })}
+          </ul>
+        </PaSection>
       )}
 
       {archivedList.length > 0 && (
-        <section className="space-y-2 rounded-2xl border border-dashed border-slate-200 bg-slate-50/80 p-3">
-          <div className="flex items-center gap-2">
-            <Archive className="h-4 w-4 text-slate-500" aria-hidden />
-            <h3 className="text-xs font-bold text-slate-700">Arsip profil anak</h3>
-            <span className="rounded-full bg-slate-200 px-1.5 py-px text-[10px] font-bold text-slate-600">
-              {archivedList.length}
-            </span>
-          </div>
-          <p className="text-[10px] leading-relaxed text-slate-500">
-            Profil di bawah disembunyikan dari beranda. Pulihkan untuk menampilkan kembali beserta riwayatnya.
-          </p>
-          <ul className="space-y-2">
+        <PaSection title="Arsip" count={archivedList.length}>
+          <PaList>
             {archivedList.map((child) => (
-              <li
-                key={child.id}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <ChildAvatar
-                    name={child.name}
-                    avatarUrl={child.avatar_url}
-                    avatarPreference={child.avatar_preference}
-                    avatarEmoji={child.avatar_emoji}
-                    accentColor={child.home_card_accent || "#8B5CF6"}
-                    className="h-8 w-8 shrink-0 rounded-lg text-xs font-bold text-white opacity-70"
-                  />
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-slate-700">{child.name}</p>
-                    <p className="text-[9px] text-slate-400">
-                      Diarsipkan{" "}
-                      {child.archived_at
-                        ? new Date(child.archived_at).toLocaleDateString("id-ID", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })
-                        : "—"}
-                    </p>
-                  </div>
+              <li key={child.id} className="flex items-center gap-2.5 py-1.5 pl-3 pr-1.5">
+                <ChildAvatar
+                  name={child.name}
+                  avatarUrl={child.avatar_url}
+                  avatarPreference={child.avatar_preference}
+                  avatarEmoji={child.avatar_emoji}
+                  accentColor={child.home_card_accent || "#8B5CF6"}
+                  className="size-8 shrink-0 rounded-lg text-xs font-semibold text-white opacity-60"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm text-foreground">{child.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Diarsipkan{" "}
+                    {child.archived_at
+                      ? new Date(child.archived_at).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "—"}
+                  </p>
                 </div>
-                <Button
+                <button
                   type="button"
-                  size="sm"
-                  variant="outline"
                   disabled={isPending}
                   onClick={() => handleRestoreChild(child)}
-                  className="h-8 shrink-0 cursor-pointer rounded-lg border-emerald-200 px-2.5 text-[10px] font-bold text-emerald-800 hover:bg-emerald-50"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-primary transition-colors hover:bg-muted disabled:opacity-50"
                 >
-                  <ArchiveRestore className="mr-1 h-3 w-3" />
+                  <ArchiveRestore className="size-4" aria-hidden />
                   Pulihkan
-                </Button>
+                </button>
               </li>
             ))}
-          </ul>
-        </section>
+          </PaList>
+        </PaSection>
       )}
 
     </div>
 
-      {/* FAB — mengambang di atas bottom nav */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+0.625rem)] z-50">
-        <div className="pointer-events-auto mx-auto flex max-w-lg items-center justify-end px-4">
+      {/* Bilah aksi di slot tetap atas navigasi bawah (lihat PaActionBar). */}
+      <PaActionBar>
           <button
             type="button"
             data-compact
             onClick={openCreateDialog}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-emerald-700 px-4 text-xs font-bold text-white shadow-lg shadow-emerald-950/25 ring-1 ring-emerald-600/20 transition-colors hover:bg-emerald-800 cursor-pointer select-none outline-none"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 cursor-pointer"
           >
             <Plus className="h-4 w-4" aria-hidden />
             Tambah Profil
           </button>
-        </div>
-      </div>
+      </PaActionBar>
 
       {/* Edit Child Dialog */}
       <Dialog open={isEditOpen} onOpenChange={(open) => { setIsEditOpen(open); if(!open) setEditingChild(null); }}>
-        <DialogContent className="max-w-sm rounded-3xl border border-violet-100 bg-white/95 backdrop-blur-md">
+        <DialogContent className="max-w-sm rounded-xl border border-border bg-white">
           <DialogHeader>
-            <DialogTitle className="font-heading text-lg font-bold text-center flex items-center justify-center gap-2 text-slate-900">
-              <Edit2 className="h-5 w-5 text-violet-700 animate-pulse" />
+            <DialogTitle className="text-base font-semibold text-center flex items-center justify-center gap-2 text-foreground">
+              <Edit2 className="h-5 w-5 text-primary" />
               Ubah Profil: {editingChild?.name}
             </DialogTitle>
-            <DialogDescription className="text-center text-xs text-slate-500">
+            <DialogDescription className="text-center text-xs text-muted-foreground">
               Perbarui biodata dan preferensi penampilan karakter anak.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUpdateChild} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label htmlFor="editName" className="text-xs font-bold text-slate-800">Nama Anak</Label>
+              <Label htmlFor="editName" className="text-xs font-semibold text-foreground">Nama Anak</Label>
               <Input
                 id="editName"
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="border-slate-200 focus-visible:ring-violet-700 h-10 rounded-xl bg-white"
+                className="border-border focus-visible:ring-primary/40 h-10 rounded-xl bg-white"
                 required
               />
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="editPin" className="text-xs font-bold text-slate-800">PIN Baru (Kosongkan jika tidak diubah)</Label>
+              <Label htmlFor="editPin" className="text-xs font-semibold text-foreground">PIN Baru (Kosongkan jika tidak diubah)</Label>
               <Input
                 id="editPin"
                 type="password"
@@ -758,30 +725,30 @@ export function ChildProfilesList({
                 placeholder="••••"
                 value={editPin}
                 onChange={(e) => setEditPin(e.target.value.replace(/\D/g, ""))}
-                className="border-slate-200 focus-visible:ring-violet-700 h-10 rounded-xl bg-white tracking-widest text-center text-lg font-bold"
+                className="border-border focus-visible:ring-primary/40 h-10 rounded-xl bg-white tracking-widest text-center text-lg font-semibold"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="editDob" className="text-xs font-bold text-slate-800">Tanggal Lahir</Label>
+                <Label htmlFor="editDob" className="text-xs font-semibold text-foreground">Tanggal Lahir</Label>
                 <Input
                   id="editDob"
                   type="date"
                   value={editDob}
                   onChange={(e) => setEditDob(e.target.value)}
-                  className="border-slate-200 focus-visible:ring-violet-700 h-10 rounded-xl bg-white text-xs"
+                  className="border-border focus-visible:ring-primary/40 h-10 rounded-xl bg-white text-xs"
                   required
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="editGender" className="text-xs font-bold text-slate-800">Jenis Kelamin</Label>
+                <Label htmlFor="editGender" className="text-xs font-semibold text-foreground">Jenis Kelamin</Label>
                 <select
                   id="editGender"
                   value={editGender}
                   onChange={(e) => setEditGender(e.target.value as any)}
-                  className="flex w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold h-10 text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-700"
+                  className="flex w-full rounded-xl border border-border bg-white px-3 py-2 text-xs font-semibold h-10 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   <option value="male">Laki-laki 👦</option>
                   <option value="female">Perempuan 👧</option>
@@ -791,17 +758,17 @@ export function ChildProfilesList({
             </div>
 
             {/* Avatar Preference */}
-            <div className="space-y-2 pt-1 border-t border-slate-100">
-              <Label className="text-xs font-bold text-slate-800 block">Avatar Tampilan</Label>
+            <div className="space-y-2 pt-1 border-t border-border">
+              <Label className="text-xs font-semibold text-foreground block">Avatar Tampilan</Label>
               
               <div className="flex gap-2.5">
                 <button
                   type="button"
                   onClick={() => setEditAvatarPreference("emoji")}
-                  className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                     editAvatarPreference === "emoji"
-                      ? "bg-violet-55 border-violet-200 text-violet-850 bg-violet-50/40"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-primary/10 border-border text-primary bg-primary/5"
+                      : "bg-white border-border text-muted-foreground hover:bg-muted/50"
                   }`}
                 >
                   <Smile className="h-4 w-4" />
@@ -810,10 +777,10 @@ export function ChildProfilesList({
                 <button
                   type="button"
                   onClick={() => setEditAvatarPreference("photo")}
-                  className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all cursor-pointer ${
                     editAvatarPreference === "photo"
-                      ? "bg-violet-55 border-violet-200 text-violet-850 bg-violet-50/40"
-                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                      ? "bg-primary/10 border-border text-primary bg-primary/5"
+                      : "bg-white border-border text-muted-foreground hover:bg-muted/50"
                   }`}
                 >
                   <ImageIcon className="h-4 w-4" />
@@ -824,15 +791,15 @@ export function ChildProfilesList({
               {/* Emoji Options */}
               {editAvatarPreference === "emoji" && (
                 <div className="space-y-2 pt-1">
-                  <span className="text-[10px] font-bold text-slate-400 block">Pilih Emoji RPG:</span>
-                  <div className="grid grid-cols-7 gap-1.5 max-h-24 overflow-y-auto p-1 bg-slate-50 border border-slate-200/50 rounded-xl">
+                  <span className="text-[11px] font-semibold text-muted-foreground block">Pilih Emoji RPG:</span>
+                  <div className="grid grid-cols-7 gap-1.5 max-h-24 overflow-y-auto p-1 bg-muted/50 border border-border rounded-xl">
                     {EMOJI_OPTIONS.map((emoji) => (
                       <button
                         key={emoji}
                         type="button"
                         onClick={() => setEditAvatarEmoji(emoji)}
                         className={`h-8 w-8 text-lg flex items-center justify-center rounded-lg hover:bg-white transition-colors cursor-pointer ${
-                          editAvatarEmoji === emoji ? "bg-white border border-violet-300 shadow-sm" : ""
+                          editAvatarEmoji === emoji ? "bg-white border border-primary/40 " : ""
                         }`}
                       >
                         {emoji}
@@ -844,7 +811,7 @@ export function ChildProfilesList({
 
               {editAvatarPreference === "photo" && (
                 <div className="space-y-2 pt-1">
-                  <span className="text-[10px] font-bold text-slate-400 block">
+                  <span className="text-[11px] font-semibold text-muted-foreground block">
                     Foto profil (disimpan privat di Supabase Storage):
                   </span>
                   <AnimatePresence mode="wait">
@@ -854,7 +821,7 @@ export function ChildProfilesList({
                         initial={{ opacity: 0, scale: 0.98 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.98 }}
-                        className="relative rounded-xl border border-slate-200 overflow-hidden bg-slate-50 flex items-center justify-center max-h-36"
+                        className="relative rounded-xl border border-border overflow-hidden bg-muted/50 flex items-center justify-center max-h-36"
                       >
                         <img
                           src={editPhotoPreview ?? editExistingPhotoPreview ?? ""}
@@ -881,15 +848,15 @@ export function ChildProfilesList({
                         animate={{ opacity: 1 }}
                         onClick={() => editPhotoInputRef.current?.click()}
                         disabled={isPending}
-                        className="w-full rounded-xl border-2 border-dashed border-slate-200 hover:border-violet-400 hover:bg-violet-50/20 transition-colors p-4 text-center cursor-pointer flex flex-col items-center justify-center space-y-1.5 bg-slate-50/30 disabled:opacity-50"
+                        className="w-full rounded-xl border-2 border-dashed border-border hover:border-primary/40 hover:bg-primary/5 transition-colors p-4 text-center cursor-pointer flex flex-col items-center justify-center space-y-1.5 bg-muted/50 disabled:opacity-50"
                       >
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-700">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/5 text-primary">
                           <Camera className="h-4 w-4" />
                         </div>
-                        <p className="text-xs font-bold text-slate-800 leading-none">
+                        <p className="text-xs font-semibold text-foreground leading-none">
                           Pilih Foto dari Galeri
                         </p>
-                        <p className="text-[9px] text-slate-400 leading-normal">
+                        <p className="text-[11px] text-muted-foreground leading-normal">
                           JPG, PNG, atau WebP — maks. 10 MB
                         </p>
                       </motion.button>
@@ -907,7 +874,7 @@ export function ChildProfilesList({
                       type="button"
                       onClick={() => editPhotoInputRef.current?.click()}
                       disabled={isPending}
-                      className="text-[10px] font-bold text-violet-700 hover:text-violet-900 cursor-pointer disabled:opacity-50"
+                      className="text-[11px] font-semibold text-primary hover:text-primary cursor-pointer disabled:opacity-50"
                     >
                       Ganti foto
                     </button>
@@ -926,7 +893,7 @@ export function ChildProfilesList({
               <Button
                 type="submit"
                 disabled={isPending}
-                className="w-full bg-violet-700 hover:bg-violet-800 text-white font-bold h-11 rounded-xl shadow-md"
+                className="w-full bg-primary hover:bg-primary text-primary-foreground font-semibold h-11 rounded-xl"
               >
                 {isPending ? "Menyimpan Perubahan..." : "Simpan Perubahan"}
               </Button>

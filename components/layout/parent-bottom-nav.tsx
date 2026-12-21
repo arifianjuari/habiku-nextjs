@@ -30,11 +30,11 @@ export function ParentBottomNav({ familyId }: ParentBottomNavProps) {
 
   return (
     <nav
-      className="relative z-40 shrink-0 px-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] pt-1.5"
+      className="relative z-40 shrink-0 border-t border-border bg-white pb-[env(safe-area-inset-bottom)]"
       aria-label="Navigasi orang tua"
     >
-      {/* Kapsul mengambang: memisahkan navigasi dari konten tanpa bar penuh selebar layar. */}
-      <ul className="mx-auto flex max-w-lg items-stretch justify-around rounded-full border border-border bg-card px-1.5 py-1.5 shadow-[0_4px_16px_rgba(15,23,20,0.06)]">
+      {/* Bar penuh rata: navigasi formal, tidak mengambang di atas konten. */}
+      <ul className="mx-auto flex max-w-lg items-stretch justify-around px-1">
         {items.map(({ href, label, icon: Icon, ...rest }) => {
           const exact = "exact" in rest && rest.exact;
           const active = exact ? pathname === href : pathname.startsWith(href);
@@ -48,20 +48,16 @@ export function ParentBottomNav({ familyId }: ParentBottomNavProps) {
                 onFocus={() => warmTab(href)}
                 onTouchStart={() => warmTab(href)}
                 className={cn(
-                  "flex min-h-12 flex-col items-center justify-center gap-0.5 px-0.5 py-1 text-[11px] leading-none transition-colors",
+                  "relative flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 text-[11px] leading-none transition-colors",
                   active
-                    ? "font-medium text-foreground"
+                    ? "font-semibold text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span
-                  className={cn(
-                    "flex size-9 items-center justify-center rounded-full",
-                    active ? "bg-foreground/10 text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  <Icon className="size-5" aria-hidden />
-                </span>
+                {active ? (
+                  <span className="absolute inset-x-4 top-0 h-0.5 rounded-b bg-foreground" aria-hidden />
+                ) : null}
+                <Icon className="size-5" strokeWidth={active ? 2.25 : 1.75} aria-hidden />
                 <span className="max-w-full truncate">{label}</span>
               </Link>
             </li>

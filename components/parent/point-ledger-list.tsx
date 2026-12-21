@@ -1,7 +1,7 @@
 "use client";
 
-import { Calendar } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { PaEmpty, PaList } from "@/components/parent/ui/pa-ui";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { cn } from "@/lib/utils";
 import {
   formatLedgerDate,
@@ -19,59 +19,34 @@ export function PointLedgerList({
   emptyMessage = "Belum ada transaksi energi yang tercatat.",
 }: PointLedgerListProps) {
   if (entries.length === 0) {
-    return (
-      <div className="text-center py-10 rounded-3xl border-2 border-dashed border-slate-200 bg-white/40 backdrop-blur-sm text-slate-400 text-xs">
-        {emptyMessage}
-      </div>
-    );
+    return <PaEmpty title="Belum ada transaksi">{emptyMessage}</PaEmpty>;
   }
 
   return (
-    <div className="grid gap-2">
+    <PaList>
       {entries.map((entry) => {
         const detail = getLedgerDisplayDetail(entry);
+        const positive = entry.amount >= 0;
         return (
-          <Card
-            key={entry.id}
-            className="border border-slate-150 bg-white rounded-2xl shadow-sm overflow-hidden hover:shadow-md transition-shadow"
-          >
-            <CardContent className="p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm font-black",
-                    detail.color,
-                  )}
-                >
-                  {detail.amountSign}
-                </div>
-                <div className="space-y-0.5 min-w-0">
-                  <h5 className="font-bold text-xs text-slate-900 leading-snug truncate">
-                    {detail.title}
-                  </h5>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-muted-foreground font-semibold">
-                    <span>{detail.desc}</span>
-                    <span aria-hidden>•</span>
-                    <span className="flex items-center gap-0.5">
-                      <Calendar className="h-2.5 w-2.5" />
-                      {formatLedgerDate(entry.created_at)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <span
-                className={cn(
-                  "text-sm font-black tabular-nums shrink-0",
-                  detail.pointsColor,
-                )}
-              >
-                {detail.amountSign}
-                {Math.abs(entry.amount)}
-              </span>
-            </CardContent>
-          </Card>
+          <li key={entry.id} className="flex items-center gap-3 px-3 py-2.5">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium text-foreground">{detail.title}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {detail.desc} · {formatLedgerDate(entry.created_at)}
+              </p>
+            </div>
+            <span
+              className={cn(
+                "shrink-0 text-sm font-semibold tabular-nums",
+                positive ? "text-emerald-700" : "text-foreground",
+              )}
+            >
+              {positive ? "+" : "−"}
+              {formatEnergy(Math.abs(entry.amount))}
+            </span>
+          </li>
         );
       })}
-    </div>
+    </PaList>
   );
 }

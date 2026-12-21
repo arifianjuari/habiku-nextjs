@@ -34,13 +34,13 @@ export function IncidentalRewardDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm rounded-3xl border border-amber-100 bg-white/95 backdrop-blur-md">
+      <DialogContent className="max-w-sm rounded-xl border border-border bg-white">
         <DialogHeader>
-          <DialogTitle className="font-heading flex items-center justify-center gap-2 text-center text-lg font-bold text-slate-900">
+          <DialogTitle className="flex items-center justify-center gap-2 text-center text-base font-semibold text-foreground">
             <Gift className="h-5 w-5 text-amber-600" aria-hidden />
             Reward Insidental
           </DialogTitle>
-          <DialogDescription className="text-center text-xs text-slate-500">
+          <DialogDescription className="text-center text-xs text-muted-foreground">
             Beri energi di luar misi rutin
             {activeChild ? ` untuk ${activeChild.name}` : ""}.
           </DialogDescription>

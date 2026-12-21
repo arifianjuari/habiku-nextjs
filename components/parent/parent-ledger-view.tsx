@@ -1,10 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookOpen, Zap } from "lucide-react";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { PaEmpty, PaFilterChip } from "@/components/parent/ui/pa-ui";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { PointLedgerList } from "@/components/parent/point-ledger-list";
 import type { LedgerEntryRow } from "@/lib/parent/ledger-display";
 import type { ChildProfile } from "@/types/database";
@@ -38,60 +37,45 @@ export function ParentLedgerView({ children, entriesByProfile }: ParentLedgerVie
   const totalForFilter = sortedEntries.reduce((sum, e) => sum + e.amount, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <ParentPageHeaderSync
         title="Buku Besar Energi"
-        description="Riwayat audit transaksi energi (append-only) per anak."
+        description="Semua transaksi energi, per anak."
         backHref="/parent/profil-anak"
         backLabel="Kembali ke profil anak"
       />
 
       {children.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-200 bg-white/60 p-6 text-center text-xs text-muted-foreground">
-          Belum ada profil anak. Tambahkan anak terlebih dahulu di menu Profil Anak.
-        </div>
+        <PaEmpty title="Belum ada profil anak">
+          Tambahkan anak terlebih dahulu di menu Profil Anak.
+        </PaEmpty>
       ) : (
         <>
-          <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setActiveChildId("all")}
-              className={cn(
-                "shrink-0 rounded-xl border px-3 py-2 text-[10px] font-bold transition-colors cursor-pointer",
-                activeChildId === "all"
-                  ? "border-emerald-600 bg-emerald-700 text-white"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-              )}
-            >
-              Semua Anak
-            </button>
+          <div className="-mx-3 flex gap-1.5 overflow-x-auto px-3 pb-0.5 scrollbar-none">
+            <PaFilterChip active={activeChildId === "all"} onClick={() => setActiveChildId("all")}>
+              Semua
+            </PaFilterChip>
             {children.map((child) => (
-              <button
+              <PaFilterChip
                 key={child.id}
-                type="button"
+                active={activeChildId === child.id}
                 onClick={() => setActiveChildId(child.id)}
-                className={cn(
-                  "shrink-0 flex items-center gap-2 rounded-xl border px-3 py-2 text-[10px] font-bold transition-colors cursor-pointer",
-                  activeChildId === child.id
-                    ? "border-emerald-600 bg-emerald-700 text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-                )}
               >
-                <ChildAvatar name={child.name} avatarUrl={child.avatar_url} avatarPreference={child.avatar_preference} avatarEmoji={child.avatar_emoji} accentColor={child.home_card_accent ?? "#8B5CF6"} className="h-6 w-6 shrink-0 rounded-lg text-[10px]" fallbackSizeClass="text-[10px]" />
-                {child.name}
-              </button>
+                <ChildAvatar name={child.name} avatarUrl={child.avatar_url} avatarPreference={child.avatar_preference} avatarEmoji={child.avatar_emoji} accentColor={child.home_card_accent ?? "#8B5CF6"} className="size-5 shrink-0 rounded-md text-[11px]" fallbackSizeClass="text-[11px]" />
+                {child.name.split(" ")[0]}
+              </PaFilterChip>
             ))}
           </div>
 
-          <div className="flex items-center justify-between rounded-2xl border border-amber-100 bg-amber-50/40 px-4 py-3">
-            <div className="flex items-center gap-2 text-xs font-bold text-amber-950">
-              <BookOpen className="h-4 w-4 text-amber-600" />
-              {sortedEntries.length} transaksi
-            </div>
-            <div className="flex items-center gap-1 text-xs font-extrabold text-amber-900">
-              <Zap className="h-4 w-4 fill-amber-500 text-amber-500" />
-              Saldo neto: {totalForFilter} ⚡
-            </div>
+          <div className="flex items-baseline justify-between px-0.5 text-xs text-muted-foreground">
+            <span className="tabular-nums">{formatEnergy(sortedEntries.length)} transaksi</span>
+            <span>
+              Neto{" "}
+              <span className="font-semibold tabular-nums text-foreground">
+                {totalForFilter >= 0 ? "+" : "−"}
+                {formatEnergy(Math.abs(totalForFilter))} ⚡
+              </span>
+            </span>
           </div>
 
           <PointLedgerList entries={sortedEntries} />

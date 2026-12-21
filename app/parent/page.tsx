@@ -34,7 +34,7 @@ export default async function ParentHomePage() {
       childProfileIds={childProfileIds}
       accountId={account.id}
     >
-      <div className="space-y-5 pb-2">
+      <div className="space-y-4 pb-2">
         <ParentHomeHeaderSync displayName={account.display_name || "Orang Tua"} />
         <Suspense fallback={<ParentHomeMainSkeleton />}>
           <ParentHomeMainSection familyId={family.id} />

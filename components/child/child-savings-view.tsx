@@ -23,7 +23,7 @@ import {
   KidPageHeader,
   KidSectionTitle,
 } from "@/components/child/ui/kid-ui";
-import { formatEnergy } from "@/lib/child/format-energy";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { cn } from "@/lib/utils";
 
 type Tab = "pockets" | "gold";

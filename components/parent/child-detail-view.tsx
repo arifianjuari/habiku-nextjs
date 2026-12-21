@@ -1,28 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
-import {
-  User,
-  Zap,
-  Target,
-  TrendingUp,
-  Award,
-  Flame,
-  Calendar,
-  Shield,
-  Heart,
-  BookOpen,
-  ArrowUpRight,
-  Sparkles,
-} from "lucide-react";
-import Link from "next/link";
-import { buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 import type { ChildProfile, Goal, Streak } from "@/types/database";
 import { ChildAvatar } from "@/components/shared/child-avatar";
 import { PointLedgerList } from "@/components/parent/point-ledger-list";
+import { ChildEnergyBreakdownView } from "@/components/parent/child-energy-breakdown";
+import { PaCard, PaList, PaSection, PaSectionLink } from "@/components/parent/ui/pa-ui";
 import type { LedgerEntryRow } from "@/lib/parent/ledger-display";
+import type { ChildEnergyBreakdown } from "@/lib/parent/parent-home-data";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { ParentPageHeaderSync } from "@/components/layout/parent-page-header-context";
 
 interface ChildDetailViewProps {
@@ -30,15 +15,15 @@ interface ChildDetailViewProps {
   ledgerEntries: LedgerEntryRow[];
   streaks: Streak[];
   goals: Goal[];
-  totalPoints: number;
+  breakdown: ChildEnergyBreakdown;
 }
 
-const ATTRIBUTE_LABELS = [
-  { key: "attr_discipline", label: "Disiplin 🛡️", color: "from-violet-500 to-indigo-500", desc: "Didapat dari pengerjaan misi rutin" },
-  { key: "attr_responsibility", label: "Tanggung Jawab 📚", color: "from-blue-500 to-sky-500", desc: "Didapat dari misi belajar" },
-  { key: "attr_independence", label: "Kemandirian ✨", color: "from-emerald-500 to-teal-500", desc: "Didapat dari kebersihan diri" },
-  { key: "attr_care", label: "Kepedulian 💖", color: "from-amber-500 to-orange-500", desc: "Didapat dari olahraga & tolong menolong" },
-  { key: "attr_honesty", label: "Kejujuran 🌟", color: "from-rose-500 to-pink-500", desc: "Didapat dari laporan misi yang jujur" },
+const ATTRIBUTES = [
+  { key: "attr_discipline", label: "Disiplin", desc: "Misi rutin" },
+  { key: "attr_responsibility", label: "Tanggung jawab", desc: "Misi belajar" },
+  { key: "attr_independence", label: "Kemandirian", desc: "Kebersihan diri" },
+  { key: "attr_care", label: "Kepedulian", desc: "Olahraga & tolong-menolong" },
+  { key: "attr_honesty", label: "Kejujuran", desc: "Laporan misi yang jujur" },
 ] as const;
 
 export function ChildDetailView({
@@ -46,172 +31,141 @@ export function ChildDetailView({
   ledgerEntries,
   streaks,
   goals,
-  totalPoints,
+  breakdown,
 }: ChildDetailViewProps) {
   const childAccent = child.home_card_accent || "#8B5CF6";
   const ledgerPreview = ledgerEntries.slice(0, 8);
+  const total = breakdown.wallet + breakdown.goals + breakdown.savings + breakdown.gold;
+  const level =
+    Math.floor(
+      (child.attr_discipline +
+        child.attr_responsibility +
+        child.attr_independence +
+        child.attr_care +
+        child.attr_honesty) /
+        5,
+    ) + 1;
+  const activeGoals = goals.filter((g) => g.status === "active");
+  const activeStreaks = streaks.filter((s) => s.current_streak > 0);
 
   return (
-    <div className="space-y-4 pb-8">
+    <div className="space-y-3">
       <ParentPageHeaderSync
-        title={`Kemajuan RPG ${child.name}`}
-        description="Laporan lengkap audit energi, atribut RPG, dan rekam jejak misi anak."
+        title={child.name}
+        description="Energi, atribut, dan riwayat transaksi."
         backHref="/parent"
         backLabel="Kembali ke beranda"
       />
 
-      {/* Profil RPG Card */}
-      <Card className="border border-slate-150 shadow-sm bg-white rounded-3xl overflow-hidden">
-        {/* Accent Strip */}
-        <div className="h-2 w-full" style={{ backgroundColor: childAccent }} />
-        <CardContent className="p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <ChildAvatar
-                name={child.name}
-                avatarUrl={child.avatar_url}
-                avatarPreference={child.avatar_preference}
-                avatarEmoji={child.avatar_emoji}
-                accentColor={childAccent}
-                className="h-14 w-14 shrink-0 rounded-2xl shadow-md shadow-violet-950/10 text-xl font-bold text-white"
-                fallbackSizeClass="text-2xl"
-              />
-              <div>
-                <h3 className="font-heading text-lg font-black text-slate-900 leading-none mb-1">{child.name}</h3>
-                <span className="text-[10px] bg-slate-50 text-slate-500 font-semibold px-2 py-0.5 rounded-full border border-slate-200">
-                  Level {Math.floor((child.attr_discipline + child.attr_responsibility + child.attr_independence + child.attr_care + child.attr_honesty) / 5) + 1} Petualang
-                </span>
-              </div>
-            </div>
-
-            {/* Saldo Poin Energi */}
-            <div className="flex items-center gap-1 rounded-2xl bg-amber-50 border border-amber-200/50 px-3.5 py-1.5 shadow-sm">
-              <Zap className="h-4.5 w-4.5 text-amber-500 fill-amber-500 animate-pulse" />
-              <span className="text-sm font-extrabold text-amber-950">{totalPoints} ⚡</span>
-            </div>
+      <PaCard className="px-3.5 py-3">
+        <div className="flex items-center gap-3">
+          <ChildAvatar
+            name={child.name}
+            avatarUrl={child.avatar_url}
+            avatarPreference={child.avatar_preference}
+            avatarEmoji={child.avatar_emoji}
+            accentColor={childAccent}
+            className="size-11 shrink-0 rounded-full text-sm font-semibold text-white"
+            fallbackSizeClass="text-base"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-foreground">{child.name}</p>
+            <p className="text-xs text-muted-foreground">Level {level}</p>
           </div>
-
-          {/* Atribut RPG Progress */}
-          <div className="space-y-2.5 pt-2 border-t border-slate-100">
-            <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Statistik Atribut Karakter RPG
-            </h4>
-            
-            <div className="grid gap-3">
-              {ATTRIBUTE_LABELS.map((attr) => {
-                const val = (child as any)[attr.key] || 0;
-                // Calculate max bar: RPG attribute values usually go up to 100 or higher.
-                const progressWidth = Math.min(100, Math.max(5, (val / 100) * 100));
-                
-                return (
-                  <div key={attr.key} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-800">
-                      <span className="flex items-center gap-1">{attr.label}</span>
-                      <span className="font-bold text-slate-900">{val} XP</span>
-                    </div>
-                    {/* Progress Bar */}
-                    <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                      <div
-                        className={cn("h-full rounded-full bg-gradient-to-r transition-all duration-500 ease-out", attr.color)}
-                        style={{ width: `${progressWidth}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="shrink-0 text-right">
+            <p className="text-lg font-semibold tabular-nums leading-tight text-foreground">
+              {formatEnergy(total)}
+              <span className="ml-0.5 text-sm text-amber-600" aria-hidden>
+                ⚡
+              </span>
+            </p>
+            <p className="text-[11px] text-muted-foreground">total energi</p>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* 3. Streaks & Hadiah Lini Masa */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* Streaks Card */}
-        <Card className="border border-slate-150 bg-white rounded-2xl p-4 shadow-sm space-y-3">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-            <Flame className="h-3.5 w-3.5 text-orange-500 fill-orange-500" />
-            Rekor Streak Misi
-          </h4>
-          
-          {streaks.length === 0 ? (
-            <div className="text-center py-4 text-[10px] text-muted-foreground">
-              Belum ada streak tercatat harian.
-            </div>
-          ) : (
-            <div className="space-y-2 max-h-36 overflow-y-auto scrollbar-none">
-              {streaks.map((s) => (
-                <div key={s.id} className="flex justify-between items-center text-xs">
-                  <span className="capitalize font-semibold text-slate-600">{s.task_category}</span>
-                  <span className="font-extrabold text-orange-600 bg-orange-50 border border-orange-100 rounded-lg px-2 py-0.5 text-[10px] flex items-center gap-0.5">
-                    🔥 {s.current_streak} Hari
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </Card>
-
-        {/* Active Target Card */}
-        <Card className="border border-slate-150 bg-white rounded-2xl p-4 shadow-sm space-y-3">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-            <Target className="h-3.5 w-3.5 text-rose-500" />
-            Target Utama Aktif
-          </h4>
-
-          {goals.filter((g) => g.status === "active").length === 0 ? (
-            <div className="text-center py-4 text-[10px] text-muted-foreground leading-relaxed">
-              Tidak ada target aktif yang dipilih ortu saat ini.
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {goals
-                .filter((g) => g.status === "active")
-                .slice(0, 1)
-                .map((g) => {
-                  const progress = Math.min(100, (g.current_hp / g.target_hp) * 100);
-                  return (
-                    <div key={g.id} className="space-y-2">
-                      <span className="font-bold text-slate-800 block text-xs truncate leading-none">
-                        {g.title}
-                      </span>
-                      <div className="relative h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-rose-500 to-pink-500"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                      <span className="text-[9px] text-rose-600 font-extrabold block text-right leading-none">
-                        {g.current_hp} / {g.target_hp} ⚡ ({Math.round(progress)}%)
-                      </span>
-                    </div>
-                  );
-                })}
-            </div>
-          )}
-        </Card>
-      </div>
-
-      {/* 4. Point Ledger (pratinjau) */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h4 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Buku Besar Energi (Append-Only Audit)
-          </h4>
-          <Link
-            href="/parent/ledger"
-            className="text-[10px] font-bold text-emerald-700 hover:underline flex items-center gap-0.5"
-          >
-            Lihat semua
-            <ArrowUpRight className="h-3 w-3" />
-          </Link>
         </div>
+        <ChildEnergyBreakdownView breakdown={breakdown} showAll className="mt-2.5" />
+      </PaCard>
+
+      <PaSection
+        title="Target aktif"
+        count={activeGoals.length}
+        action={<PaSectionLink href="/parent/targets" className="px-1">Kelola</PaSectionLink>}
+      >
+        {activeGoals.length === 0 ? (
+          <p className="px-0.5 text-xs text-muted-foreground">Belum ada target aktif.</p>
+        ) : (
+          <PaList>
+            {activeGoals.map((g) => {
+              const progress =
+                g.target_hp > 0 ? Math.min(100, Math.floor((g.current_hp / g.target_hp) * 100)) : 0;
+              return (
+                <li key={g.id} className="px-3 py-2.5">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="min-w-0 truncate text-sm font-medium text-foreground">{g.title}</p>
+                    <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {formatEnergy(g.current_hp)}/{formatEnergy(g.target_hp)} ·{" "}
+                      <span className="font-medium text-foreground">{progress}%</span>
+                    </p>
+                  </div>
+                  <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${progress}%` }} />
+                  </div>
+                </li>
+              );
+            })}
+          </PaList>
+        )}
+      </PaSection>
+
+      <PaSection title="Atribut karakter">
+        <PaCard className="space-y-2.5 px-3 py-3">
+          {ATTRIBUTES.map((attr) => {
+            const val = Number(child[attr.key] ?? 0);
+            const width = Math.min(100, Math.max(2, val));
+            return (
+              <div key={attr.key}>
+                <div className="flex items-baseline justify-between gap-2 text-xs">
+                  <span className="text-foreground">
+                    {attr.label}
+                    <span className="text-muted-foreground"> · {attr.desc}</span>
+                  </span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{formatEnergy(val)} XP</span>
+                </div>
+                <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                  <div className="h-full rounded-full bg-foreground/70" style={{ width: `${width}%` }} />
+                </div>
+              </div>
+            );
+          })}
+        </PaCard>
+      </PaSection>
+
+      {activeStreaks.length > 0 ? (
+        <PaSection title="Streak berjalan" count={activeStreaks.length}>
+          <PaList>
+            {activeStreaks.map((s) => (
+              <li key={s.id} className="flex items-center justify-between px-3 py-2 text-sm">
+                <span className="capitalize text-foreground">{s.task_category}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {s.current_streak} hari
+                  {s.best_streak > s.current_streak ? ` · rekor ${s.best_streak}` : ""}
+                </span>
+              </li>
+            ))}
+          </PaList>
+        </PaSection>
+      ) : null}
+
+      <PaSection
+        title="Riwayat energi"
+        action={<PaSectionLink href="/parent/ledger">Lihat semua</PaSectionLink>}
+      >
         <PointLedgerList entries={ledgerPreview} />
         {ledgerEntries.length > ledgerPreview.length ? (
-          <p className="text-center text-[10px] text-muted-foreground">
-            +{ledgerEntries.length - ledgerPreview.length} transaksi lainnya di halaman buku besar.
+          <p className="px-0.5 text-xs text-muted-foreground">
+            {formatEnergy(ledgerEntries.length - ledgerPreview.length)} transaksi lainnya di buku besar.
           </p>
         ) : null}
-      </div>
+      </PaSection>
     </div>
   );
 }

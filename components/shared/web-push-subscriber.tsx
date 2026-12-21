@@ -76,10 +76,10 @@ export function WebPushSubscriber() {
 
   if (!isSupported) {
     return (
-      <Card className="border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
+      <Card className="ring-0 border border-dashed border-border rounded-xl bg-muted/50">
         <CardContent className="p-4 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-slate-400 shrink-0" />
-          <p className="text-[10px] text-slate-500 leading-relaxed">
+          <AlertCircle className="h-5 w-5 text-muted-foreground shrink-0" />
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
             Browser ini tidak mendukung notifikasi Web Push. Silakan gunakan Chrome, Edge, atau Safari versi terbaru.
           </p>
         </CardContent>
@@ -89,19 +89,19 @@ export function WebPushSubscriber() {
 
   return (
     <Card
-      className={`border rounded-2xl overflow-hidden ${
+      className={`border rounded-xl overflow-hidden ${
         permission === "granted"
           ? "border-emerald-100 bg-emerald-50/10"
-          : "border-violet-100 bg-violet-50/10"
+          : "border-border bg-primary/5"
       }`}
     >
       <CardContent className="p-4 space-y-3.5">
         <div className="flex gap-3 items-start">
           <div
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-inner ${
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl  ${
               permission === "granted"
                 ? "bg-emerald-50 text-emerald-700"
-                : "bg-violet-50 text-violet-700"
+                : "bg-primary/5 text-primary"
             }`}
           >
             {permission === "granted" ? (
@@ -111,10 +111,10 @@ export function WebPushSubscriber() {
             )}
           </div>
           <div className="space-y-0.5">
-            <h4 className="text-xs font-bold text-slate-900 leading-none">
+            <h4 className="text-xs font-semibold text-foreground leading-none">
               {permission === "granted" ? "Notifikasi PWA Aktif" : "Aktifkan Notifikasi Web"}
             </h4>
-            <p className="text-[9px] text-slate-550 leading-relaxed font-semibold">
+            <p className="text-[11px] text-muted-foreground leading-relaxed font-semibold">
               {permission === "granted"
                 ? "Anda akan mendapat pemberitahuan saat anak menyerahkan misi untuk ditinjau."
                 : "Izinkan notifikasi agar tidak melewatkan antrean review misi."}
@@ -126,12 +126,12 @@ export function WebPushSubscriber() {
           <Button
             onClick={handleSubscribe}
             disabled={isPending}
-            className="w-full bg-violet-700 hover:bg-violet-800 text-white font-bold h-9 rounded-xl text-xs cursor-pointer"
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold h-11 rounded-lg text-sm cursor-pointer"
           >
             {isPending ? "Mengaktifkan..." : "Izinkan Notifikasi 🔔"}
           </Button>
         ) : (
-          <div className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-100 bg-emerald-50/30 p-2 text-[10px] text-emerald-800 font-extrabold text-center">
+          <div className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-100 bg-emerald-50/30 p-2 text-[11px] text-emerald-800 font-semibold text-center">
             <CheckCircle className="h-4 w-4 text-emerald-600 shrink-0" />
             <span>Siap menerima notifikasi misi pending</span>
           </div>

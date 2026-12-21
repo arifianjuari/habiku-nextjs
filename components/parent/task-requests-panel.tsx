@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { PaList, PaSection } from "@/components/parent/ui/pa-ui";
+import { formatEnergy } from "@/lib/energy/format-energy";
 import { toast } from "sonner";
-import { Check, Clock, Lightbulb, X, Zap } from "lucide-react";
+import { Check, X } from "lucide-react";
 import type { PendingTaskRequest } from "@/lib/parent/fetch-family-page-data";
 import type { TaskCategory } from "@/lib/database/enums";
 import {
@@ -139,12 +141,8 @@ export function TaskRequestsPanel({
 
   return (
     <>
-      <section className="space-y-1.5">
-        <p className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase tracking-wide text-amber-800">
-          <Lightbulb className="h-3.5 w-3.5 text-amber-600" aria-hidden />
-          Pengajuan misi dari anak ({requests.length})
-        </p>
-        <div className="flex flex-col gap-1.5 rounded-xl border border-amber-200 bg-amber-50/90 p-2">
+      <PaSection title="Pengajuan misi dari anak" count={requests.length}>
+        <PaList>
           {requests.map((request) => {
             const freqType = request.requested_frequency_type ?? "daily";
             const meta = `${request.child_name} · ${getFrequencyDisplayLabel(freqType)} · ${formatMaxSubmissionsLabel(
@@ -153,80 +151,57 @@ export function TaskRequestsPanel({
             )}`;
 
             return (
-              <div
-                key={request.id}
-                className="flex items-center gap-2 rounded-lg border border-amber-100 bg-white px-2 py-1.5"
-              >
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-amber-500 text-white">
-                  <Clock className="h-3.5 w-3.5" aria-hidden />
-                </div>
-
-                <div className="min-w-0 flex-1 leading-none">
-                  <div className="flex items-baseline justify-between gap-1">
-                    <p className="truncate text-[13px] font-bold text-slate-900">
-                      {request.title}
-                    </p>
-                    {isUnpaidReward(request.requested_reward_points) ? (
-                      <span className="shrink-0 text-[9px] font-bold text-slate-500">
-                        Tanpa energi
-                      </span>
-                    ) : (
-                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[9px] font-black text-amber-800">
-                        <Zap
-                          className="h-2.5 w-2.5 fill-amber-500 text-amber-500"
-                          aria-hidden
-                        />
-                        +{request.requested_reward_points}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 truncate text-[9px] font-medium text-slate-500">
+              <li key={request.id} className="flex items-center gap-2 py-2 pl-3 pr-2">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {request.title}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    <span className="font-medium tabular-nums text-foreground">
+                      {isUnpaidReward(request.requested_reward_points)
+                        ? "Tanpa energi"
+                        : `+${formatEnergy(request.requested_reward_points)} ⚡`}
+                    </span>
+                    {" · "}
                     {meta}
                   </p>
                   {request.note ? (
-                    <p className="mt-0.5 truncate text-[8px] italic text-slate-400">
+                    <p className="truncate text-xs italic text-muted-foreground">
                       &ldquo;{request.note}&rdquo;
                     </p>
-                  ) : (
-                    <p className="mt-0.5 text-[8px] font-semibold text-amber-600">
-                      Menunggu tinjauan
-                    </p>
-                  )}
+                  ) : null}
                 </div>
 
-                <div className="flex shrink-0 flex-col gap-1 self-center">
-                  <Button
-                    size="xs"
-                    disabled={isPending}
-                    onClick={() => openApproveDialog(request)}
-                    className="h-6 min-h-0 rounded-md px-2 text-[9px] font-bold"
-                    aria-label={`Setujui pengajuan ${request.title}`}
-                  >
-                    <Check className="h-3 w-3" aria-hidden />
-                    Setujui
-                  </Button>
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    disabled={isPending}
-                    onClick={() => handleReject(request.id)}
-                    className="h-6 min-h-0 rounded-md border-red-200 px-2 text-[9px] font-bold text-red-600 hover:bg-red-50"
-                    aria-label={`Tolak pengajuan ${request.title}`}
-                  >
-                    <X className="h-3 w-3" aria-hidden />
-                    Tolak
-                  </Button>
-                </div>
-              </div>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => handleReject(request.id)}
+                  className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border text-red-600 transition-colors hover:bg-red-50 disabled:opacity-50"
+                  aria-label={`Tolak pengajuan ${request.title}`}
+                  title="Tolak"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  disabled={isPending}
+                  onClick={() => openApproveDialog(request)}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg bg-primary px-3 text-[13px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                  aria-label={`Setujui pengajuan ${request.title}`}
+                >
+                  <Check className="size-4" aria-hidden />
+                  Setujui
+                </button>
+              </li>
             );
           })}
-        </div>
-      </section>
+        </PaList>
+      </PaSection>
 
       <Dialog open={approveId !== null} onOpenChange={(open) => !open && closeApproveDialog()}>
-        <DialogContent className="max-w-sm rounded-3xl">
+        <DialogContent className="max-w-sm rounded-xl">
           <DialogHeader>
-            <DialogTitle className="font-heading text-center text-lg font-bold">
+            <DialogTitle className="text-center text-base font-semibold">
               Setujui Pengajuan Misi
             </DialogTitle>
             <DialogDescription className="text-center text-xs">
@@ -238,7 +213,7 @@ export function TaskRequestsPanel({
 
           <div className="space-y-4 pt-1">
             <div className="space-y-1.5">
-              <Label htmlFor="approve-reward" className="text-xs font-bold">
+              <Label htmlFor="approve-reward" className="text-xs font-semibold">
                 Energi Reward
               </Label>
               <Input
@@ -254,7 +229,7 @@ export function TaskRequestsPanel({
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="approve-frequency" className="text-xs font-bold">
+                <Label htmlFor="approve-frequency" className="text-xs font-semibold">
                   Frekuensi
                 </Label>
                 <select
@@ -263,7 +238,7 @@ export function TaskRequestsPanel({
                   onChange={(e) =>
                     setFrequencyType(e.target.value as ParentFrequencyType)
                   }
-                  className="flex h-9 w-full rounded-xl border border-violet-100 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-violet-700"
+                  className="flex h-9 w-full rounded-xl border border-border bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                 >
                   {PARENT_FREQUENCY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -274,7 +249,7 @@ export function TaskRequestsPanel({
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="approve-max-submissions" className="text-xs font-bold">
+                <Label htmlFor="approve-max-submissions" className="text-xs font-semibold">
                   {formatMaxSubmissionsFieldLabel(frequencyType)}
                 </Label>
                 <Input
@@ -290,7 +265,7 @@ export function TaskRequestsPanel({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold">Kategori</Label>
+              <Label className="text-xs font-semibold">Kategori</Label>
               <div className="grid grid-cols-3 gap-1.5">
                 {CATEGORY_OPTIONS.map((opt) => (
                   <button
@@ -299,10 +274,10 @@ export function TaskRequestsPanel({
                     data-compact
                     onClick={() => setCategory(opt.value)}
                     className={cn(
-                      "rounded-lg border p-2 text-[10px] font-semibold transition-colors cursor-pointer",
+                      "rounded-lg border p-2 text-[11px] font-semibold transition-colors cursor-pointer",
                       category === opt.value
-                        ? "border-violet-500 bg-violet-50 text-violet-800 ring-1 ring-violet-500/20"
-                        : "border-slate-100 bg-slate-50 text-slate-600 hover:bg-slate-100",
+                        ? "border-primary/40 bg-primary/5 text-primary ring-1 ring-primary/40"
+                        : "border-border bg-muted/50 text-muted-foreground hover:bg-muted",
                     )}
                   >
                     {opt.label}
@@ -316,7 +291,7 @@ export function TaskRequestsPanel({
             <Button
               onClick={handleApprove}
               disabled={isPending}
-              className="h-10 w-full rounded-xl bg-violet-700 font-bold hover:bg-violet-800"
+              className="h-10 w-full rounded-xl bg-primary font-semibold hover:bg-primary"
             >
               {isPending ? "Menyimpan..." : "Buat Misi & Setujui"}
             </Button>
