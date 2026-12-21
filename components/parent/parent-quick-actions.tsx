@@ -42,7 +42,7 @@ export function ParentQuickActions({ pendingCount }: ParentQuickActionsProps) {
           <span className="relative">
             <Icon className="size-5 text-[#4F6844]" strokeWidth={1.75} aria-hidden />
             {badge && badge > 0 ? (
-              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#8E4B3A] px-1 text-[10px] font-semibold leading-none text-[#F1EDE4]">
+              <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#8E4B3A] px-1 text-[11px] font-semibold leading-none text-[#F1EDE4] tabular-nums">
                 {badge > 99 ? "99+" : badge}
               </span>
             ) : null}

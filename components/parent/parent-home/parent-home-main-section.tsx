@@ -17,7 +17,6 @@ export async function ParentHomeMainSection({
     activeGoalsCount,
     pendingCount,
     totalTasksCount,
-    familyEnergy,
     childrenWithData,
   } = await getFamilyAggregates(familyId);
 
@@ -33,8 +32,6 @@ export async function ParentHomeMainSection({
       ) : null}
 
       <ParentHomeHero
-        pendingCount={pendingCount}
-        familyEnergy={familyEnergy}
         childrenCount={childrenWithData.length}
         activeGoalsCount={activeGoalsCount}
         totalTasksCount={totalTasksCount}

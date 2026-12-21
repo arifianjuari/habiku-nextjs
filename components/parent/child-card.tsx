@@ -1,8 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { Play } from "lucide-react";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
 import { navigateToChildHomeAfterEnter } from "@/lib/child/enter-child-mode-navigation";
 import { ChildAvatar } from "@/components/shared/child-avatar";
@@ -38,6 +40,8 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
   const [navPending, startNav] = useTransition();
   const age = getAge(child.date_of_birth);
   const accentColor = resolveHomeCardAccent(child.home_card_accent, { gender: child.gender });
+  const detailHref = activeGoal ? `/parent/goal/${child.id}` : "/parent/targets";
+  const detailLabel = activeGoal ? `Detail ${child.name}` : `Atur target ${child.name}`;
 
   const goalPercent =
     activeGoal && activeGoal.target_hp > 0
@@ -51,18 +55,17 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
     });
   };
 
-  const navigateTo = (href: string) => {
-    startNav(() => {
-      router.push(href);
-    });
-  };
-
   return (
     <article
-      className={cn("overflow-hidden rounded-2xl border border-[#D9D0BF] bg-[#FBF9F4]", className)}
-      style={{ borderLeftWidth: 4, borderLeftColor: accentColor }}
+      className={cn("relative overflow-hidden rounded-2xl border bg-[#FBF9F4]", className)}
+      style={{ borderColor: accentColor }}
     >
-      <div className="px-[14px] pb-3 pt-3">
+      <Link
+        href={detailHref}
+        aria-label={detailLabel}
+        className="absolute inset-0 z-0 cursor-pointer rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4F6844] focus-visible:ring-offset-2"
+      />
+      <div className="pointer-events-none relative z-10 px-[14px] pb-3 pt-3">
         <div className="flex items-center gap-3">
           <ChildAvatar
             name={child.name}
@@ -90,7 +93,20 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
           </div>
         </div>
 
-        <ChildEnergyBreakdownView breakdown={breakdown} className="mt-2.5" />
+        <div className="mt-2.5 flex items-end gap-1">
+          <ChildEnergyBreakdownView breakdown={breakdown} className="min-w-0 flex-1" />
+          <div className="-mr-2 flex shrink-0 items-center">
+            <button
+              type="button"
+              disabled={navPending}
+              onClick={handleEnterChildMode}
+              aria-label={`Mode Anak ${child.name}`}
+              className="pointer-events-auto flex size-11 cursor-pointer items-center justify-center rounded-lg text-[#4F6844] hover:bg-[#E3E8DC] disabled:opacity-50"
+            >
+              <Play className="size-4" strokeWidth={1.75} aria-hidden />
+            </button>
+          </div>
+        </div>
 
         <div className="mt-2.5 border-t border-[#D9D0BF] pt-2.5">
           {activeGoal ? (
@@ -120,25 +136,6 @@ export function ChildCard({ child, activeGoal, points, breakdown, className }: C
             <p className="text-[12.5px] text-[#6E6A60]">Belum ada target aktif.</p>
           )}
         </div>
-      </div>
-
-      <div className="grid grid-cols-2 divide-x divide-[#D9D0BF] border-t border-[#D9D0BF]">
-        <button
-          type="button"
-          disabled={navPending}
-          onClick={handleEnterChildMode}
-          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13.5px] font-semibold text-[#4F6844] hover:bg-[#E3E8DC] disabled:opacity-50"
-        >
-          {navPending ? "Membuka…" : "Mode Anak"}
-        </button>
-        <button
-          type="button"
-          disabled={navPending}
-          onClick={() => navigateTo(activeGoal ? `/parent/goal/${child.id}` : "/parent/targets")}
-          className="flex min-h-11 cursor-pointer items-center justify-center px-2 text-[13.5px] font-semibold text-[#323330] hover:bg-[#E7E0D2] disabled:opacity-50"
-        >
-          {navPending ? "Membuka…" : activeGoal ? "Detail" : "Atur target"}
-        </button>
       </div>
     </article>
   );
