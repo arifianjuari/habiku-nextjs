@@ -11,7 +11,7 @@ export function ParentHomeHeaderSync({ displayName }: ParentHomeHeaderSyncProps)
   return (
     <ParentPageHeaderSync
       title={displayName}
-      timeGreeting={getParentTimeGreeting()}
+      eyebrow={getParentTimeGreeting()}
     />
   );
 }

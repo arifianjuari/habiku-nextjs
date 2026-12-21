@@ -5,8 +5,6 @@ import { ParentHomeHero } from "@/components/parent/parent-home-hero";
 import { ParentQuickActions } from "@/components/parent/parent-quick-actions";
 import { ChildrenCarousel } from "@/components/parent/children-carousel";
 import { PaEmpty, PaSection, PaSectionLink } from "@/components/parent/ui/pa-ui";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 type ParentHomeMainSectionProps = {
   familyId: string;
@@ -19,13 +17,24 @@ export async function ParentHomeMainSection({
     activeGoalsCount,
     pendingCount,
     totalTasksCount,
+    familyEnergy,
     childrenWithData,
   } = await getFamilyAggregates(familyId);
 
   return (
-    <>
+    <div className="space-y-4">
+      {pendingCount > 0 ? (
+        <Link
+          href="/parent/queue"
+          className="block rounded-xl border-[1.5px] border-[#AB8B65] bg-[#F1EDE4] px-3 py-2.5 text-[13.5px] font-semibold text-[#323330]"
+        >
+          {pendingCount} misi menunggu tinjauan. Buka antrean untuk menyetujui bukti.
+        </Link>
+      ) : null}
+
       <ParentHomeHero
         pendingCount={pendingCount}
+        familyEnergy={familyEnergy}
         childrenCount={childrenWithData.length}
         activeGoalsCount={activeGoalsCount}
         totalTasksCount={totalTasksCount}
@@ -49,7 +58,10 @@ export async function ParentHomeMainSection({
             icon={<UserPlus className="size-6" aria-hidden />}
             title="Belum ada profil anak"
             action={
-              <Link href="/parent/profil-anak" className={cn(buttonVariants(), "min-h-11 px-4")}>
+              <Link
+                href="/parent/profil-anak"
+                className="inline-flex min-h-11 items-center rounded-xl bg-[#323330] px-4 text-[14px] font-semibold text-[#F1EDE4]"
+              >
                 Buat profil anak
               </Link>
             }
@@ -58,6 +70,6 @@ export async function ParentHomeMainSection({
           </PaEmpty>
         )}
       </PaSection>
-    </>
+    </div>
   );
 }

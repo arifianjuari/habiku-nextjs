@@ -13,7 +13,7 @@ import {
 } from "@/components/parent/parent-home/parent-home-skeletons";
 
 export const metadata: Metadata = {
-  title: "Beranda Orang Tua — Habiku",
+  title: "Beranda Orang Tua · Habiku",
   description: "Dashboard keluarga: energi, misi, target, dan aktivitas anak.",
   robots: { index: false },
 };

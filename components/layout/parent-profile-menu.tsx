@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { useTransition } from "react";
-import { Loader2, LogOut, Settings, User } from "lucide-react";
+import { Loader2, LogOut, Settings } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
 import { useChildModeStore } from "@/lib/stores/child-mode-store";
-import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,17 +22,18 @@ export function ParentProfileMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-11 rounded-full"
+          <button
+            type="button"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
             aria-label="Profil"
           />
         }
       >
-        <User className="size-5" />
+        <span className="flex size-[38px] items-center justify-center rounded-full bg-[#4F6844] text-[13px] font-bold text-[#F1EDE4]">
+          OT
+        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-44 min-w-44">
+      <DropdownMenuContent align="end" className="w-44 min-w-44 border-[#D9D0BF] bg-[#FBF9F4] text-[#323330]">
         <DropdownMenuGroup>
           <DropdownMenuItem
             className="min-h-11 cursor-pointer"
