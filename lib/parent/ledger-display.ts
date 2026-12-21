@@ -120,7 +120,7 @@ export function getLedgerDisplayDetail(entry: LedgerEntryRow): LedgerDisplayDeta
     }
     if (info?.withdraw_origin === "parent_delete_pocket") {
       return {
-        title: "Deposito Ditutup Ortu",
+        title: "Kantong Ditutup Ortu",
         desc: pocket
           ? `Kantong ${pocket} dihapus; sisa saldonya kembali ke dompet`
           : "Kantong dihapus; sisa saldonya kembali ke dompet",

@@ -314,10 +314,15 @@ export function ParentSavingsView({
   const canCorrectInterest = (editingPocket?.balance ?? 0) > 0;
 
   // Deposito yang sudah terbuka boleh dihapus walau berisi: saldonya kembali ke dompet.
+  // Kantong berisi boleh dihapus: sisa saldo kembali ke dompet anak (RPC delete_savings_pocket).
+  // Ditahan bila deposito masih terkunci (batalkan dulu) atau ada penarikan menunggu.
   const canDeletePocket = (pocket: SavingsPocketWithBalance) =>
-    (pocket.balance === 0 || pocket.pocket_type === "term") &&
-    pocket.reserved === 0 &&
-    !pocket.is_locked;
+    pocket.reserved === 0 && !pocket.is_locked;
+  const deleteBlockedReason = (pocket: SavingsPocketWithBalance): string | null => {
+    if (pocket.is_locked) return "Deposito masih terkunci. Batalkan deposito dulu untuk bisa menghapus.";
+    if (pocket.reserved > 0) return "Ada penarikan anak yang menunggu persetujuan. Selesaikan dulu sebelum menghapus.";
+    return null;
+  };
 
   const openEditPocket = (pocket: SavingsPocketWithBalance) => {
     setEditingPocket(pocket);
@@ -431,7 +436,7 @@ export function ParentSavingsView({
       } else {
         toast.success(
           returnedToWallet > 0
-            ? `Kantong dihapus. ${returnedToWallet} ⚡ kembali ke dompet.`
+            ? `Kantong dihapus. ${formatEnergy(returnedToWallet)} ⚡ kembali ke dompet.`
             : "Kantong tabungan dihapus.",
         );
         if (returnedToWallet > 0) {
@@ -1301,12 +1306,16 @@ export function ParentSavingsView({
                         setDeletePocketTarget(editingPocket);
                         setEditingPocket(null);
                       }}
-                      className="h-10 w-full rounded-xl border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+                      className="h-11 w-full rounded-xl border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
                     >
                       <Trash2 className="size-4" aria-hidden />
                       Hapus kantong
                     </Button>
-                  ) : null}
+                  ) : (
+                    <p className="text-center text-xs text-muted-foreground text-pretty">
+                      {deleteBlockedReason(editingPocket)}
+                    </p>
+                  )}
                   <Button
                     type="submit"
                     disabled={isPending}
@@ -1394,16 +1403,22 @@ export function ParentSavingsView({
               {deletePocketTarget ? (
                 <>
                   Kantong <strong>{deletePocketTarget.emoji} {deletePocketTarget.name}</strong>{" "}
-                  ({deletePocketTarget.pocket_type === "term" ? "deposito" : "akumulatif"}) akan
+                  ({deletePocketTarget.pocket_type === "term" ? "deposito" : "tabungan"}) akan
                   dihapus permanen.{" "}
                   {deletePocketTarget.balance > 0 ? (
                     <>
                       Sisa <strong>{formatEnergy(deletePocketTarget.balance)} ⚡</strong> kembali ke dompet{" "}
-                      {activeChild?.name}, dan {activeChild?.name} diberi tahu.
+                      {activeChild?.name}, tercatat di riwayat, dan {activeChild?.name} diberi tahu.
+                      {effectiveAnnualBps(deletePocketTarget) > 0
+                        ? " Bunga bulan ini yang belum dibayar ikut hangus."
+                        : ""}
                     </>
                   ) : (
                     "Kantongnya sudah kosong."
                   )}
+                  {deletePocketTarget.default_for_goal_save
+                    ? " Kantong default tabung-dari-target pindah ke kantong tabungan lain yang tertua."
+                    : ""}
                 </>
               ) : null}
             </DialogDescription>
